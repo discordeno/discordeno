@@ -38,7 +38,7 @@ export interface ShardGatewayConfig {
    */
   compress: boolean;
   /**
-   * What Transport Compression should be use
+   * What Transport Compression should be used
    *
    * @default null
    *
