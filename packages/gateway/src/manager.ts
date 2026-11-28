@@ -808,8 +808,9 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
    *
    * This function sends the _Update Voice State_ gateway command over the gateway behind the scenes.
    *
-   * @param guildId - The ID of the guild the voice channel to leave is in.
+   * @param guildId - The ID of the guild the voice channel to join is in.
    * @param channelId - The ID of the channel you want to join.
+   * @param options - The parameters for joining the voice channel.
    *
    * @remarks
    * Requires the `CONNECT` permission.
