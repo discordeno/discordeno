@@ -34,7 +34,7 @@
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.22",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^26.6.7",
+    "@types/node": "^26.6.11",
     "c8": "^12.0.0",
     "mocha": "^12.0.3",
     "tsconfig": "*",
