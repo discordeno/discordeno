@@ -606,12 +606,12 @@ export interface Channel {
 }
 
 export interface ChannelMention {
-  /** id of the channel */
+  /** Id of the channel */
   id: bigint;
-  /** id of the guild containing the channel */
+  /** Id of the guild containing the channel */
   guildId: bigint;
   /** The type of channel */
-  type: number;
+  type: ChannelTypes;
   /** The name of the channel */
   name: string;
 }
@@ -1389,11 +1389,11 @@ export interface Message {
   /**
    * Channels specifically mentioned in this message
    *
-   * @renarks
-   * Note: Not all channel mentions in a message will appear in `mention_channels`.
+   * @remarks
+   * Note: Not all channel mentions in a message will appear in `mentionChannels`.
    *
    * Only textual channels that are visible to everyone in a discoverable guild will ever be included.
-   * Only crossposted messages (via Channel Following) currently include mention_channels at all.
+   * Only crossposted messages (via Channel Following) currently include `mentionChannels` at all.
    *
    * If no mentions in the message meet these requirements, this field will not be sent.
    */
