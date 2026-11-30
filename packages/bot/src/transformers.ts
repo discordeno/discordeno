@@ -27,6 +27,7 @@ import type {
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
+  DiscordEmbedAudio,
   DiscordEmbedAuthor,
   DiscordEmbedFooter,
   DiscordEmbedImage,
@@ -142,7 +143,14 @@ import {
   transformMediaGalleryItem,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
-import { transformEmbed, transformEmbedAuthor, transformEmbedFooter, transformEmbedImage, transformEmbedVideo } from './transformers/embed.js';
+import {
+  transformEmbed,
+  transformEmbedAudio,
+  transformEmbedAuthor,
+  transformEmbedFooter,
+  transformEmbedImage,
+  transformEmbedVideo,
+} from './transformers/embed.js';
 import { transformDefaultReactionEmoji, transformEmoji } from './transformers/emoji.js';
 import { transformEntitlement } from './transformers/entitlement.js';
 import { transformGatewayBot, transformSessionStartLimit } from './transformers/gatewayBot.js';
@@ -231,6 +239,7 @@ import type {
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -344,6 +353,7 @@ export type TransformerInformations = {
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
   embedVideo: TransformerInformation<DiscordEmbedVideo, EmbedVideo>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   emoji: TransformerInformation<DiscordEmoji, Emoji>;
   entitlement: TransformerInformation<DiscordEntitlement, Entitlement>;
   forumTag: TransformerInformation<DiscordForumTag, ForumTag>;
@@ -479,6 +489,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
       embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
       embedVideo: _options.customizers?.embedVideo ?? defaultCustomizer,
+      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       emoji: _options.customizers?.emoji ?? defaultCustomizer,
       entitlement: _options.customizers?.entitlement ?? defaultCustomizer,
       forumTag: _options.customizers?.forumTag ?? defaultCustomizer,
@@ -597,6 +608,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,
     embedVideo: _options.embedVideo ?? transformEmbedVideo,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     emoji: _options.emoji ?? transformEmoji,
     entitlement: _options.entitlement ?? transformEntitlement,
     forumTag: _options.forumTag ?? transformForumTag,
