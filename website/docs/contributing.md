@@ -21,7 +21,7 @@ Alright then, by now you have something you want to contribute yourself or have 
 
 **One Time Steps:**
 
-- Install [Node.js](https://nodejs.org/en) version 18+
+- Install [Node.js](https://nodejs.org/en) version 22.15+
 - Install Yarn (`corepack enable`)
 - [Fork the repo.](https://github.com/discordeno/discordeno/fork)
 - Git clone the project on your local machine
@@ -33,6 +33,68 @@ Alright then, by now you have something you want to contribute yourself or have 
 - Make your code changes
 - Perform testing
 - Push to the repo and make a pull request
+
+## Pull Request Guidelines
+
+This checklist collects what the repo and CI expect from a pull request, so it can be reviewed and merged without extra back and forth.
+
+### Branch and commits
+
+- Base your branch on the latest `main`, since all pull requests target it
+- Keep the pull request focused on a single change; unrelated fixes are easier to review as separate pull requests
+- A short descriptive branch name such as `fix/rest-dot-segments` or `docs/bigbot-remove-evals` keeps things readable, though it is not enforced
+- If an issue exists for your change, reference it in the description with `Fixes #123` so it closes automatically on merge
+
+Commit messages and pull request titles follow the Conventional Commits style visible in the [commit history](https://github.com/discordeno/discordeno/commits/main):
+
+- `feat: add endpoints for role/member permission queries in channels and guilds`
+- `fix(rest): reject dot-segment route parameters`
+- `docs(bigbot): remove the eval command sections`
+- `ci: publish npm packages from a separate job without dependency code`
+
+The type (`feat`, `fix`, `docs`, `ci`, `chore`, `build`, `style`, `refactor`, `perf`, `test`, `revert`) is followed by an optional scope naming the affected package or area, such as `bot`, `rest`, `gateway`, `utils` or `bigbot`. Add a `!` before the colon for breaking changes, for example `fix(bot)!: keep integration account ids as strings`.
+
+Every pull request is squash merged into a single commit, so the PR title becomes the commit message on `main`. Keep the title in the conventional format shown above.
+
+### Formatting and linting
+
+Formatting and linting run through [Biome](https://biomejs.dev) with the config in the root `biome.jsonc`:
+
+- Husky and lint-staged run Biome over your staged files on every commit automatically
+- The CI `Format` job runs `yarn biome ci` across the whole repo and fails on formatting or lint errors
+- If the git hooks did not run on your machine, `yarn check` (packages) or `yarn check:all` (everything including examples and the website) applies the same rules manually
+
+### Tests to run before pushing
+
+- `yarn test:unit`
+- `yarn test:test-type`
+- `yarn test:integration`
+
+Integration tests do not connect to Discord, they run against fake data. Deno and Bun unit tests are worth running when you touch runtime specific code (see [Running test for Deno and Bun](#running-test-for-deno-and-bun) below). E2E tests need the `.env` setup described in [E2E environment requirement](#e2e-environment-requirement) below and are best saved for final validation.
+
+### What CI checks on your PR
+
+The Library Checks workflow runs on every pull request on Node.js 22 and all checks are expected to pass before merge:
+
+- `yarn build:type` (Build Type and Test)
+- `yarn build` (Build Dist)
+- `yarn biome ci` (Format)
+- `yarn test:test-type` (Typecheck Tests)
+- `yarn test:unit` (Unit Tests)
+- `yarn test:deno-unit` (Deno Unit Tests)
+- `yarn test:bun-unit` (Bun Unit Tests)
+- `yarn test:integration` (Integration Tests)
+
+:::note
+E2E tests are excluded from pull requests because they connect to Discord with a live bot token, they only run on pushes to `main`.
+:::
+
+The website workflow also builds the Docusaurus site and typechecks it on pull requests, so documentation changes are verified as well.
+
+### Review and merge
+
+- There is no pull request template. Describe the problem, the fix and how you tested it in your own words
+- Once CI is green and a maintainer reviews the PR and approves it, it'll be merged
 
 ## Testing
 
