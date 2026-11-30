@@ -646,7 +646,7 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
 export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /** Text that will be displayed similar to a message. The character count of all text display components in a message or modal may total up to 4000 characters */
   content: string;
 }
 
