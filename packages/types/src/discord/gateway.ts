@@ -314,7 +314,7 @@ export interface DiscordIdentify {
   /** Authentication token */
   token: string;
   /** Connection properties */
-  properties: DiscordIntentifyConnectionProperties;
+  properties: DiscordIdentifyConnectionProperties;
   /**
    * Whether this connection supports compression of packets
    *
@@ -337,6 +337,8 @@ export interface DiscordIdentify {
    * Bitfield representing capabilities of your gateway client
    *
    * @default 0
+   *
+   * @see {@link GatewayCapabilities}
    */
   capabilities?: number;
 }
@@ -352,7 +354,7 @@ export interface DiscordIdentify {
 export enum GatewayCapabilities {}
 
 /** https://docs.discord.com/developers/events/gateway-events#identify-identify-connection-properties */
-export interface DiscordIntentifyConnectionProperties {
+export interface DiscordIdentifyConnectionProperties {
   /** Your operating system */
   os: string;
   /** Your library name */
@@ -375,15 +377,15 @@ export interface DiscordResume {
 export interface DiscordRequestGuildMembers {
   /** ID of the guild to get members for */
   guild_id: string;
-  /** string that username starts with, or an empty string to return all members */
+  /** String that username starts with, or an empty string to return all members */
   query?: string;
-  /** maximum number of members to send matching the query; a limit of 0 can be used with an empty string query to return all members */
+  /** Maximum number of members to send matching the `query`; a limit of `0` can be used with an empty string `query` to return all members */
   limit: number;
-  /** used to specify if we want the presences of the matched members */
+  /** Used to specify if we want the presences of the matched members */
   presences?: boolean;
-  /** used to specify which users you wish to fetch */
+  /** Used to specify which users you wish to fetch */
   user_ids?: string | string[];
-  /** nonce to identify the Guild Members Chunk response */
+  /** Nonce to identify the Guild Members Chunk response */
   nonce?: string;
 }
 

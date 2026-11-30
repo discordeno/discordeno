@@ -1,7 +1,7 @@
 import type {
   Camelize,
   DiscordGatewayPayload,
-  DiscordIntentifyConnectionProperties,
+  DiscordIdentifyConnectionProperties,
   DiscordVoiceStateUpdate,
   GatewayCapabilities,
   TransportCompression,
@@ -27,10 +27,10 @@ export enum ShardState {
 
 export interface ShardGatewayConfig {
   /**
-   * Whatever to enable Payload compression.
+   * Whether to enable Payload compression.
    *
    * @remarks
-   * This is incompatible with {@link transportCompression}
+   * This is incompatible with {@link transportCompression}.
    *
    * @default false
    *
@@ -40,13 +40,13 @@ export interface ShardGatewayConfig {
   /**
    * What Transport Compression should be used
    *
-   * @default null
-   *
    * @remarks
-   * This is incompatible with {@link compress}
+   * This is incompatible with {@link compress}.
    *
    * {@link TransportCompression.zlib} uses node:zlib Inflate to decompress, while
-   * {@link TransportCompression.zstd} uses node:zlib ZstdDecompress to decompress
+   * {@link TransportCompression.zstd} uses node:zlib ZstdDecompress to decompress.
+   *
+   * @default null
    *
    * @see https://docs.discord.com/developers/events/gateway#transport-compression
    */
@@ -57,7 +57,7 @@ export interface ShardGatewayConfig {
    */
   intents: number;
   /** Identify properties to use */
-  properties: DiscordIntentifyConnectionProperties;
+  properties: DiscordIdentifyConnectionProperties;
   /** Bot token which is used to connect to Discord */
   token: string;
   /** The URL of the gateway which should be connected to.

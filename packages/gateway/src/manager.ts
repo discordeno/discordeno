@@ -579,7 +579,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           gateway.sendPayload(shardId, {
             op: GatewayOpcodes.RequestSoundboardSounds,
             d: {
-              guild_ids: ids.map((x) => x.toString()),
+              guild_ids: ids,
             } satisfies DiscordRequestSoundboardSounds,
           }),
         ),
