@@ -2,6 +2,8 @@
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#application-identity-object-application-identity-structure */
 export interface DiscordApplicationIdentity {
+  /** the Discord user's ID */
+  user_id: string;
   /** The external account provider type */
   provider_type: string;
   /** Provider-specific identifier used to disambiguate identities; omitted when absent or empty */
