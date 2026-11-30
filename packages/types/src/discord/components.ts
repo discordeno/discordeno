@@ -646,7 +646,12 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
 export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content: string;
 }
 

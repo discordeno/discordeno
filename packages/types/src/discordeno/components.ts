@@ -356,7 +356,12 @@ export interface SectionComponent extends BaseComponent {
 export interface TextDisplayComponent extends BaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content: string;
 }
 
