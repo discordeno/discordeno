@@ -4305,8 +4305,8 @@ export const restEndpoints = {
    * @returns An Application Identity Profile object on first write
    *
    * @remarks
-   * If the user does not have an Application Identity for your application yet, the first successful update creates a profile-only Application Identity with provider type NONE and the provider_issued_user_id from the path.
-   * If the user already has an Application Identity for your application, the provider_issued_user_id in the path must match an existing Application Identity.
+   * If the user does not have an Application Identity for your application yet, the first successful update creates a profile-only Application Identity with provider type `NONE` and the `provider_issued_user_id` from the path.
+   * If the user already has an Application Identity for your application, the `provider_issued_user_id` in the path must match an existing Application Identity.
    *
    * Requires a bot token for authorization.
    *
@@ -4372,7 +4372,7 @@ export const restEndpoints = {
    *
    * @see {@link https://docs.discord.com/developers/resources/application-identity-profile#get-application-identities-by-user-id}
    */
-  async getApplicationIdentityByUserId(
+  async getApplicationIdentitiesByUserId(
     rest: RestManager,
     userId: BigString,
     applicationId: BigString,
@@ -4398,12 +4398,12 @@ export const restEndpoints = {
    * To delete an identity, use the returned values with Delete Application Identity.
    *
    * Requires a bot token for authorization. The caller must authenticate as the bot for `{application_id}` and can only fetch identities for its own application.
-   * The target user must have authorized the application via OAuth2 with the `application_identities.write` scope.
+   * The matched user must have authorized the application via OAuth2 with the `application_identities.write` scope.
    * If you are building a Social SDK integration, this scope is included in the Social SDK scopes.
    *
    * @see {@link https://docs.discord.com/developers/resources/application-identity-profile#get-application-identities-by-external-id}
    */
-  async getApplicationIdentityByExternalId(
+  async getApplicationIdentitiesByExternalId(
     rest: RestManager,
     applicationId: BigString,
     providerType: string,
@@ -4426,6 +4426,9 @@ export const restEndpoints = {
    *
    * @remarks
    * Uses the same bot/application authorization and OAuth2 authorization checks as Get Application Identities.
+   *
+   * Deletion is blocked if it would remove the user's last account-linking identity for the application.
+   * Profile-only `NONE` identities can be deleted. Deleting an identity also deletes the profile data stored on that identity.
    *
    * @see {@link https://docs.discord.com/developers/resources/application-identity-profile#delete-application-identity}
    */

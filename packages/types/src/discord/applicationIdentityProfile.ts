@@ -24,26 +24,51 @@ export interface DiscordApplicationIdentityProfile {
 export interface DiscordProfileData {
   /** Pre-configured game stat fields */
   primary?: DiscordPrimaryProfileData;
-  /** Custom game stat fields */
+  /**
+   * Custom game stat fields
+   *
+   * @remarks
+   * Maximum 30 fields.
+   */
   dynamic?: DiscordDynamicField[];
 }
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#primary-profile-data-object-primary-profile-data-structure */
 export interface DiscordPrimaryProfileData {
-  /** Current season name (e.g. "Season 3") */
+  /**
+   * Current season name (e.g. "Season 3")
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   season?: string;
-  /** Current rank name (e.g. "Silver") */
+  /**
+   * Current rank name (e.g. "Silver")
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   rank_name?: string;
   /** Image representing the current rank */
-  rank_image?: DiscordApplicationIdentityProfileMedia | null;
-  /** Highest rank achieved */
+  rank_image?: DiscordApplicationIdentityProfileMedia;
+  /**
+   * Highest rank achieved
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   highest_rank?: string;
   /** Image representing the highest rank achieved */
-  highest_rank_image?: DiscordApplicationIdentityProfileMedia | null;
-  /** Name of the featured played character */
+  highest_rank_image?: DiscordApplicationIdentityProfileMedia;
+  /**
+   * Name of the featured played character
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   featured_played_character?: string;
   /** Image of the featured played character */
-  featured_played_character_image?: DiscordApplicationIdentityProfileMedia | null;
+  featured_played_character_image?: DiscordApplicationIdentityProfileMedia;
   /** Total playtime in hours; accepts decimal values (e.g. `69.41`) */
   playtime_hours?: number;
   /** Total number of wins */
@@ -83,17 +108,34 @@ export enum DiscordDynamicFieldType {
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#dynamic-field-object-dynamic-string-field-structure */
 export interface DiscordDynamicFieldString {
+  /** `1`, identifies a string field */
   type: DiscordDynamicFieldType.String;
-  /** The field name */
+  /**
+   * The field name
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   name: string;
-  /** The text value */
+  /**
+   * The text value
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   value: string;
 }
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#dynamic-field-object-dynamic-number-field-structure */
 export interface DiscordDynamicFieldNumber {
+  /** `2`, identifies a number field */
   type: DiscordDynamicFieldType.Number;
-  /** The field name */
+  /**
+   * The field name
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   name: string;
   /** The numeric value */
   value: number;
@@ -101,8 +143,14 @@ export interface DiscordDynamicFieldNumber {
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#dynamic-field-object-dynamic-media-field-structure */
 export interface DiscordDynamicFieldMedia {
+  /** `3`, identifies a media field */
   type: DiscordDynamicFieldType.Media;
-  /** The field name */
+  /**
+   * The field name
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   name: string;
   /** The media value */
   value: DiscordApplicationIdentityProfileMedia;

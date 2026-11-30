@@ -946,14 +946,14 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
     getApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId) => {
       return await bot.rest.getApplicationIdentityProfile(applicationId, userId, providerIssuedUserId);
     },
-    getApplicationIdentityByUserId: async (userId, applicationId) => {
-      return await bot.rest.getApplicationIdentityByUserId(userId, applicationId);
+    getApplicationIdentitiesByUserId: async (userId, applicationId) => {
+      return await bot.rest.getApplicationIdentitiesByUserId(userId, applicationId);
     },
-    getApplicationIdentityByExternalId: async (externalId, applicationId, providerType) => {
-      return await bot.rest.getApplicationIdentityByExternalId(externalId, applicationId, providerType);
+    getApplicationIdentitiesByExternalId: async (applicationId, providerType, providerIssuedUserId, options) => {
+      return await bot.rest.getApplicationIdentitiesByExternalId(applicationId, providerType, providerIssuedUserId, options);
     },
     deleteApplicationIdentity: async (userId, applicationId, providerType, providerIssuedUserId, options) => {
-      return await bot.rest.deleteApplicationIdentity(userId, applicationId, providerType, providerIssuedUserId, options);
+      await bot.rest.snake.deleteApplicationIdentity(userId, applicationId, providerType, providerIssuedUserId, options);
     },
     // The satisfies with the record is used to ensure that all Restendpoints have a matching helper. It can't be done in BotHelpers itself as types don't support that.
   } satisfies BotHelpers<TProps, TBehavior> satisfies Record<keyof RestEndpoints, unknown>;
@@ -1421,8 +1421,8 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
     userId: BigString,
     providerIssuedUserId: string,
   ) => Promise<Camelize<DiscordApplicationIdentityProfile>>;
-  getApplicationIdentityByUserId: (userId: BigString, applicationId: BigString) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
-  getApplicationIdentityByExternalId: (
+  getApplicationIdentitiesByUserId: (userId: BigString, applicationId: BigString) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
+  getApplicationIdentitiesByExternalId: (
     applicationId: BigString,
     providerType: string,
     providerIssuedUserId: string,
