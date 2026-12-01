@@ -299,13 +299,23 @@ export type GatewayEventNames = GatewayDispatchEventNames;
 
 /** https://docs.discord.com/developers/events/gateway-events#payload-structure */
 export interface DiscordGatewayPayload {
-  /** opcode for the payload */
-  op: number;
+  /** Gateway opcode, which indicates the payload type */
+  op: GatewayOpcodes;
   /** Event data */
   d: unknown | null;
-  /** Sequence number, used for resuming sessions and heartbeats */
+  /**
+   * Sequence number of event used for resuming sessions and heartbeating
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   s: number | null;
-  /** The event name for this payload */
+  /**
+   * Event name
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   t: GatewayEventNames | null;
 }
 
