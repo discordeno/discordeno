@@ -245,7 +245,7 @@ export interface DiscordSelectOption {
   default?: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#string-select-strings-select-interaction-response-structure */
+/** https://docs.discord.com/developers/components/reference#string-select-string-select-interaction-response-structure */
 export interface DiscordStringSelectInteractionResponse {
   /**
    * @remarks
@@ -951,7 +951,7 @@ export interface DiscordCheckboxInteractionResponse {
   value: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#unfurled-media-item-structure */
+/** https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-structure */
 export interface DiscordUnfurledMediaItem {
   /** Supports arbitrary urls and attachment://<filename> references */
   url: string;

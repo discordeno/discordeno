@@ -584,7 +584,7 @@ export interface DiscordThreadMembersUpdate {
   removed_member_ids?: string[];
 }
 
-/** https://docs.discord.com/developers/events/gateway#channel-pins-update */
+/** https://docs.discord.com/developers/events/gateway-events#channel-pins-update */
 export interface DiscordChannelPinsUpdate {
   /** The id of the guild */
   guild_id?: string;
@@ -1150,7 +1150,7 @@ export enum ActivityFlags {
   Embedded = 1 << 8,
 }
 
-/** https://docs.discord.com/developers/events/gateway#activity-object-activity-buttons */
+/** https://docs.discord.com/developers/events/gateway-events#activity-object-activity-buttons */
 export interface DiscordActivityButton {
   /** The text shown on the button (1-32 characters) */
   label: string;
@@ -1246,7 +1246,7 @@ export interface DiscordPollVoteRemove {
   answer_id: number;
 }
 
-/** https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limited-fields */
+/** https://docs.discord.com/developers/events/gateway-events#rate-limited */
 export interface DiscordRateLimited {
   /** Gateway opcode of the event that was rate limited */
   opcode: GatewayOpcodes;
@@ -1257,6 +1257,8 @@ export interface DiscordRateLimited {
    *
    * @remarks
    * This is dependent on the {@link opcode} field in this object
+   *
+   * @see https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limit-metadata-for-opcode-structure
    */
   meta: DiscordRequestGuildMemberRateLimitMetadata;
 }

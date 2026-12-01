@@ -22,7 +22,7 @@ export interface GetEntitlements {
   excludeDeleted?: boolean;
 }
 
-/** https://docs.discord.com/developers/monetization/entitlements#create-test-entitlement-json-params */
+/** https://docs.discord.com/developers/resources/entitlement#create-test-entitlement-json-params */
 export interface CreateTestEntitlement {
   /** ID of the SKU to grant the entitlement to */
   skuId: BigString;
@@ -32,7 +32,7 @@ export interface CreateTestEntitlement {
   ownerType: CreateEntitlementOwnerType;
 }
 
-/** https://docs.discord.com/developers/monetization/entitlements#create-test-entitlement-json-params - Description of ownerType */
+/** https://docs.discord.com/developers/resources/entitlement#create-test-entitlement-json-params - Description of ownerType */
 export enum CreateEntitlementOwnerType {
   /** Guild subscription */
   GuildSubscription = 1,

@@ -838,7 +838,7 @@ export class DiscordenoShard {
     // The first heartbeat needs to be send with a random delay between `0` and `interval`
     // Using a `setTimeout(_, jitter)` here to accomplish that.
     // `Math.random()` can be `0` so we use `0.5` if this happens
-    // Reference: https://docs.discord.com/developers/events/gateway#heartbeating
+    // Reference: https://docs.discord.com/developers/events/gateway#sending-heartbeats
     const jitter = Math.ceil(this.heart.interval * (Math.random() || 0.5));
 
     this.heart.timeoutId = setTimeout(() => {
@@ -869,7 +869,7 @@ export class DiscordenoShard {
         // The Shard did not receive a heartbeat ACK from Discord in time,
         // therefore we have to assume that the connection has failed or got "zombied".
         // The Shard needs to start a re-identify action accordingly.
-        // Reference: https://docs.discord.com/developers/events/gateway#heartbeating-example-gateway-heartbeat-ack
+        // Reference: https://docs.discord.com/developers/events/gateway#heartbeat-interval-example-heartbeat-ack
         if (!this.heart.acknowledged) {
           this.logger.debug(`[Shard] Heartbeat not acknowledged for Shard #${this.id}. Assuming zombied connection.`);
           await this.close(ShardSocketCloseCodes.ZombiedConnection, 'Zombied connection, did not receive an heartbeat ACK in time.');
