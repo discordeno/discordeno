@@ -349,11 +349,11 @@ export type TransformerInformations = {
   >;
   defaultReactionEmoji: TransformerInformation<DiscordDefaultReactionEmoji, DefaultReactionEmoji>;
   embed: TransformerInformation<DiscordEmbed, Embed>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   embedAuthor: TransformerInformation<DiscordEmbedAuthor, EmbedAuthor>;
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
   embedVideo: TransformerInformation<DiscordEmbedVideo, EmbedVideo>;
-  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   emoji: TransformerInformation<DiscordEmoji, Emoji>;
   entitlement: TransformerInformation<DiscordEntitlement, Entitlement>;
   forumTag: TransformerInformation<DiscordForumTag, ForumTag>;
@@ -485,11 +485,11 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       component: _options.customizers?.component ?? defaultCustomizer,
       defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
       embed: _options.customizers?.embed ?? defaultCustomizer,
+      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       embedAuthor: _options.customizers?.embedAuthor ?? defaultCustomizer,
       embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
       embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
       embedVideo: _options.customizers?.embedVideo ?? defaultCustomizer,
-      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       emoji: _options.customizers?.emoji ?? defaultCustomizer,
       entitlement: _options.customizers?.entitlement ?? defaultCustomizer,
       forumTag: _options.customizers?.forumTag ?? defaultCustomizer,
@@ -604,11 +604,11 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
     embed: _options.embed ?? transformEmbed,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     embedAuthor: _options.embedAuthor ?? transformEmbedAuthor,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,
     embedVideo: _options.embedVideo ?? transformEmbedVideo,
-    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     emoji: _options.emoji ?? transformEmoji,
     entitlement: _options.entitlement ?? transformEntitlement,
     forumTag: _options.forumTag ?? transformForumTag,
