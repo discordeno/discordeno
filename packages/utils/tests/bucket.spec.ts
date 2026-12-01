@@ -1,3 +1,4 @@
+import fakeTimers from '@sinonjs/fake-timers';
 import { expect } from 'chai';
 import { afterEach, beforeEach, describe, it } from 'mocha';
 import sinon from 'sinon';
@@ -12,15 +13,15 @@ async function promiseState(p: Promise<any>): Promise<string> {
 }
 
 describe('bucket.ts', () => {
-  let clock: sinon.SinonFakeTimers;
+  let clock: fakeTimers.Clock;
 
   beforeEach(() => {
-    clock = sinon.useFakeTimers();
+    clock = fakeTimers.install();
   });
 
   afterEach(() => {
     sinon.restore();
-    clock.restore();
+    clock.uninstall();
   });
 
   describe('LeakyBucket function', () => {

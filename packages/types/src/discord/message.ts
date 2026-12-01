@@ -1,7 +1,7 @@
 /** Types for: https://docs.discord.com/developers/resources/message */
 
 import type { DiscordApplication } from './application.js';
-import type { DiscordChannel, DiscordThreadMember } from './channel.js';
+import type { ChannelTypes, DiscordChannel, DiscordThreadMember } from './channel.js';
 import type { DiscordMessageComponents } from './components.js';
 import type { DiscordEmoji } from './emoji.js';
 import type { DiscordMessageCreateExtra } from './gateway.js';
@@ -614,12 +614,12 @@ export enum AttachmentFlags {
 
 /** https://docs.discord.com/developers/resources/message#channel-mention-object-channel-mention-structure */
 export interface DiscordChannelMention {
-  /** id of the channel */
+  /** Id of the channel */
   id: string;
-  /** id of the guild containing the channel */
+  /** Id of the guild containing the channel */
   guild_id: string;
   /** The type of channel */
-  type: number;
+  type: ChannelTypes;
   /** The name of the channel */
   name: string;
 }
