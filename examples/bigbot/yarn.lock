@@ -161,30 +161,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/amqplib@npm:^0.10.8":
-  version: 0.10.8
-  resolution: "@types/amqplib@npm:0.10.8"
+"@types/amqplib@npm:^2.2.1":
+  version: 2.2.1
+  resolution: "@types/amqplib@npm:2.2.1"
   dependencies:
-    "@types/node": "npm:*"
-  checksum: 10c0/9c5ab2e22f2b8dc2ace235d520bbae9453a0f4152b4f84ffa15a313f8840fe31bbf8b454e036f168a178cc44ed73bd3492e9c9cee425e3fcfef8cd5073141bfa
+    amqplib: "npm:*"
+  checksum: 10c0/37e944c11d4f3c0456e8a019a0cc47f374c4463af56a52687ada896b4471a5b632adbd74ad21eb452c489b0430999456a09dcc0ba2f18e2b6518ea00bbc3a9a3
   languageName: node
   linkType: hard
 
-"@types/node@npm:*":
-  version: 20.14.2
-  resolution: "@types/node@npm:20.14.2"
-  dependencies:
-    undici-types: "npm:~5.26.4"
-  checksum: 10c0/2d86e5f2227aaa42212e82ea0affe72799111b888ff900916376450b02b09b963ca888b20d9c332d8d2b833ed4781987867a38eaa2e4863fa8439071468b0a6f
-  languageName: node
-  linkType: hard
-
-"@types/node@npm:^26.6.7":
-  version: 26.6.7
-  resolution: "@types/node@npm:26.6.7"
+"@types/node@npm:^26.6.11":
+  version: 26.6.11
+  resolution: "@types/node@npm:26.6.11"
   dependencies:
     undici-types: "npm:~8.9.0"
-  checksum: 10c0/54ffee68394be0df0f92405b6df75a2f75041bbbd5386fb88292c5e9947800c109baafbc73cbc75957d8238a9487245e4ed57fd91c3e19bda675f3039a403b4b
+  checksum: 10c0/9771f1140557ee98f65de05fdc50a4da8d0e602bbbedf206b41f679f95fb52c9a39d854ad813dc3e4f1fb9a4c22f1b4d324607eb299670c515d3ab093701e815
   languageName: node
   linkType: hard
 
@@ -361,10 +352,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"amqplib@npm:^2.4.1":
-  version: 2.4.1
-  resolution: "amqplib@npm:2.4.1"
-  checksum: 10c0/745c7ae0fd1533ea79b7cfcdde650930d7c2dc1fe5cdd39ff1247eef09a06982d08ac41c50f841aadb54c0355bd00d2a381ed01a7dcb4d877aa562213b3f0742
+"amqplib@npm:*, amqplib@npm:^2.4.2":
+  version: 2.4.2
+  resolution: "amqplib@npm:2.4.2"
+  checksum: 10c0/29813b79621b259851afc3b165ccf45ceb49f1cfdd716691ed77136826e4037816a01107c8e156824b89f5c8d25aa20cc61f742617b7cb0c8882d60f892e65e1
   languageName: node
   linkType: hard
 
@@ -415,9 +406,9 @@ __metadata:
     "@discordeno/bot": "npm:22.0.1-next.9832342"
     "@fastify/multipart": "npm:^10.1.9"
     "@influxdata/influxdb-client": "npm:^1.35.0"
-    "@types/amqplib": "npm:^0.10.8"
-    "@types/node": "npm:^26.6.7"
-    amqplib: "npm:^2.4.1"
+    "@types/amqplib": "npm:^2.2.1"
+    "@types/node": "npm:^26.6.11"
+    amqplib: "npm:^2.4.2"
     chalk: "npm:^6.0.1"
     chokidar: "npm:^6.0.0"
     dotenv: "npm:^18.0.10"
@@ -948,13 +939,6 @@ __metadata:
   bin:
     tsc: bin/tsc
   checksum: 10c0/6b3cdc369cd829d46e00734ea64233ee84419c2825ad8fe408915adde77abced4b7a2401f7eed517d54a7a4f5d1c1869753cb99018df1c2159c761d9f33483a6
-  languageName: node
-  linkType: hard
-
-"undici-types@npm:~5.26.4":
-  version: 5.26.5
-  resolution: "undici-types@npm:5.26.5"
-  checksum: 10c0/bb673d7876c2d411b6eb6c560e0c571eef4a01c1c19925175d16e3a30c4c428181fb8d7ae802a261f283e4166a0ac435e2f505743aa9e45d893f9a3df017b501
   languageName: node
   linkType: hard
 
