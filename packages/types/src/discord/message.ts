@@ -80,7 +80,7 @@ export interface DiscordMessage extends Partial<DiscordMessageCreateExtra> {
    * The message associated with the 'message_reference'
    *
    * @remarks
-   * This field is only returned for messages with a 'type' of '19', '21', or '23'. If the message is one of these but the 'referenced_message' field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted or, for a `THREAD_STARTER_MESSAGE`, is unavailable to the requester.
+   * This field is only returned for messages with a 'type' of '19', '21', or '23'. If the message is one of these but the 'referenced_message' field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted.
    */
   referenced_message?: DiscordMessage | null;
   /** sent if the message is sent as a result of an interaction */
@@ -468,10 +468,10 @@ export interface DiscordEmbedVideo {
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-audio-structure */
 export interface DiscordEmbedAudio {
   /** Source url of audio */
-  url: string;
+  url?: string;
   /** A proxied url of the audio */
   proxy_url?: string;
-  /** The image's media type */
+  /** The audio's media type */
   content_type?: string;
   /** Description of the audio */
   description?: string;
