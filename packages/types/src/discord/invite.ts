@@ -108,7 +108,7 @@ export interface DiscordTargetUsersJobStatus {
   error_message: string | null;
 }
 
-/** https://docs.discord.com/developers/resources/invite#get-target-users-job-status-error-codes */
+/** https://docs.discord.com/developers/resources/invite#get-target-users-job-status-status-codes */
 export enum DiscordGetTargetUsersJobStatusErrorCodes {
   /** The default value. */
   Unspecified,

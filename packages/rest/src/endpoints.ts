@@ -190,7 +190,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Reaction Add_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#create-reaction}
+   * @see {@link https://docs.discord.com/developers/resources/message#create-reaction}
    */
   async addReaction(rest: RestManager, channelId: BigString, messageId: BigString, reaction: string): Promise<void> {
     reaction = processReactionString(reaction);
@@ -683,7 +683,7 @@ export const restEndpoints = {
    *
    * - Fires a _Channel Delete_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#deleteclose-channel}
+   * @see {@link https://docs.discord.com/developers/resources/channel#delete/close-channel}
    */
   async deleteChannel(rest: RestManager, channelId: BigString, reason?: string): Promise<void> {
     await rest.delete(rest.routes.channels.channel(channelId), {
@@ -838,7 +838,7 @@ export const restEndpoints = {
    *
    * Fires an _Invite Delete_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-channel-invite}
+   * @see {@link https://docs.discord.com/developers/resources/invite#delete-invite}
    */
   async deleteInvite(rest: RestManager, inviteCode: string, reason?: string): Promise<void> {
     await rest.delete(rest.routes.guilds.invite(inviteCode), { reason });
@@ -962,7 +962,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Delete_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-message}
+   * @see {@link https://docs.discord.com/developers/resources/message#delete-message}
    */
   async deleteMessage(rest: RestManager, channelId: BigString, messageId: BigString): Promise<void> {
     await rest.delete(rest.routes.channels.message(channelId, messageId));
@@ -981,7 +981,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Delete Bulk_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#bulk-delete-messages}
+   * @see {@link https://docs.discord.com/developers/resources/message#bulk-delete-messages}
    */
   async deleteMessages(rest: RestManager, channelId: BigString, messageIds: BigString[], reason?: string): Promise<void> {
     await rest.post(rest.routes.channels.bulk(channelId), {
@@ -1018,7 +1018,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Reaction Remove_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-own-reaction}
+   * @see {@link https://docs.discord.com/developers/resources/message#delete-own-reaction}
    */
   async deleteOwnReaction(rest: RestManager, channelId: BigString, messageId: BigString, reaction: string): Promise<void> {
     reaction = processReactionString(reaction);
@@ -1038,7 +1038,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Reaction Remove All_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-all-reactions}
+   * @see {@link https://docs.discord.com/developers/resources/message#delete-all-reactions}
    */
   async deleteReactionsAll(rest: RestManager, channelId: BigString, messageId: BigString): Promise<void> {
     await rest.delete(rest.routes.channels.reactions.all(channelId, messageId));
@@ -1057,7 +1057,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Reaction Remove Emoji_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-all-reactions-for-emoji}
+   * @see {@link https://docs.discord.com/developers/resources/message#delete-all-reactions-for-emoji}
    */
   async deleteReactionsEmoji(rest: RestManager, channelId: BigString, messageId: BigString, reaction: string): Promise<void> {
     reaction = processReactionString(reaction);
@@ -1128,7 +1128,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Reaction Remove_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#delete-user-reaction}
+   * @see {@link https://docs.discord.com/developers/resources/message#delete-user-reaction}
    */
   async deleteUserReaction(rest: RestManager, channelId: BigString, messageId: BigString, userId: BigString, reaction: string): Promise<void> {
     reaction = processReactionString(reaction);
@@ -1576,7 +1576,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Update_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#edit-message}
+   * @see {@link https://docs.discord.com/developers/resources/message#edit-message}
    */
   async editMessage(rest: RestManager, channelId: BigString, messageId: BigString, options: EditMessage): Promise<DiscordMessage> {
     return await rest.patch<DiscordMessage>(rest.routes.channels.message(channelId, messageId), { body: options, files: options.files });
@@ -1741,7 +1741,7 @@ export const restEndpoints = {
    * @remarks
    * This requires the `role_connections.write` scope.
    *
-   * @see {@link https://docs.discord.com/developers/resources/user#update-user-application-role-connection}
+   * @see {@link https://docs.discord.com/developers/resources/user#update-current-user-application-role-connection}
    */
   async editUserApplicationRoleConnection(
     rest: RestManager,
@@ -1788,7 +1788,7 @@ export const restEndpoints = {
    *
    * Fires a _Webhooks Update_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/webhook#edit-webhook}
+   * @see {@link https://docs.discord.com/developers/resources/webhook#modify-webhook}
    */
   async editWebhook(rest: RestManager, webhookId: BigString, options: ModifyWebhook, reason?: string): Promise<DiscordWebhook> {
     return await rest.patch<DiscordWebhook>(rest.routes.webhooks.id(webhookId), { body: options, reason });
@@ -2430,7 +2430,7 @@ export const restEndpoints = {
    * @param options - The parameters for the fetching of guild application commands
    * @returns A collection of {@link DiscordApplicationCommand} objects assorted by command ID.
    *
-   * @see {@link https://docs.discord.com/developers/interactions/application-commands#get-global-application-commandss}
+   * @see {@link https://docs.discord.com/developers/interactions/application-commands#get-global-application-commands}
    */
   async getGuildApplicationCommands(
     rest: RestManager,
@@ -2559,7 +2559,7 @@ export const restEndpoints = {
    * @remarks
    * Requires the `MANAGE_GUILD` or `VIEW_AUDIT_LOG` permission.
    *
-   * @see {@link https://docs.discord.com/developers/resources/invite#get-invites}
+   * @see {@link https://docs.discord.com/developers/resources/guild#get-guild-invites}
    */
   async getInvites(rest: RestManager, guildId: BigString): Promise<DiscordInviteMetadata[]> {
     return await rest.get<DiscordInviteMetadata[]>(rest.routes.guilds.invites(guildId));
@@ -2577,7 +2577,7 @@ export const restEndpoints = {
    * If getting a message from a guild channel:
    * - Requires the `READ_MESSAGE_HISTORY` permission.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-message}
+   * @see {@link https://docs.discord.com/developers/resources/message#get-channel-message}
    */
   async getMessage(rest: RestManager, channelId: BigString, messageId: BigString): Promise<DiscordMessage> {
     return await rest.get<DiscordMessage>(rest.routes.channels.message(channelId, messageId));
@@ -2595,7 +2595,7 @@ export const restEndpoints = {
    * If getting a messages from a guild channel:
    * - Requires the `READ_MESSAGE_HISTORY` permission.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#get-channel-messages}
+   * @see {@link https://docs.discord.com/developers/resources/message#get-channel-messages}
    */
   async getMessages(rest: RestManager, channelId: BigString, options?: GetMessagesOptions): Promise<DiscordMessage[]> {
     return await rest.get<DiscordMessage[]>(rest.routes.channels.messages(channelId, options));
@@ -2930,7 +2930,7 @@ export const restEndpoints = {
    * @param options - The parameters for the fetching of the users.
    * @returns A collection of {@link DiscordUser} objects assorted by user ID.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#get-reactions}
+   * @see {@link https://docs.discord.com/developers/resources/message#get-reactions}
    */
   async getReactions(
     rest: RestManager,
@@ -2998,7 +2998,7 @@ export const restEndpoints = {
    * @remarks
    * The access token requires the `role_connections.write` scope.
    *
-   * @see {@link https://docs.discord.com/developers/resources/user#get-user-application-role-connection}
+   * @see {@link https://docs.discord.com/developers/resources/user#get-current-user-application-role-connection}
    */
   async getUserApplicationRoleConnection(
     rest: RestManager,
@@ -3190,7 +3190,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Create_ event in the guilds the subscribed channels are in.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#crosspost-message}
+   * @see {@link https://docs.discord.com/developers/resources/message#crosspost-message}
    */
   async publishMessage(rest: RestManager, channelId: BigString, messageId: BigString): Promise<DiscordMessage> {
     return await rest.post<DiscordMessage>(rest.routes.channels.crosspost(channelId, messageId));
@@ -3267,7 +3267,7 @@ export const restEndpoints = {
    *
    * Fires a _Message Create_ gateway event.
    *
-   * @see {@link https://docs.discord.com/developers/resources/channel#create-message}
+   * @see {@link https://docs.discord.com/developers/resources/message#create-message}
    */
   async sendMessage(rest: RestManager, channelId: BigString, options: CreateMessageOptions): Promise<DiscordMessage> {
     return await rest.post<DiscordMessage>(rest.routes.channels.messages(channelId), { body: options, files: options.files });
@@ -3641,11 +3641,11 @@ export const restEndpoints = {
    *
    * ⚠️ It is not recommended to use this endpoint with very large bots. Instead, opt to use `fetchMembers()`:
    * REST communication only permits 50 requests to be made per second, while gateways allow for up to 120 requests
-   * per minute per shard. For more information, read {@link https://docs.discord.com/developers/topics/rate-limits#rate-limits}.
+   * per minute per shard. For more information, read {@link https://docs.discord.com/developers/topics/rate-limits}.
    *
    * @see {@link https://docs.discord.com/developers/resources/guild#list-guild-members}
    * @see {@link https://docs.discord.com/developers/events/gateway-events#request-guild-members}
-   * @see {@link https://docs.discord.com/developers/topics/rate-limits#rate-limits}
+   * @see {@link https://docs.discord.com/developers/topics/rate-limits}
    */
   async getMembers(rest: RestManager, guildId: BigString, options: ListGuildMembers): Promise<DiscordMemberWithUser[]> {
     return await rest.get<DiscordMemberWithUser[]>(rest.routes.guilds.members.members(guildId, options));
@@ -4199,7 +4199,7 @@ export const restEndpoints = {
    *
    * For the options: Free-form key–value pairs describing the moderation decision. Up to 5 keys; key length <= 1024 characters; value length <= 2000 characters
    *
-   * @see {@link https://discord.com/developers/docs/game-sdk/social-sdk/chat-moderation#server-side-chat-moderation} for the full moderation flow.
+   * @see {@link https://docs.discord.com/developers/discord-social-sdk/how-to/integrate-moderation#server-side-chat-moderation} for the full moderation flow.
    */
   async updateLobbyMessageModerationMetadata(
     rest: RestManager,
