@@ -291,7 +291,7 @@ export interface EditChannelPermissionOverridesOptions {
   deny?: string | null;
 }
 
-/** https://docs.discord.com/developers/resources/channel#create-channel-invite-json-params */
+/** https://docs.discord.com/developers/resources/channel#create-channel-invite-jsonform-params */
 export interface CreateChannelInvite {
   /** Duration of invite in seconds before expiry, or 0 for never. Between 0 and 604800 (7 days). Default: 86400 (24 hours) */
   maxAge?: number;

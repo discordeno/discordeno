@@ -634,7 +634,7 @@ export enum AllowedMentionsTypes {
   EveryoneMentions = 'everyone',
 }
 
-/** https://docs.discord.com/developers/resources/message#allowed-mentions-object-allowed-mentions-structure */
+/** https://docs.discord.com/developers/resources/message#allowed-mentions-object */
 export interface DiscordAllowedMentions {
   /** An array of allowed mention types to parse from the content. */
   parse?: AllowedMentionsTypes[];
