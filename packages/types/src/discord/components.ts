@@ -642,11 +642,21 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
   accessory: DiscordButtonComponent | DiscordThumbnailComponent;
 }
 
-/** https://docs.discord.com/developers/components/reference#text-display-text-display-structure */
+/**
+ * https://docs.discord.com/developers/components/reference#text-display-text-display-structure
+ *
+ * @remarks
+ * The character count of all text display components in a message or modal may total up to 4000 characters.
+ */
 export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content: string;
 }
 
