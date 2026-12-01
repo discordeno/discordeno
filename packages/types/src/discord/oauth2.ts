@@ -47,7 +47,7 @@ export enum OAuth2Scope {
   ApplicationsStoreUpdate = 'applications.store.update',
   /** For oauth2 bots, this puts the bot in the user's selected guild by default */
   Bot = 'bot',
-  /** Allows requests to [/users/@me/connections](https://docs.discord.com/developers/resources/user#get-user-connections) */
+  /** Allows requests to [/users/@me/connections](https://docs.discord.com/developers/resources/user#get-current-user-connections) */
   Connections = 'connections',
   /**
    * Allows your app to see information about the user's DMs and group DMs

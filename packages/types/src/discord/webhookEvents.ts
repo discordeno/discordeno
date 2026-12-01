@@ -89,26 +89,26 @@ export interface DiscordEventWebhookApplicationAuthorizedBody {
   guild?: DiscordGuild;
 }
 
-/** https://docs.discord.com/developers/events/webhook-events#application-authorized-application-authorized-structure */
+/** https://docs.discord.com/developers/events/webhook-events#application-deauthorized-application-deauthorized-structure */
 export interface DiscordEventWebhookApplicationDeauthorizedBody {
   /** User who deauthorized the app */
   user: DiscordUser;
 }
 
-/** https://docs.discord.com/developers/events/webhook-events#entitlement-create-entitlement-create-structure */
+/** https://docs.discord.com/developers/events/webhook-events#entitlement-create */
 export type DiscordEventWebhookEntitlementCreateBody = DiscordEntitlement;
 
-/** https://docs.discord.com/developers/events/webhook-events#entitlement-update-entitlement-update-structure */
+/** https://docs.discord.com/developers/events/webhook-events#entitlement-update */
 export type DiscordEventWebhookEntitlementUpdateBody = DiscordEntitlement;
 
-/** https://docs.discord.com/developers/events/webhook-events#entitlement-delete-entitlement-delete-structure */
+/** https://docs.discord.com/developers/events/webhook-events#entitlement-delete */
 export type DiscordEventWebhookEntitlementDeleteBody = DiscordEntitlement;
 
-/** https://docs.discord.com/developers/events/webhook-events#lobby-message-create-lobby-message-create-structure */
+/** https://docs.discord.com/developers/events/webhook-events#lobby-message-create */
 export type DiscordEventWebhookLobbyMessageCreateBody = DiscordSocialSDKLobbyMessage;
 
 // Discord does not explicitly says what "with additional fields for message updates" means, so we rely on the example and the DiscordMessage structure
-/** https://docs.discord.com/developers/events/webhook-events#lobby-message-update-lobby-message-update-structure */
+/** https://docs.discord.com/developers/events/webhook-events#lobby-message-update */
 export interface DiscordEventWebhookLobbyMessageUpdateBody extends DiscordSocialSDKLobbyMessage {
   /** ISO8601 timestamp of when the message was last edited */
   edited_timestamp: string | null;
@@ -116,7 +116,7 @@ export interface DiscordEventWebhookLobbyMessageUpdateBody extends DiscordSocial
   timestamp: string;
 }
 
-/** https://docs.discord.com/developers/events/webhook-events#lobby-message-delete-lobby-message-delete-structure */
+/** https://docs.discord.com/developers/events/webhook-events#lobby-message-delete */
 export interface DiscordEventWebhookLobbyMessageDeleteBody {
   /** ID of the deleted message */
   id: string;
@@ -124,16 +124,16 @@ export interface DiscordEventWebhookLobbyMessageDeleteBody {
   lobby_id: string;
 }
 
-/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-create-game-direct-message-create-structure */
+/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-create */
 export type DiscordEventWebhookGameDirectMessageCreateBody = DiscordSocialSDKMessage | DiscordSocialSDKDmMessage;
 
-/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-update-game-direct-message-update-structure */
+/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-update */
 export type DiscordEventWebhookGameDirectMessageUpdateBody = DiscordSocialSDKMessage | DiscordSocialSDKDmMessage;
 
-/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-delete-game-direct-message-delete-structure */
+/** https://docs.discord.com/developers/events/webhook-events#game-direct-message-delete */
 export type DiscordEventWebhookGameDirectMessageDeleteBody = DiscordSocialSDKMessage | DiscordSocialSDKDmMessage;
 
-/** https://docs.discord.com/developers/events/webhook-events#lobby-message-object-lobby-message-structure */
+/** https://docs.discord.com/developers/events/webhook-events#lobby-message-object */
 export interface DiscordSocialSDKLobbyMessage {
   /** ID of the message */
   id: string;
@@ -167,7 +167,7 @@ export interface DiscordSocialSDKMessage extends DiscordMessage {
   channel: DiscordChannel;
 }
 
-/** https://docs.discord.com/developers/events/webhook-events#sdk-dm-object-sdk-dm-structure */
+/** https://docs.discord.com/developers/events/webhook-events#sdk-dm-message-object */
 export interface DiscordSocialSDKDmMessage {
   /** ID of the message */
   id: string;
