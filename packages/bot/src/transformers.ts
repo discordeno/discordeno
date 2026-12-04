@@ -62,6 +62,7 @@ import type {
   DiscordMediaGalleryItem,
   DiscordMember,
   DiscordMessage,
+  DiscordMessageActivity,
   DiscordMessageCall,
   DiscordMessageComponent,
   DiscordMessageComponentFromModalInteractionResponse,
@@ -168,6 +169,7 @@ import {
 import { transformMember } from './transformers/member.js';
 import {
   transformMessage,
+  transformMessageActivity,
   transformMessageCall,
   transformMessageInteractionMetadata,
   transformMessagePin,
@@ -266,6 +268,7 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteractionMetadata,
   MessagePin,
@@ -375,6 +378,7 @@ export type TransformerInformations = {
   mediaGalleryItem: TransformerInformation<DiscordMediaGalleryItem, MediaGalleryItem>;
   member: TransformerInformation<DiscordMember, Member, { guildId?: BigString; userId?: BigString }>;
   message: TransformerInformation<DiscordMessage, Message, { shardId?: number }>;
+  messageActivity: TransformerInformation<DiscordMessageActivity, MessageActivity>;
   messageCall: TransformerInformation<DiscordMessageCall, MessageCall>;
   messageInteractionMetadata: TransformerInformation<DiscordMessageInteractionMetadata, MessageInteractionMetadata>;
   messagePin: TransformerInformation<DiscordMessagePin, MessagePin, { shardId?: number }>;
@@ -508,6 +512,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       mediaGalleryItem: _options.customizers?.mediaGalleryItem ?? defaultCustomizer,
       member: _options.customizers?.member ?? defaultCustomizer,
       message: _options.customizers?.message ?? defaultCustomizer,
+      messageActivity: _options.customizers?.messageActivity ?? defaultCustomizer,
       messageCall: _options.customizers?.messageCall ?? defaultCustomizer,
       messageInteractionMetadata: _options.customizers?.messageInteractionMetadata ?? defaultCustomizer,
       messagePin: _options.customizers?.messagePin ?? defaultCustomizer,
@@ -626,6 +631,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     mediaGalleryItem: _options.mediaGalleryItem ?? transformMediaGalleryItem,
     member: _options.member ?? transformMember,
     message: _options.message ?? transformMessage,
+    messageActivity: _options.messageActivity ?? transformMessageActivity,
     messageCall: _options.messageCall ?? transformMessageCall,
     messageInteractionMetadata: _options.messageInteractionMetadata ?? transformMessageInteractionMetadata,
     messagePin: _options.messagePin ?? transformMessagePin,
