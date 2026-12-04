@@ -244,6 +244,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.webhookId && payload.webhook_id) message.webhookId = bot.transformers.snowflake(payload.webhook_id);
   if (props.poll && payload.poll) message.poll = bot.transformers.poll(bot, payload.poll);
   if (props.call && payload.call) message.call = bot.transformers.messageCall(bot, payload.call);
+  if (props.actor && payload.actor) message.actor = bot.transformers.user(bot, payload.actor);
 
   return callCustomizer('message', bot, payload, message, {
     shardId: extra?.shardId,

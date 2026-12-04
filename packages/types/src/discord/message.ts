@@ -114,6 +114,8 @@ export interface DiscordMessage extends Partial<DiscordMessageCreateExtra> {
   call?: DiscordMessageCall;
   /** The custom client-side theme shared via the message */
   shared_client_theme?: DiscordSharedClientTheme;
+  /** The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message */
+  actor?: DiscordUser;
 }
 
 /** https://docs.discord.com/developers/resources/message#search-guild-messages-response-body */
