@@ -249,7 +249,8 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.sharedClientTheme && payload.shared_client_theme)
     message.sharedClientTheme = bot.transformers.sharedClientTheme(bot, payload.shared_client_theme);
   if (props.activity && payload.activity) message.activity = bot.transformers.messageActivity(bot, payload.activity);
-  if (props.resolved && payload.resolved) message.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved);
+  if (props.resolved && payload.resolved)
+    message.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved, { shardId: extra?.shardId, guildId });
   if (props.actor && payload.actor) message.actor = bot.transformers.user(bot, payload.actor);
 
   return callCustomizer('message', bot, payload, message, {
