@@ -250,6 +250,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
     message.sharedClientTheme = bot.transformers.sharedClientTheme(bot, payload.shared_client_theme);
   if (props.activity && payload.activity) message.activity = bot.transformers.messageActivity(bot, payload.activity);
   if (props.resolved && payload.resolved) message.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved);
+  if (props.actor && payload.actor) message.actor = bot.transformers.user(bot, payload.actor);
 
   return callCustomizer('message', bot, payload, message, {
     shardId: extra?.shardId,

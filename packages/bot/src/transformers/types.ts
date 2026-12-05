@@ -1428,6 +1428,8 @@ export interface Message {
   call?: MessageCall;
   /** The custom client-side theme shared via the message */
   sharedClientTheme?: SharedClientTheme;
+  /** The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message */
+  actor?: User;
   /** Holds all the boolean values on this message. */
   bitfield?: ToggleBitfield;
   /** Whether this message has been published to subscribed channels (via Channel Following) */
