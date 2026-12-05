@@ -594,6 +594,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       poll: defaultValue,
       call: defaultValue,
       sharedClientTheme: defaultValue,
+      actor: defaultValue,
       resolved: defaultValue,
       ...desiredProperties.message,
     },
