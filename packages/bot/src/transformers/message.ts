@@ -1,6 +1,7 @@
 import {
   DiscordApplicationIntegrationType,
   type DiscordMessage,
+  type DiscordMessageActivity,
   type DiscordMessageCall,
   type DiscordMessageInteractionMetadata,
   type DiscordMessagePin,
@@ -15,6 +16,7 @@ import { callCustomizer } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type {
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteraction,
   MessageInteractionMetadata,
@@ -244,6 +246,12 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.webhookId && payload.webhook_id) message.webhookId = bot.transformers.snowflake(payload.webhook_id);
   if (props.poll && payload.poll) message.poll = bot.transformers.poll(bot, payload.poll);
   if (props.call && payload.call) message.call = bot.transformers.messageCall(bot, payload.call);
+  if (props.sharedClientTheme && payload.shared_client_theme)
+    message.sharedClientTheme = bot.transformers.sharedClientTheme(bot, payload.shared_client_theme);
+  if (props.activity && payload.activity) message.activity = bot.transformers.messageActivity(bot, payload.activity);
+  if (props.resolved && payload.resolved)
+    message.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved, { shardId: extra?.shardId, guildId });
+  if (props.actor && payload.actor) message.actor = bot.transformers.user(bot, payload.actor);
 
   return callCustomizer('message', bot, payload, message, {
     shardId: extra?.shardId,
@@ -340,6 +348,18 @@ export function transformSharedClientTheme(bot: Bot, payload: Partial<DiscordSha
   if (props.baseTheme && payload.base_theme !== undefined && payload.base_theme !== null) theme.baseTheme = payload.base_theme;
 
   return callCustomizer('sharedClientTheme', bot, payload, theme, {
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformMessageActivity(bot: Bot, payload: Partial<DiscordMessageActivity>, extra?: { partial?: boolean }) {
+  const props = bot.transformers.desiredProperties.messageActivity;
+  const activity = {} as SetupDesiredProps<MessageActivity, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type !== undefined) activity.type = payload.type;
+  if (props.partyId && payload.party_id) activity.partyId = payload.party_id;
+
+  return callCustomizer('messageActivity', bot, payload, activity, {
     partial: extra?.partial ?? false,
   });
 }

@@ -36,6 +36,7 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteraction,
   MessageInteractionMetadata,
@@ -104,6 +105,7 @@ export interface TransformersObjects {
   mediaGalleryItem: MediaGalleryItem;
   member: Member;
   message: Message;
+  messageActivity: MessageActivity;
   messageCall: MessageCall;
   messageInteraction: MessageInteraction;
   messageInteractionMetadata: MessageInteractionMetadata;
@@ -594,8 +596,14 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       poll: defaultValue,
       call: defaultValue,
       sharedClientTheme: defaultValue,
+      actor: defaultValue,
       resolved: defaultValue,
       ...desiredProperties.message,
+    },
+    messageActivity: {
+      type: defaultValue,
+      partyId: defaultValue,
+      ...desiredProperties.messageActivity,
     },
     messageSnapshot: {
       message: defaultValue,

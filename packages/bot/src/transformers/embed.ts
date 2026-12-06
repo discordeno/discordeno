@@ -1,9 +1,16 @@
-import type { DiscordEmbed, DiscordEmbedAuthor, DiscordEmbedFooter, DiscordEmbedImage, DiscordEmbedVideo } from '@discordeno/types';
+import type {
+  DiscordEmbed,
+  DiscordEmbedAudio,
+  DiscordEmbedAuthor,
+  DiscordEmbedFooter,
+  DiscordEmbedImage,
+  DiscordEmbedVideo,
+} from '@discordeno/types';
 import type { Bot } from '../bot.js';
 import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
 import { callCustomizer } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
-import type { Embed, EmbedAuthor, EmbedFooter, EmbedImage, EmbedVideo } from './types.js';
+import type { Embed, EmbedAudio, EmbedAuthor, EmbedFooter, EmbedImage, EmbedVideo } from './types.js';
 
 export function transformEmbed(bot: Bot, payload: Partial<DiscordEmbed>, extra?: { partial?: boolean }) {
   const embed = {} as SetupDesiredProps<Embed, TransformersDesiredProperties, DesiredPropertiesBehavior>;
@@ -18,6 +25,7 @@ export function transformEmbed(bot: Bot, payload: Partial<DiscordEmbed>, extra?:
   if (payload.image) embed.image = bot.transformers.embedImage(bot, payload.image);
   if (payload.thumbnail) embed.thumbnail = bot.transformers.embedImage(bot, payload.thumbnail);
   if (payload.video) embed.video = bot.transformers.embedVideo(bot, payload.video);
+  if (payload.audio) embed.audio = bot.transformers.embedAudio(bot, payload.audio);
   if (payload.provider) embed.provider = payload.provider;
   if (payload.author) embed.author = bot.transformers.embedAuthor(bot, payload.author);
   if (payload.fields) embed.fields = payload.fields;
@@ -72,6 +80,19 @@ export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo
   if (payload.flags !== undefined) embedVideo.flags = new ToggleBitfield(payload.flags);
 
   return callCustomizer('embedVideo', bot, payload, embedVideo, {
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformEmbedAudio(bot: Bot, payload: Partial<DiscordEmbedAudio>, extra?: { partial?: boolean }) {
+  const embedAudio = {} as SetupDesiredProps<EmbedAudio, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (payload.url) embedAudio.url = payload.url;
+  if (payload.proxy_url) embedAudio.proxyUrl = payload.proxy_url;
+  if (payload.content_type) embedAudio.contentType = payload.content_type;
+  if (payload.description) embedAudio.description = payload.description;
+
+  return callCustomizer('embedAudio', bot, payload, embedAudio, {
     partial: extra?.partial ?? false,
   });
 }

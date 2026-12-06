@@ -90,7 +90,7 @@ Discord however has a few rules on how we can declare our subcommands
 - Subcommands can't have subcommand groups as child, only subcommand groups can have subcommands as children
 - If you add a subcommand/subcommand group you can not longer use the top-level command, so you can't run the `/roles` command
 
-For more information on what Discord considers valid for subcommands you can refer to the [official Discord documentation](https://discord.com/developers/docs/interactions/application-commands#subcommands-and-subcommand-groups)
+For more information on what Discord considers valid for subcommands you can refer to the [official Discord documentation](https://docs.discord.com/developers/interactions/application-commands#subcommands-and-subcommand-groups)
 
 ```ts
 export const command: CreateApplicationCommand = {
