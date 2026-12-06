@@ -2,7 +2,7 @@
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#application-identity-object-application-identity-structure */
 export interface DiscordApplicationIdentity {
-  /** the Discord user's ID */
+  /** The Discord user's ID */
   user_id: string;
   /** The external account provider type */
   provider_type: string;
@@ -16,7 +16,12 @@ export interface DiscordApplicationIdentity {
 export interface DiscordApplicationIdentityProfile {
   /** The user's username in the external system */
   username: string | null;
-  /** Arbitrary game-defined data; not consumed by Discord, stored for the application's own use */
+  /**
+   * Arbitrary game-defined data; not consumed by Discord, stored for the application's own use
+   *
+   * @remarks
+   * The camelCase rest methods and bot helpers convert its keys to camelCase. Use `rest.snake.getApplicationIdentityProfile` to get them unchanged.
+   */
   metadata: Record<string, unknown> | null;
   /** The profile data containing game stats */
   data: DiscordProfileData | null;
