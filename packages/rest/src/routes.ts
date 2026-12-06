@@ -71,16 +71,16 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
       },
       reactions: {
         bot: (channelId, messageId, emoji) => {
-          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}/@me`;
+          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}/@me`;
         },
         user: (channelId, messageId, emoji, userId) => {
-          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}/${encode(userId)}`;
+          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}/${encode(userId)}`;
         },
         all: (channelId, messageId) => {
           return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions`;
         },
         emoji: (channelId, messageId, emoji, options) => {
-          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}?`;
+          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}?`;
 
           if (options) {
             if (options.type) url += `type=${encode(options.type)}`;
@@ -91,7 +91,7 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
           return url;
         },
         message: (channelId, messageId, emoji, options) => {
-          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}?`;
+          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}?`;
 
           if (options) {
             if (options.type) url += `type=${encode(options.type)}`;
@@ -266,6 +266,27 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
 
       voiceStatus: (channelId) => {
         return `/channels/${encode(channelId)}/voice-status`;
+      },
+
+      permissions: {
+        member: (channelId, userId, options) => {
+          let url = `/channels/${encode(channelId)}/permissions/member/${encode(userId)}?`;
+
+          if (options) {
+            if (options.implicit !== undefined) url += `implicit=${encode(options.implicit)}`;
+          }
+
+          return url;
+        },
+        role: (channelId, roleId, options) => {
+          let url = `/channels/${encode(channelId)}/permissions/role/${encode(roleId)}?`;
+
+          if (options) {
+            if (options.implicit !== undefined) url += `implicit=${encode(options.implicit)}`;
+          }
+
+          return url;
+        },
       },
     },
 
@@ -549,6 +570,14 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
       incidentActions: (guildId) => {
         return `/guilds/${encode(guildId)}/incident-actions`;
       },
+      permissions: {
+        member: (guildId, userId) => {
+          return `/guilds/${encode(guildId)}/permissions/member/${encode(userId)}`;
+        },
+        role: (guildId, roleId) => {
+          return `/guilds/${encode(guildId)}/permissions/role/${encode(roleId)}`;
+        },
+      },
     },
 
     sticker: (stickerId) => {
@@ -795,6 +824,7 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
 function encodeComponent(uriComponent: string | number | bigint | boolean): string {
   if (typeof uriComponent !== 'string') return uriComponent.toString();
   if (/^\d+$/.test(uriComponent)) return uriComponent;
+  if (uriComponent === '.' || uriComponent === '..') throw new Error(`Invalid route parameter: ${uriComponent}`);
 
   return encodeURIComponent(uriComponent);
 }

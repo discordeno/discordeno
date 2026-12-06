@@ -1,3 +1,4 @@
+import type { ExecuteWebhook } from '@discordeno/types';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import { EmbedsBuilder } from '../src/builders.js';
@@ -83,5 +84,23 @@ describe('builders/embeds.ts', () => {
 
   it('should set the url in the embed JSON', () => {
     expect(new EmbedsBuilder().setUrl('https://google.com')).to.eql([{ url: 'https://google.com' }]);
+  });
+
+  it('should throw when a field value is longer than 1024 characters', () => {
+    const embeds = new EmbedsBuilder().addField('name', 'a'.repeat(1025));
+
+    expect(() => embeds.validate()).to.throw('Value of field 0 on embed 0 can not be longer than 1024 characters.');
+  });
+
+  it('should not throw when a field value is exactly 1024 characters', () => {
+    const embeds = new EmbedsBuilder().addField('name', 'a'.repeat(1024));
+
+    expect(() => embeds.validate()).to.not.throw();
+  });
+
+  it('should be assignable to the embeds of the helpers options', () => {
+    const options: ExecuteWebhook = { embeds: new EmbedsBuilder().setTitle('Title') };
+
+    expect(options.embeds).to.have.lengthOf(1);
   });
 });

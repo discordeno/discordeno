@@ -1,3 +1,4 @@
+import fakeTimers from '@sinonjs/fake-timers';
 import { expect } from 'chai';
 import { afterEach, beforeEach, describe, it } from 'mocha';
 import sinon from 'sinon';
@@ -12,15 +13,15 @@ async function promiseState(p: Promise<any>): Promise<string> {
 }
 
 describe('bucket.ts', () => {
-  let clock: sinon.SinonFakeTimers;
+  let clock: fakeTimers.Clock;
 
   beforeEach(() => {
-    clock = sinon.useFakeTimers();
+    clock = fakeTimers.install();
   });
 
   afterEach(() => {
     sinon.restore();
-    clock.restore();
+    clock.uninstall();
   });
 
   describe('LeakyBucket function', () => {
@@ -181,6 +182,13 @@ describe('bucket.ts', () => {
         bucket.used = 2;
         expect(bucket.remaining).equals(0);
       });
+    });
+
+    it('will not allow a max lower than 1', () => {
+      const bucket = new LeakyBucket({ max: 0 });
+
+      expect(bucket.max).to.equal(1);
+      expect(bucket.remaining).to.equal(1);
     });
 
     it("Don't process queue twice", () => {

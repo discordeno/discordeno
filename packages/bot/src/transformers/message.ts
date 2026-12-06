@@ -1,6 +1,7 @@
 import {
   DiscordApplicationIntegrationType,
   type DiscordMessage,
+  type DiscordMessageActivity,
   type DiscordMessageCall,
   type DiscordMessageInteractionMetadata,
   type DiscordMessagePin,
@@ -10,12 +11,12 @@ import {
 } from '@discordeno/types';
 import { snowflakeToTimestamp } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import { CHANNEL_MENTION_REGEX } from '../constants.js';
 import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
 import { callCustomizer } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type {
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteraction,
   MessageInteractionMetadata,
@@ -192,19 +193,8 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.member && guildId && userId && payload.member)
     message.member = bot.transformers.member(bot, payload.member, { guildId, userId, partial: true });
   if (payload.mention_everyone) message.mentionEveryone = true;
-  if (props.mentionedChannelIds && payload.mention_channels?.length) {
-    message.mentionedChannelIds = [
-      ...new Set([
-        // Keep any ids tht discord sends
-        ...(payload.mention_channels ?? []).map((m) => bot.transformers.snowflake(m.id)),
-        // Add any other ids that can be validated in a channel mention format
-        ...(payload.content?.match(CHANNEL_MENTION_REGEX) ?? []).map((text) =>
-          // converts the <#123> into 123
-          bot.transformers.snowflake(text.substring(2, text.length - 1)),
-        ),
-      ]),
-    ];
-  }
+  if (props.mentionChannels && payload.mention_channels?.length)
+    message.mentionChannels = payload.mention_channels.map((channel) => bot.transformers.channelMention(bot, channel));
   if (props.mentionedRoleIds && payload.mention_roles?.length)
     message.mentionedRoleIds = payload.mention_roles.map((id) => bot.transformers.snowflake(id));
   if (props.mentions && payload.mentions?.length) message.mentions = payload.mentions.map((user) => bot.transformers.user(bot, user));
@@ -256,6 +246,12 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.webhookId && payload.webhook_id) message.webhookId = bot.transformers.snowflake(payload.webhook_id);
   if (props.poll && payload.poll) message.poll = bot.transformers.poll(bot, payload.poll);
   if (props.call && payload.call) message.call = bot.transformers.messageCall(bot, payload.call);
+  if (props.sharedClientTheme && payload.shared_client_theme)
+    message.sharedClientTheme = bot.transformers.sharedClientTheme(bot, payload.shared_client_theme);
+  if (props.activity && payload.activity) message.activity = bot.transformers.messageActivity(bot, payload.activity);
+  if (props.resolved && payload.resolved)
+    message.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved, { shardId: extra?.shardId, guildId });
+  if (props.actor && payload.actor) message.actor = bot.transformers.user(bot, payload.actor);
 
   return callCustomizer('message', bot, payload, message, {
     shardId: extra?.shardId,
@@ -352,6 +348,18 @@ export function transformSharedClientTheme(bot: Bot, payload: Partial<DiscordSha
   if (props.baseTheme && payload.base_theme !== undefined && payload.base_theme !== null) theme.baseTheme = payload.base_theme;
 
   return callCustomizer('sharedClientTheme', bot, payload, theme, {
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformMessageActivity(bot: Bot, payload: Partial<DiscordMessageActivity>, extra?: { partial?: boolean }) {
+  const props = bot.transformers.desiredProperties.messageActivity;
+  const activity = {} as SetupDesiredProps<MessageActivity, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type !== undefined) activity.type = payload.type;
+  if (props.partyId && payload.party_id) activity.partyId = payload.party_id;
+
+  return callCustomizer('messageActivity', bot, payload, activity, {
     partial: extra?.partial ?? false,
   });
 }

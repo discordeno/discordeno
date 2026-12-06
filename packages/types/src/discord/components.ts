@@ -245,7 +245,7 @@ export interface DiscordSelectOption {
   default?: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#string-select-strings-select-interaction-response-structure */
+/** https://docs.discord.com/developers/components/reference#string-select-string-select-interaction-response-structure */
 export interface DiscordStringSelectInteractionResponse {
   /**
    * @remarks
@@ -642,11 +642,21 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
   accessory: DiscordButtonComponent | DiscordThumbnailComponent;
 }
 
-/** https://docs.discord.com/developers/components/reference#text-display-text-display-structure */
+/**
+ * https://docs.discord.com/developers/components/reference#text-display-text-display-structure
+ *
+ * @remarks
+ * The character count of all text display components in a message or modal may total up to 4000 characters.
+ */
 export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content: string;
 }
 
@@ -951,7 +961,7 @@ export interface DiscordCheckboxInteractionResponse {
   value: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#unfurled-media-item-structure */
+/** https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-structure */
 export interface DiscordUnfurledMediaItem {
   /** Supports arbitrary urls and attachment://<filename> references */
   url: string;
@@ -976,6 +986,8 @@ export interface DiscordUnfurledMediaItem {
    * @see {@link DiscordUnfurledMediaItemFlags}
    */
   flags?: number;
+  /** Results of Discord's content scanning, if the media item has been scanned */
+  content_scan_metadata?: DiscordContentScanMetadata;
   /** The id of the uploaded attachment. Only present if the media was uploaded as an attachment. This field is ignored and provided by the API as part of the response */
   attachment_id?: string | null;
 }
@@ -984,4 +996,24 @@ export interface DiscordUnfurledMediaItem {
 export enum DiscordUnfurledMediaItemFlags {
   /** This image is animated */
   IsAnimated = 1 << 0,
+}
+
+/** https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-structure */
+export interface DiscordContentScanMetadata {
+  /**
+   * Content scan metadata flags combined as a bitfield
+   *
+   * @see {@link DiscordContentScanMetadataFlags}
+   */
+  flags: number;
+}
+
+/** https://docs.discord.com/developers/components/reference#unfurled-media-item-content-scan-metadata-flags */
+export enum DiscordContentScanMetadataFlags {
+  /** This media was flagged as explicit by Discord's content scanning */
+  IsExplicitContent = 1 << 0,
+  /** This media was flagged as gore by Discord's content scanning */
+  IsGoreContent = 1 << 1,
+  /** This media was flagged as self-harm by Discord's content scanning */
+  IsSelfHarmContent = 1 << 2,
 }

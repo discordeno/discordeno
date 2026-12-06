@@ -1,21 +1,24 @@
 import { randomBytes } from 'node:crypto';
 import {
-  type AtLeastOne,
   type BigString,
   type Camelize,
   type DiscordGetGatewayBot,
   type DiscordMemberWithUser,
   type DiscordReady,
   type DiscordRequestChannelInfo,
+  type DiscordRequestGuildMembers,
+  type DiscordRequestSoundboardSounds,
   type DiscordUpdatePresence,
+  type DiscordVoiceStateUpdate,
   GatewayIntents,
   GatewayOpcodes,
   type RequestChannelInfo,
   type RequestGuildMembers,
+  type TransportCompression,
 } from '@discordeno/types';
 import { Collection, jsonSafeReplacer, LeakyBucket, logger } from '@discordeno/utils';
 import Shard from './Shard.js';
-import { type ShardEvents, ShardSocketCloseCodes, type ShardSocketRequest, type TransportCompression, type UpdateVoiceState } from './types.js';
+import { type ShardEvents, ShardSocketCloseCodes, type ShardSocketRequest } from './types.js';
 
 export function createGatewayManager(options: CreateGatewayManagerOptions): GatewayManager {
   const connectionOptions = options.connection ?? {
@@ -115,6 +118,8 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
       },
       async reshard(info) {
         gateway.logger.info(`[Resharding] Starting the reshard process. Previous total shards: ${gateway.totalShards}`);
+        // The information which has just been fetched holds the current session start limit, which the total shards and the buckets are based on.
+        gateway.connection.sessionStartLimit = info.sessionStartLimit;
         // Set values on gateway
         gateway.totalShards = info.shards;
         // Handles preparing mid sized bots for LBS
@@ -315,9 +320,14 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
         }
 
         gateway.resharding.checkIntervalId = setInterval(async () => {
-          const reshardingInfo = await gateway.resharding.checkIfReshardingIsNeeded();
+          // The timer does not await this callback, so it has to handle its own errors, otherwise a single failed check terminates the process.
+          try {
+            const reshardingInfo = await gateway.resharding.checkIfReshardingIsNeeded();
 
-          if (reshardingInfo.needed && reshardingInfo.info) await gateway.resharding.reshard(reshardingInfo.info);
+            if (reshardingInfo.needed && reshardingInfo.info) await gateway.resharding.reshard(reshardingInfo.info);
+          } catch (error) {
+            gateway.logger.error('[Resharding] The resharding check failed, it will be retried at the next interval.', error);
+          }
         }, gateway.resharding.checkInterval);
       }
     },
@@ -421,18 +431,14 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           channel_id: channelId.toString(),
           self_mute: options?.selfMute ?? false,
           self_deaf: options?.selfDeaf ?? true,
-        },
+        } satisfies DiscordVoiceStateUpdate,
       });
     },
 
     async editBotStatus(data) {
       gateway.logger.debug(`[Gateway] editBotStatus data: ${JSON.stringify(data, jsonSafeReplacer)}`);
 
-      await Promise.all(
-        [...gateway.shards.values()].map(async (shard) => {
-          gateway.editShardStatus(shard.id, data);
-        }),
-      );
+      await Promise.all([...gateway.shards.values()].map((shard) => gateway.editShardStatus(shard.id, data)));
     },
 
     async editShardStatus(shardId, data) {
@@ -441,27 +447,31 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
       await gateway.sendPayload(shardId, {
         op: GatewayOpcodes.PresenceUpdate,
         d: {
-          since: null,
-          afk: false,
+          since: data.since,
+          afk: data.afk,
           activities: data.activities,
           status: data.status,
-        },
+        } satisfies DiscordUpdatePresence,
       });
     },
 
     async requestMembers(guildId, options) {
       const shardId = gateway.calculateShardId(guildId);
 
-      if ((!options?.limit || options.limit > 1) && (gateway.intents & GatewayIntents.GuildMembers) === 0)
-        throw new Error('Cannot fetch more then 1 member without the GUILD_MEMBERS intent');
-
-      gateway.logger.debug(`[Gateway] requestMembers guildId: ${guildId} -> data: ${JSON.stringify(options)}`);
-
       if (options?.userIds?.length) {
         gateway.logger.debug(`[Gateway] requestMembers guildId: ${guildId} -> setting user limit based on userIds length: ${options.userIds.length}`);
 
         options.limit = options.userIds.length;
       }
+
+      // Without user ids, an empty query is sent, which asks for the entire member list whatever the limit is.
+      const query = options?.query ?? (options?.userIds?.length ? undefined : '');
+
+      // Discord requires the GUILD_MEMBERS intent to request the entire member list.
+      if (!options?.userIds?.length && query === '' && (gateway.intents & GatewayIntents.GuildMembers) === 0)
+        throw new Error('Cannot fetch the entire member list without the GUILD_MEMBERS intent');
+
+      gateway.logger.debug(`[Gateway] requestMembers guildId: ${guildId} -> data: ${JSON.stringify(options, jsonSafeReplacer)}`);
 
       if (!options?.nonce) {
         let nonce = '';
@@ -472,6 +482,11 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
 
         options ??= { limit: 0 };
         options.nonce = nonce;
+      }
+
+      // Overwriting the entry of an already pending request would leave its caller waiting forever.
+      if (gateway.cache.requestMembers.enabled && options?.nonce && gateway.cache.requestMembers.pending.has(options.nonce)) {
+        throw new Error(`A member request with the nonce '${options.nonce}' is already pending.`);
       }
 
       const members = !gateway.cache.requestMembers.enabled
@@ -490,18 +505,24 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
             });
           });
 
-      await gateway.sendPayload(shardId, {
-        op: GatewayOpcodes.RequestGuildMembers,
-        d: {
-          guild_id: guildId.toString(),
-          // If a query is provided use it, OR if a limit is NOT provided use ""
-          query: options?.query ?? (options?.limit ? undefined : ''),
-          limit: options?.limit ?? 0,
-          presences: options?.presences ?? false,
-          user_ids: options?.userIds?.map((id) => id.toString()),
-          nonce: options?.nonce,
-        },
-      });
+      try {
+        await gateway.sendPayload(shardId, {
+          op: GatewayOpcodes.RequestGuildMembers,
+          d: {
+            guild_id: guildId.toString(),
+            query,
+            limit: options?.limit ?? 0,
+            presences: options?.presences ?? false,
+            user_ids: options?.userIds?.map((id) => id.toString()),
+            nonce: options?.nonce,
+          } satisfies DiscordRequestGuildMembers,
+        });
+      } catch (error) {
+        // The members will never arrive, so the request may not be kept around.
+        if (options?.nonce) gateway.cache.requestMembers.pending.delete(options.nonce);
+
+        throw error;
+      }
 
       return await members;
     },
@@ -532,7 +553,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           channel_id: null,
           self_mute: false,
           self_deaf: false,
-        },
+        } satisfies DiscordVoiceStateUpdate,
       });
     },
 
@@ -542,7 +563,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
        * For this reason we need to group the ids with the shard the calculateShardId method gives
        */
 
-      const map = new Map<number, BigString[]>();
+      const map = new Map<number, string[]>();
 
       for (const guildId of guildIds) {
         const shardId = gateway.calculateShardId(guildId);
@@ -550,7 +571,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
         const ids = map.get(shardId) ?? [];
         map.set(shardId, ids);
 
-        ids.push(guildId);
+        ids.push(guildId.toString());
       }
 
       await Promise.all(
@@ -559,7 +580,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
             op: GatewayOpcodes.RequestSoundboardSounds,
             d: {
               guild_ids: ids,
-            },
+            } satisfies DiscordRequestSoundboardSounds,
           }),
         ),
       );
@@ -787,8 +808,9 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
    *
    * This function sends the _Update Voice State_ gateway command over the gateway behind the scenes.
    *
-   * @param guildId - The ID of the guild the voice channel to leave is in.
+   * @param guildId - The ID of the guild the voice channel to join is in.
    * @param channelId - The ID of the channel you want to join.
+   * @param options - The parameters for joining the voice channel.
    *
    * @remarks
    * Requires the `CONNECT` permission.
@@ -800,7 +822,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
   joinVoiceChannel: (
     guildId: BigString,
     channelId: BigString,
-    options?: AtLeastOne<Omit<UpdateVoiceState, 'guildId' | 'channelId'>>,
+    options?: Camelize<Omit<DiscordVoiceStateUpdate, 'guild_id' | 'channel_id'>>,
   ) => Promise<void>;
   /**
    * Edits the bot status in all shards that this gateway manages.

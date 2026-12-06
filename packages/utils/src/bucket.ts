@@ -1,3 +1,4 @@
+import timers from 'node:timers';
 import logger from './logger.js';
 import { delay } from './utils.js';
 
@@ -20,7 +21,7 @@ export class LeakyBucket implements LeakyBucketOptions {
   logger: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
 
   constructor(options?: LeakyBucketOptions) {
-    this.max = options?.max ?? 1;
+    this.max = Math.max(1, options?.max ?? 1);
     this.refillAmount = options?.refillAmount ? (options.refillAmount > this.max ? this.max : options.refillAmount) : 1;
     this.refillInterval = options?.refillInterval ?? 5000;
     this.logger = options?.logger ?? logger;
@@ -43,9 +44,11 @@ export class LeakyBucket implements LeakyBucketOptions {
     this.timeoutId = undefined;
 
     if (this.used > 0) {
-      this.timeoutId = setTimeout(() => {
-        this.refillBucket();
-      }, this.refillInterval);
+      this.timeoutId = timers
+        .setTimeout(() => {
+          this.refillBucket();
+        }, this.refillInterval)
+        .unref();
       this.refillsAt = Date.now() + this.refillInterval;
     }
   }
@@ -72,9 +75,11 @@ export class LeakyBucket implements LeakyBucketOptions {
         if (!this.timeoutId) {
           this.logger.debug(`[LeakyBucket] Creating new timeout for leaky bucket requests.`);
 
-          this.timeoutId = setTimeout(() => {
-            this.refillBucket();
-          }, this.refillInterval);
+          this.timeoutId = timers
+            .setTimeout(() => {
+              this.refillBucket();
+            }, this.refillInterval)
+            .unref();
           // Set the time for when this refill will occur.
           this.refillsAt = Date.now() + this.refillInterval;
         }

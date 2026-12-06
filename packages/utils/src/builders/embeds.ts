@@ -17,7 +17,7 @@ import type {
  *  .newEmbed()
  *  .setTitle('My Second Embed')
  */
-export class EmbedsBuilder extends Array<DiscordEmbed> {
+export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   #currentEmbedIndex: number = 0;
 
   /**
@@ -322,7 +322,7 @@ export class EmbedsBuilder extends Array<DiscordEmbed> {
             throw new Error(`Name of field ${fieldIndex} on embed ${index} can not be longer than 256 characters.`);
           }
 
-          if (trimmedValue.length > 4096) {
+          if (trimmedValue.length > 1024) {
             throw new Error(`Value of field ${fieldIndex} on embed ${index} can not be longer than 1024 characters.`);
           }
 

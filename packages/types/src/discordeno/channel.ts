@@ -291,7 +291,7 @@ export interface EditChannelPermissionOverridesOptions {
   deny?: string | null;
 }
 
-/** https://docs.discord.com/developers/resources/channel#create-channel-invite-json-params */
+/** https://docs.discord.com/developers/resources/channel#create-channel-invite-jsonform-params */
 export interface CreateChannelInvite {
   /** Duration of invite in seconds before expiry, or 0 for never. Between 0 and 604800 (7 days). Default: 86400 (24 hours) */
   maxAge?: number;
@@ -426,4 +426,24 @@ export interface ListArchivedThreads {
   before?: number;
   /** Optional maximum number of threads to return */
   limit?: number;
+}
+
+/** https://docs.discord.com/developers/resources/channel#get-channel-member-permissions-query-string-params */
+export interface GetChannelMemberPermissions {
+  /**
+   * Whether to apply implicit permission masking for missing `VIEW_CHANNEL` or voice/stage `CONNECT`. Not applied when the target member is a bot
+   *
+   * @default true
+   */
+  implicit?: boolean;
+}
+
+/** https://docs.discord.com/developers/resources/channel#get-channel-role-permissions-query-string-params */
+export interface GetChannelRolePermissions {
+  /**
+   * Whether to apply implicit permission masking for missing `VIEW_CHANNEL` or voice/stage `CONNECT`
+   *
+   * @default true
+   */
+  implicit?: boolean;
 }

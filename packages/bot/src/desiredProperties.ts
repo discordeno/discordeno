@@ -10,6 +10,7 @@ import type {
   Channel,
   ChannelInfo,
   ChannelInfoData,
+  ChannelMention,
   Collectibles,
   Component,
   DefaultReactionEmoji,
@@ -35,6 +36,7 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteraction,
   MessageInteractionMetadata,
@@ -77,6 +79,7 @@ export interface TransformersObjects {
   channel: Channel;
   channelInfo: ChannelInfo;
   channelInfoData: ChannelInfoData;
+  channelMention: ChannelMention;
   collectibles: Collectibles;
   component: Component;
   defaultReactionEmoji: DefaultReactionEmoji;
@@ -102,6 +105,7 @@ export interface TransformersObjects {
   mediaGalleryItem: MediaGalleryItem;
   member: Member;
   message: Message;
+  messageActivity: MessageActivity;
   messageCall: MessageCall;
   messageInteraction: MessageInteraction;
   messageInteractionMetadata: MessageInteractionMetadata;
@@ -344,6 +348,13 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       status: defaultValue,
       ...desiredProperties.channelInfoData,
     },
+    channelMention: {
+      id: defaultValue,
+      guildId: defaultValue,
+      type: defaultValue,
+      name: defaultValue,
+      ...desiredProperties.channelMention,
+    },
     collectibles: {
       nameplate: defaultValue,
       ...desiredProperties.collectibles,
@@ -569,7 +580,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       interactionMetadata: defaultValue,
       interaction: defaultValue,
       member: defaultValue,
-      mentionedChannelIds: defaultValue,
+      mentionChannels: defaultValue,
       mentionedRoleIds: defaultValue,
       mentions: defaultValue,
       channelType: defaultValue,
@@ -585,8 +596,14 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       poll: defaultValue,
       call: defaultValue,
       sharedClientTheme: defaultValue,
+      actor: defaultValue,
       resolved: defaultValue,
       ...desiredProperties.message,
+    },
+    messageActivity: {
+      type: defaultValue,
+      partyId: defaultValue,
+      ...desiredProperties.messageActivity,
     },
     messageSnapshot: {
       message: defaultValue,
@@ -741,6 +758,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       flags: defaultValue,
       placeholder: defaultValue,
       placeholderVersion: defaultValue,
+      contentScanMetadata: defaultValue,
       ...desiredProperties.unfurledMediaItem,
     },
     user: {
