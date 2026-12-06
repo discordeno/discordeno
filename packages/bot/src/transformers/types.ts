@@ -701,7 +701,12 @@ export interface Component {
   id?: number;
   /** A thumbnail or a button component, with a future possibility of adding more compatible components */
   accessory?: Component;
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content?: string;
   /** Alt text for the media */
   description?: string;
