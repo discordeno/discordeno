@@ -803,6 +803,7 @@ export interface Embed {
   url?: string;
   image?: EmbedImage;
   video?: EmbedVideo;
+  audio?: EmbedAudio;
   title?: string;
   timestamp?: number;
   color?: number;
@@ -848,6 +849,13 @@ export interface EmbedVideo {
    * @see {@link DiscordEmbedMediaFlags}
    */
   flags?: ToggleBitfield;
+}
+
+export interface EmbedAudio {
+  url?: string;
+  proxyUrl?: string;
+  contentType?: string;
+  description?: string;
 }
 
 export interface EmbedFooter {

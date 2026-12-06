@@ -27,6 +27,7 @@ import type {
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
+  DiscordEmbedAudio,
   DiscordEmbedAuthor,
   DiscordEmbedFooter,
   DiscordEmbedImage,
@@ -143,7 +144,14 @@ import {
   transformMediaGalleryItem,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
-import { transformEmbed, transformEmbedAuthor, transformEmbedFooter, transformEmbedImage, transformEmbedVideo } from './transformers/embed.js';
+import {
+  transformEmbed,
+  transformEmbedAudio,
+  transformEmbedAuthor,
+  transformEmbedFooter,
+  transformEmbedImage,
+  transformEmbedVideo,
+} from './transformers/embed.js';
 import { transformDefaultReactionEmoji, transformEmoji } from './transformers/emoji.js';
 import { transformEntitlement } from './transformers/entitlement.js';
 import { transformGatewayBot, transformSessionStartLimit } from './transformers/gatewayBot.js';
@@ -233,6 +241,7 @@ import type {
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -343,6 +352,7 @@ export type TransformerInformations = {
   >;
   defaultReactionEmoji: TransformerInformation<DiscordDefaultReactionEmoji, DefaultReactionEmoji>;
   embed: TransformerInformation<DiscordEmbed, Embed>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   embedAuthor: TransformerInformation<DiscordEmbedAuthor, EmbedAuthor>;
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
@@ -479,6 +489,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       component: _options.customizers?.component ?? defaultCustomizer,
       defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
       embed: _options.customizers?.embed ?? defaultCustomizer,
+      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       embedAuthor: _options.customizers?.embedAuthor ?? defaultCustomizer,
       embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
       embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
@@ -598,6 +609,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
     embed: _options.embed ?? transformEmbed,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     embedAuthor: _options.embedAuthor ?? transformEmbedAuthor,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,

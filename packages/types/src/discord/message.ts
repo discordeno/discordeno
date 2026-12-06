@@ -404,6 +404,8 @@ export interface DiscordEmbed {
   thumbnail?: DiscordEmbedImage;
   /** Video information */
   video?: DiscordEmbedVideo;
+  /** Audio information */
+  audio?: DiscordEmbedAudio;
   /** Provider information */
   provider?: DiscordEmbedProvider;
   /** Author information */
@@ -425,7 +427,7 @@ export interface DiscordEmbed {
 }
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-types */
-export type EmbedTypes = 'rich' | 'image' | 'video' | 'gifv' | 'article' | 'link' | 'poll_result' | 'components';
+export type EmbedTypes = 'rich' | 'image' | 'video' | 'audio' | 'gifv' | 'article' | 'link' | 'poll_result' | 'components';
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-flags */
 export enum DiscordEmbedFlags {
@@ -463,6 +465,18 @@ export interface DiscordEmbedVideo {
    * @see {@link DiscordEmbedMediaFlags}
    */
   flags?: number;
+}
+
+/** https://docs.discord.com/developers/resources/message#embed-object-embed-audio-structure */
+export interface DiscordEmbedAudio {
+  /** Source url of audio */
+  url?: string;
+  /** A proxied url of the audio */
+  proxy_url?: string;
+  /** The audio's media type */
+  content_type?: string;
+  /** Description of the audio */
+  description?: string;
 }
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-image-structure */
