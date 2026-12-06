@@ -33,10 +33,13 @@ import type {
   CreateTemplate,
   CreateTestEntitlement,
   CreateWebhook,
+  DeleteApplicationIdentity,
   DeleteWebhookMessageOptions,
   DiscordAccessTokenResponse,
   DiscordActivityInstance,
   DiscordApplicationCommandPermissions,
+  DiscordApplicationIdentity,
+  DiscordApplicationIdentityProfile,
   DiscordApplicationRoleConnection,
   DiscordApplicationRoleConnectionMetadata,
   DiscordAuditLog,
@@ -116,6 +119,7 @@ import type {
   SetVoiceChannelStatus,
   StartThreadWithMessage,
   StartThreadWithoutMessage,
+  UpdateApplicationIdentityProfile,
   UpsertGlobalApplicationCommandOptions,
   UpsertGuildApplicationCommandOptions,
 } from '@discordeno/types';
@@ -678,6 +682,18 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
     createLobbyChannelInviteForUser: async (lobbyId, userId) => {
       return bot.transformers.lobbyInvite(bot, await bot.rest.snake.createLobbyChannelInviteForUser(lobbyId, userId));
     },
+    updateApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId, options) => {
+      return await bot.rest.updateApplicationIdentityProfile(applicationId, userId, providerIssuedUserId, options);
+    },
+    getApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId) => {
+      return await bot.rest.getApplicationIdentityProfile(applicationId, userId, providerIssuedUserId);
+    },
+    getApplicationIdentitiesByUserId: async (userId, applicationId) => {
+      return await bot.rest.getApplicationIdentitiesByUserId(userId, applicationId);
+    },
+    getApplicationIdentitiesByExternalId: async (applicationId, providerType, providerIssuedUserId, options) => {
+      return await bot.rest.getApplicationIdentitiesByExternalId(applicationId, providerType, providerIssuedUserId, options);
+    },
     getTargetUsers: async (inviteCode) => {
       return await bot.rest.snake.getTargetUsers(inviteCode);
     },
@@ -935,6 +951,9 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
     },
     leaveLobby: async (lobbyId, bearerToken) => {
       await bot.rest.snake.leaveLobby(lobbyId, bearerToken);
+    },
+    deleteApplicationIdentity: async (userId, applicationId, providerType, providerIssuedUserId, options) => {
+      await bot.rest.snake.deleteApplicationIdentity(userId, applicationId, providerType, providerIssuedUserId, options);
     },
     // The satisfies with the record is used to ensure that all Restendpoints have a matching helper. It can't be done in BotHelpers itself as types don't support that.
   } satisfies BotHelpers<TProps, TBehavior> satisfies Record<keyof RestEndpoints, unknown>;
@@ -1289,6 +1308,24 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   ) => Promise<SetupDesiredProps<LobbyMessage, TProps, TBehavior>[]>;
   createLobbyChannelInviteForSelf: (bearerToken: string, lobbyId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
   createLobbyChannelInviteForUser: (lobbyId: BigString, userId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
+  updateApplicationIdentityProfile: (
+    applicationId: BigString,
+    userId: BigString,
+    providerIssuedUserId: string,
+    options: UpdateApplicationIdentityProfile,
+  ) => Promise<Camelize<DiscordApplicationIdentityProfile> | void>;
+  getApplicationIdentityProfile: (
+    applicationId: BigString,
+    userId: BigString,
+    providerIssuedUserId: string,
+  ) => Promise<Camelize<DiscordApplicationIdentityProfile>>;
+  getApplicationIdentitiesByUserId: (userId: BigString, applicationId: BigString) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
+  getApplicationIdentitiesByExternalId: (
+    applicationId: BigString,
+    providerType: string,
+    providerIssuedUserId: string,
+    options?: { providerId?: string },
+  ) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
   addReaction: (channelId: BigString, messageId: BigString, reaction: string) => Promise<void>;
   addReactions: (channelId: BigString, messageId: BigString, reactions: string[], ordered?: boolean) => Promise<void>;
   addRole: (guildId: BigString, userId: BigString, roleId: BigString, reason?: string) => Promise<void>;
@@ -1391,4 +1428,11 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   deleteLobby: (lobbyId: BigString) => Promise<void>;
   removeMemberFromLobby: (lobbyId: BigString, userId: BigString) => Promise<void>;
   leaveLobby: (lobbyId: BigString, bearerToken: string) => Promise<void>;
+  deleteApplicationIdentity: (
+    userId: BigString,
+    applicationId: BigString,
+    providerType: string,
+    providerIssuedUserId: string,
+    options?: DeleteApplicationIdentity,
+  ) => Promise<void>;
 };
