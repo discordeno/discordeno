@@ -299,13 +299,23 @@ export type GatewayEventNames = GatewayDispatchEventNames;
 
 /** https://docs.discord.com/developers/events/gateway-events#payload-structure */
 export interface DiscordGatewayPayload {
-  /** opcode for the payload */
-  op: number;
+  /** Gateway opcode, which indicates the payload type */
+  op: GatewayOpcodes;
   /** Event data */
   d: unknown | null;
-  /** Sequence number, used for resuming sessions and heartbeats */
+  /**
+   * Sequence number of event used for resuming sessions and heartbeating
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   s: number | null;
-  /** The event name for this payload */
+  /**
+   * Event name
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   t: GatewayEventNames | null;
 }
 
@@ -574,7 +584,7 @@ export interface DiscordThreadMembersUpdate {
   removed_member_ids?: string[];
 }
 
-/** https://docs.discord.com/developers/events/gateway#channel-pins-update */
+/** https://docs.discord.com/developers/events/gateway-events#channel-pins-update */
 export interface DiscordChannelPinsUpdate {
   /** The id of the guild */
   guild_id?: string;
@@ -1140,7 +1150,7 @@ export enum ActivityFlags {
   Embedded = 1 << 8,
 }
 
-/** https://docs.discord.com/developers/events/gateway#activity-object-activity-buttons */
+/** https://docs.discord.com/developers/events/gateway-events#activity-object-activity-buttons */
 export interface DiscordActivityButton {
   /** The text shown on the button (1-32 characters) */
   label: string;
@@ -1236,7 +1246,7 @@ export interface DiscordPollVoteRemove {
   answer_id: number;
 }
 
-/** https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limited-fields */
+/** https://docs.discord.com/developers/events/gateway-events#rate-limited */
 export interface DiscordRateLimited {
   /** Gateway opcode of the event that was rate limited */
   opcode: GatewayOpcodes;
@@ -1247,6 +1257,8 @@ export interface DiscordRateLimited {
    *
    * @remarks
    * This is dependent on the {@link opcode} field in this object
+   *
+   * @see https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limit-metadata-for-opcode-structure
    */
   meta: DiscordRequestGuildMemberRateLimitMetadata;
 }

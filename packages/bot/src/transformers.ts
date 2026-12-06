@@ -27,6 +27,7 @@ import type {
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
+  DiscordEmbedAudio,
   DiscordEmbedAuthor,
   DiscordEmbedFooter,
   DiscordEmbedImage,
@@ -62,6 +63,7 @@ import type {
   DiscordMediaGalleryItem,
   DiscordMember,
   DiscordMessage,
+  DiscordMessageActivity,
   DiscordMessageCall,
   DiscordMessageComponent,
   DiscordMessageComponentFromModalInteractionResponse,
@@ -142,7 +144,14 @@ import {
   transformMediaGalleryItem,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
-import { transformEmbed, transformEmbedAuthor, transformEmbedFooter, transformEmbedImage, transformEmbedVideo } from './transformers/embed.js';
+import {
+  transformEmbed,
+  transformEmbedAudio,
+  transformEmbedAuthor,
+  transformEmbedFooter,
+  transformEmbedImage,
+  transformEmbedVideo,
+} from './transformers/embed.js';
 import { transformDefaultReactionEmoji, transformEmoji } from './transformers/emoji.js';
 import { transformEntitlement } from './transformers/entitlement.js';
 import { transformGatewayBot, transformSessionStartLimit } from './transformers/gatewayBot.js';
@@ -168,6 +177,7 @@ import {
 import { transformMember } from './transformers/member.js';
 import {
   transformMessage,
+  transformMessageActivity,
   transformMessageCall,
   transformMessageInteractionMetadata,
   transformMessagePin,
@@ -231,6 +241,7 @@ import type {
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -266,6 +277,7 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteractionMetadata,
   MessagePin,
@@ -340,6 +352,7 @@ export type TransformerInformations = {
   >;
   defaultReactionEmoji: TransformerInformation<DiscordDefaultReactionEmoji, DefaultReactionEmoji>;
   embed: TransformerInformation<DiscordEmbed, Embed>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   embedAuthor: TransformerInformation<DiscordEmbedAuthor, EmbedAuthor>;
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
@@ -375,6 +388,7 @@ export type TransformerInformations = {
   mediaGalleryItem: TransformerInformation<DiscordMediaGalleryItem, MediaGalleryItem>;
   member: TransformerInformation<DiscordMember, Member, { guildId?: BigString; userId?: BigString }>;
   message: TransformerInformation<DiscordMessage, Message, { shardId?: number }>;
+  messageActivity: TransformerInformation<DiscordMessageActivity, MessageActivity>;
   messageCall: TransformerInformation<DiscordMessageCall, MessageCall>;
   messageInteractionMetadata: TransformerInformation<DiscordMessageInteractionMetadata, MessageInteractionMetadata>;
   messagePin: TransformerInformation<DiscordMessagePin, MessagePin, { shardId?: number }>;
@@ -475,6 +489,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       component: _options.customizers?.component ?? defaultCustomizer,
       defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
       embed: _options.customizers?.embed ?? defaultCustomizer,
+      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       embedAuthor: _options.customizers?.embedAuthor ?? defaultCustomizer,
       embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
       embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
@@ -508,6 +523,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       mediaGalleryItem: _options.customizers?.mediaGalleryItem ?? defaultCustomizer,
       member: _options.customizers?.member ?? defaultCustomizer,
       message: _options.customizers?.message ?? defaultCustomizer,
+      messageActivity: _options.customizers?.messageActivity ?? defaultCustomizer,
       messageCall: _options.customizers?.messageCall ?? defaultCustomizer,
       messageInteractionMetadata: _options.customizers?.messageInteractionMetadata ?? defaultCustomizer,
       messagePin: _options.customizers?.messagePin ?? defaultCustomizer,
@@ -593,6 +609,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
     embed: _options.embed ?? transformEmbed,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     embedAuthor: _options.embedAuthor ?? transformEmbedAuthor,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,
@@ -626,6 +643,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     mediaGalleryItem: _options.mediaGalleryItem ?? transformMediaGalleryItem,
     member: _options.member ?? transformMember,
     message: _options.message ?? transformMessage,
+    messageActivity: _options.messageActivity ?? transformMessageActivity,
     messageCall: _options.messageCall ?? transformMessageCall,
     messageInteractionMetadata: _options.messageInteractionMetadata ?? transformMessageInteractionMetadata,
     messagePin: _options.messagePin ?? transformMessagePin,

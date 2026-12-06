@@ -245,7 +245,7 @@ export interface DiscordSelectOption {
   default?: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#string-select-strings-select-interaction-response-structure */
+/** https://docs.discord.com/developers/components/reference#string-select-string-select-interaction-response-structure */
 export interface DiscordStringSelectInteractionResponse {
   /**
    * @remarks
@@ -642,11 +642,21 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
   accessory: DiscordButtonComponent | DiscordThumbnailComponent;
 }
 
-/** https://docs.discord.com/developers/components/reference#text-display-text-display-structure */
+/**
+ * https://docs.discord.com/developers/components/reference#text-display-text-display-structure
+ *
+ * @remarks
+ * The character count of all text display components in a message or modal may total up to 4000 characters.
+ */
 export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextDisplay;
 
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content: string;
 }
 
@@ -951,7 +961,7 @@ export interface DiscordCheckboxInteractionResponse {
   value: boolean;
 }
 
-/** https://docs.discord.com/developers/components/reference#unfurled-media-item-structure */
+/** https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-structure */
 export interface DiscordUnfurledMediaItem {
   /** Supports arbitrary urls and attachment://<filename> references */
   url: string;
