@@ -353,7 +353,7 @@ export interface SectionComponent extends BaseComponent {
 }
 
 /**
- * https://docs.discord.com/developers/components/reference#text-display
+ * https://docs.discord.com/developers/components/reference#text-display-text-display-structure
  *
  * @remarks
  * The character count of all text display components in a message or modal may total up to 4000 characters.
