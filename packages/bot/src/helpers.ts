@@ -1296,6 +1296,24 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   ) => Promise<SetupDesiredProps<LobbyMessage, TProps, TBehavior>[]>;
   createLobbyChannelInviteForSelf: (bearerToken: string, lobbyId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
   createLobbyChannelInviteForUser: (lobbyId: BigString, userId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
+  updateApplicationIdentityProfile: (
+    applicationId: BigString,
+    userId: BigString,
+    providerIssuedUserId: string,
+    options: UpdateApplicationIdentityProfile,
+  ) => Promise<Camelize<DiscordApplicationIdentityProfile> | void>;
+  getApplicationIdentityProfile: (
+    applicationId: BigString,
+    userId: BigString,
+    providerIssuedUserId: string,
+  ) => Promise<Camelize<DiscordApplicationIdentityProfile>>;
+  getApplicationIdentitiesByUserId: (userId: BigString, applicationId: BigString) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
+  getApplicationIdentitiesByExternalId: (
+    applicationId: BigString,
+    providerType: string,
+    providerIssuedUserId: string,
+    options?: { providerId?: string },
+  ) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
   addReaction: (channelId: BigString, messageId: BigString, reaction: string) => Promise<void>;
   addReactions: (channelId: BigString, messageId: BigString, reactions: string[], ordered?: boolean) => Promise<void>;
   addRole: (guildId: BigString, userId: BigString, roleId: BigString, reason?: string) => Promise<void>;
