@@ -354,19 +354,20 @@ export interface RestRoutes {
     /** Route to invite a specific user to the lobby's linked channel */
     inviteUser: (lobbyId: BigString, userId: BigString) => string;
   };
+  /** Routes related to application identity profiles */
   applicationIdentityProfile: {
-    /** Get and update the application identity profile */
+    /** Route to get / update an application identity profile */
     profile: (applicationId: BigString, userId: BigString, providerIssuedUserId: string) => string;
-    /** Get the application identities for a user */
+    /** Route to get application identities by user ID */
     applicationIdentitiesForUser: (userId: BigString, applicationId: BigString) => string;
-    /** Get the application identities for the provider issued user id */
+    /** Route to get application identities by external ID */
     applicationIdentitiesForExternalId: (
       applicationId: BigString,
       providerType: string,
       providerIssuedUserId: string,
       options?: { providerId?: string },
     ) => string;
-    /** Delete application identity for user */
+    /** Route to delete an application identity */
     delete: (userId: BigString, applicationId: BigString, providerType: string, providerIssuedUserId: string) => string;
   };
   /** Route to list / create an application emoji */

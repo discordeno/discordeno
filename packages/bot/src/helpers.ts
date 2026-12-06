@@ -33,7 +33,7 @@ import type {
   CreateTemplate,
   CreateTestEntitlement,
   CreateWebhook,
-  DeleteApplicationIdentityProfile,
+  DeleteApplicationIdentity,
   DeleteWebhookMessageOptions,
   DiscordAccessTokenResponse,
   DiscordActivityInstance,
@@ -940,18 +940,6 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
     leaveLobby: async (lobbyId, bearerToken) => {
       await bot.rest.snake.leaveLobby(lobbyId, bearerToken);
     },
-    updateApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId, options) => {
-      return await bot.rest.updateApplicationIdentityProfile(applicationId, userId, providerIssuedUserId, options);
-    },
-    getApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId) => {
-      return await bot.rest.getApplicationIdentityProfile(applicationId, userId, providerIssuedUserId);
-    },
-    getApplicationIdentitiesByUserId: async (userId, applicationId) => {
-      return await bot.rest.getApplicationIdentitiesByUserId(userId, applicationId);
-    },
-    getApplicationIdentitiesByExternalId: async (applicationId, providerType, providerIssuedUserId, options) => {
-      return await bot.rest.getApplicationIdentitiesByExternalId(applicationId, providerType, providerIssuedUserId, options);
-    },
     deleteApplicationIdentity: async (userId, applicationId, providerType, providerIssuedUserId, options) => {
       await bot.rest.snake.deleteApplicationIdentity(userId, applicationId, providerType, providerIssuedUserId, options);
     },
@@ -1410,29 +1398,11 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   deleteLobby: (lobbyId: BigString) => Promise<void>;
   removeMemberFromLobby: (lobbyId: BigString, userId: BigString) => Promise<void>;
   leaveLobby: (lobbyId: BigString, bearerToken: string) => Promise<void>;
-  updateApplicationIdentityProfile: (
-    applicationId: BigString,
-    userId: BigString,
-    providerIssuedUserId: string,
-    options: UpdateApplicationIdentityProfile,
-  ) => Promise<Camelize<DiscordApplicationIdentityProfile> | void>;
-  getApplicationIdentityProfile: (
-    applicationId: BigString,
-    userId: BigString,
-    providerIssuedUserId: string,
-  ) => Promise<Camelize<DiscordApplicationIdentityProfile>>;
-  getApplicationIdentitiesByUserId: (userId: BigString, applicationId: BigString) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
-  getApplicationIdentitiesByExternalId: (
-    applicationId: BigString,
-    providerType: string,
-    providerIssuedUserId: string,
-    options?: { providerId?: string },
-  ) => Promise<Camelize<{ identities: DiscordApplicationIdentity[] }>>;
   deleteApplicationIdentity: (
     userId: BigString,
     applicationId: BigString,
     providerType: string,
     providerIssuedUserId: string,
-    options?: DeleteApplicationIdentityProfile,
+    options?: DeleteApplicationIdentity,
   ) => Promise<void>;
 };

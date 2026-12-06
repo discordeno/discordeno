@@ -25,7 +25,7 @@ export interface UpdateApplicationIdentityProfile {
 }
 
 /** https://docs.discord.com/developers/resources/application-identity-profile#delete-application-identity */
-export interface DeleteApplicationIdentityProfile {
+export interface DeleteApplicationIdentity {
   /** Provider-specific identifier used to disambiguate matching provider type and provider-issued user ID */
   providerId?: string;
 }

@@ -34,7 +34,7 @@ import type {
   CreateTemplate,
   CreateTestEntitlement,
   CreateWebhook,
-  DeleteApplicationIdentityProfile,
+  DeleteApplicationIdentity,
   DeleteWebhookMessageOptions,
   DiscordAccessTokenResponse,
   DiscordActivityInstance,
@@ -4390,7 +4390,7 @@ export const restEndpoints = {
    * @param providerType - The external account provider type
    * @param providerIssuedUserId - The user's ID in the external system
    * @param options - The query parameters for the request
-   * @returns A wrapped list of Application Identity objects. `provider_id` is omitted from an identity when it is absent or empty. If no identity matches the external ID, `identities` is empty.
+   * @returns A wrapped list of Application Identity objects. `provider_id` is omitted from an identity when it is absent or empty. If no identity matches the external account key, `identities` is empty.
    *
    * @remarks
    * This endpoint does not return profile data. To read game stats for a specific identity, use Get Application Identity Profile.
@@ -4438,7 +4438,7 @@ export const restEndpoints = {
     applicationId: BigString,
     providerType: string,
     providerIssuedUserId: string,
-    options?: DeleteApplicationIdentityProfile,
+    options?: DeleteApplicationIdentity,
   ): Promise<void> {
     await rest.post(rest.routes.applicationIdentityProfile.delete(userId, applicationId, providerType, providerIssuedUserId), {
       body: options,
