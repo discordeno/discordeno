@@ -682,6 +682,18 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
     createLobbyChannelInviteForUser: async (lobbyId, userId) => {
       return bot.transformers.lobbyInvite(bot, await bot.rest.snake.createLobbyChannelInviteForUser(lobbyId, userId));
     },
+    updateApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId, options) => {
+      return await bot.rest.updateApplicationIdentityProfile(applicationId, userId, providerIssuedUserId, options);
+    },
+    getApplicationIdentityProfile: async (applicationId, userId, providerIssuedUserId) => {
+      return await bot.rest.getApplicationIdentityProfile(applicationId, userId, providerIssuedUserId);
+    },
+    getApplicationIdentitiesByUserId: async (userId, applicationId) => {
+      return await bot.rest.getApplicationIdentitiesByUserId(userId, applicationId);
+    },
+    getApplicationIdentitiesByExternalId: async (applicationId, providerType, providerIssuedUserId, options) => {
+      return await bot.rest.getApplicationIdentitiesByExternalId(applicationId, providerType, providerIssuedUserId, options);
+    },
     getTargetUsers: async (inviteCode) => {
       return await bot.rest.snake.getTargetUsers(inviteCode);
     },
