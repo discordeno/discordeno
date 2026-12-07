@@ -57,6 +57,7 @@ import type {
   Localization,
   MessageActivityTypes,
   MessageComponentTypes,
+  MessageFlags,
   MessageTypes,
   MfaLevels,
   OAuth2Scope,
@@ -2058,13 +2059,13 @@ export interface User {
   defaultAvatarUrl: string;
   /**
    * Get user's avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's avatar in formatted url
    */
   avatarUrl: (options?: ImageOptions) => string | undefined;
   /**
    * Get user's display avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's display avatar in formatted url
    */
   displayAvatarUrl: (options?: ImageOptions) => string;

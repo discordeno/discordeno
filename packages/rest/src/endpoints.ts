@@ -467,9 +467,10 @@ export const restEndpoints = {
   /**
    * Create a new sticker for the guild.
    *
-   * @param guildId The ID of the guild to get
+   * @param guildId - The ID of the guild in which to create the sticker.
+   * @param options - The parameters for the creation of the sticker.
    * @param reason - An optional reason for the action, to be included in the audit log.
-   * @return A {@link DiscordSticker}
+   * @returns An instance of the created {@link DiscordSticker}.
    *
    * @remarks
    * Requires the `CREATE_GUILD_EXPRESSIONS` permission.
@@ -776,18 +777,16 @@ export const restEndpoints = {
     await rest.delete(rest.routes.interactions.commands.guilds.one(rest.applicationId, guildId, commandId));
   },
   /**
-   * Delete a new sticker for the guild.
+   * Delete the given sticker.
    *
-   * @param guildId The ID of the guild to get
+   * @param guildId - The ID of the guild from which to delete the sticker.
+   * @param stickerId - The ID of the sticker to delete.
    * @param reason - An optional reason for the action, to be included in the audit log.
-   * @return A {@link DiscordSticker}
    *
    * @remarks
    * For stickers created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    * For other stickers, requires the `MANAGE_GUILD_EXPRESSIONS` permission.
    * Fires a Guild Stickers Update Gateway event.
-   * Every guilds has five free sticker slots by default, and each Boost level will grant access to more slots.
-   * Lottie stickers can only be uploaded on guilds that have either the `VERIFIED` and/or the `PARTNERED` guild feature.
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#delete-guild-sticker}
    */
@@ -1396,7 +1395,7 @@ export const restEndpoints = {
    *
    * @param guildId - The ID of the guild in which to edit the positions of the channels.
    * @param channelPositions - A set of objects defining the updated positions of the channels.
-   * @param {string} [reason] - An optional reason for the action, to be included in the audit log.
+   * @param reason - An optional reason for the action, to be included in the audit log.
    *
    * @remarks
    * Requires the `MANAGE_CHANNELS` permission.
@@ -1526,9 +1525,11 @@ export const restEndpoints = {
   /**
    * Edit the given sticker.
    *
-   * @param guildId The ID of the guild to get
+   * @param guildId - The ID of the guild in which to edit the sticker.
+   * @param stickerId - The ID of the sticker to edit.
+   * @param options - The parameters for the edit of the sticker.
    * @param reason - An optional reason for the action, to be included in the audit log.
-   * @return A {@link DiscordSticker}
+   * @returns An instance of the updated {@link DiscordSticker}.
    *
    * @remarks
    * For stickers created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
@@ -2461,9 +2462,9 @@ export const restEndpoints = {
   /**
    * Returns a sticker object for the given guild and sticker IDs.
    *
-   * @param guildId The ID of the guild to get
-   * @param stickerId The ID of the sticker to get
-   * @return A {@link DiscordSticker}
+   * @param guildId - The ID of the guild to get
+   * @param stickerId - The ID of the sticker to get
+   * @returns A {@link DiscordSticker}
    *
    * @remarks Includes the user field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    *
@@ -2475,7 +2476,7 @@ export const restEndpoints = {
   /**
    * Returns an array of sticker objects for the given guild.
    *
-   * @param guildId The ID of the guild to get
+   * @param guildId - The ID of the guild to get
    * @returns A collection of {@link DiscordSticker} objects assorted by sticker ID.
    *
    * @remarks Includes user fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
@@ -2888,7 +2889,7 @@ export const restEndpoints = {
   /**
    * Returns a sticker object for the given sticker ID.
    *
-   * @param stickerId The ID of the sticker to get
+   * @param stickerId - The ID of the sticker to get
    * @returns A {@link DiscordSticker}
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#get-sticker}
@@ -2949,7 +2950,7 @@ export const restEndpoints = {
   /**
    * Get a user's data from the api
    *
-   * @param id The user's id
+   * @param id - The user's id
    * @returns An instance of {@link DiscordUser}.
    */
   async getUser(rest: RestManager, id: BigString): Promise<DiscordUser> {
@@ -3585,8 +3586,8 @@ export const restEndpoints = {
    *
    * @param guildId - The ID of the guild to edit the member of.
    * @param userId - The user ID of the member to edit.
-   * @param reason - An optional reason for the action, to be included in the audit log.
    * @param options - The parameters for the edit of the user.
+   * @param reason - An optional reason for the action, to be included in the audit log.
    *
    * @remarks
    * This endpoint requires various permissions depending on what is edited about the member.
@@ -3665,7 +3666,6 @@ export const restEndpoints = {
   /**
    * Kicks a member from a guild.
    *
-  
    * @param guildId - The ID of the guild to kick the member from.
    * @param userId - The user ID of the member to kick from the guild.
    * @param reason - An optional reason for the action, to be included in the audit log.
@@ -3702,7 +3702,6 @@ export const restEndpoints = {
   /**
    * Initiates the process of pruning inactive members.
    *
-  
    * @param guildId - The ID of the guild to prune the members of.
    * @param options - The parameters for the pruning of members.
    * @param reason - An optional reason for the action, to be included in the audit log.

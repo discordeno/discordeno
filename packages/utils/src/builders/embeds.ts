@@ -25,7 +25,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
    *
    * @param name - Field name
    * @param value - Field value
-   * @param inline - Field should be inline or not.
+   * @param inline - Field should be inline or not. Defaults to `false`.
    */
   addField(name: string, value: string, inline?: boolean): this {
     if (this.#currentEmbed.fields === undefined) {
@@ -44,7 +44,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Adds multiple new fields to the current embed.
    *
-   * @param fields - The fields to add
+   * @param fields - The fields to set - The fields to add
    */
   addFields(fields: DiscordEmbedField[]): this {
     if (this.#currentEmbed.fields === undefined) {
@@ -58,7 +58,6 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
 
   /**
    * Creates a blank embed.
-   *
    */
   newEmbed(): this {
     if (this.length >= 10) {
@@ -144,7 +143,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Overwrite all fields on the current embed.
    *
-   * @param fields
+   * @param fields - The fields to set
    */
   setFields(fields: DiscordEmbedField[]): this {
     this.#currentEmbed.fields = fields;
@@ -156,7 +155,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
    * Set the footer in the current embed.
    *
    * @param text - The text to display in the footer
-   * @param options
+   * @param options - Extra footer options
    */
   setFooter(text: string, options?: Omit<DiscordEmbedFooter, 'text'>): this {
     this.#currentEmbed.footer = {
@@ -172,7 +171,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
    * Set the image in the current embed.
    *
    * @param url - URL of the image
-   * @param options
+   * @param options - Extra image options
    */
   setImage(url: string, options?: Omit<DiscordEmbedImage, 'url'>): this {
     this.#currentEmbed.image = {
@@ -187,8 +186,8 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Set the provider of the current embed.
    *
-   * @param name
-   * @param url
+   * @param name - Name of the provider
+   * @param url - URL of the provider
    */
   setProvider(name: string, url?: string): this {
     this.#currentEmbed.provider = {
@@ -201,7 +200,6 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
 
   /**
    * Set the color of the current embed to a random value.
-   *
    */
   setRandomColor(): this {
     return this.setColor(Math.floor(Math.random() * (0xffffff + 1)));
@@ -210,8 +208,8 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Set the title of the current embed.
    *
-   * @param title
-   * @param url
+   * @param title - Title of the embed
+   * @param url - URL of the title
    */
   setTitle(title: string, url?: string): this {
     this.#currentEmbed.title = title;
@@ -226,7 +224,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Set the timestamp of the current embed.
    *
-   * @param timestamp
+   * @param timestamp - The timestamp to set. Defaults to the current time.
    */
   setTimestamp(timestamp?: string | number | Date): this {
     this.#currentEmbed.timestamp = new Date(timestamp ?? Date.now()).toISOString();
@@ -238,7 +236,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
    * Set the thumbnail of the current embed.
    *
    * @param url - URL of the image
-   * @param options
+   * @param options - Extra thumbnail options
    */
   setThumbnail(url: string, options?: Omit<DiscordEmbedImage, 'url'>): this {
     this.#currentEmbed.thumbnail = {
@@ -253,7 +251,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Set the URL of the current embed title.
    *
-   * @param url
+   * @param url - URL of the title
    */
   setUrl(url: string): this {
     this.#currentEmbed.url = url;
@@ -264,8 +262,8 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Set the video of the current embed.
    *
-   * @param url
-   * @param options
+   * @param url - URL of the video
+   * @param options - Extra video options
    */
   setVideo(url: string, options?: Omit<DiscordEmbedVideo, 'url'>): this {
     this.#currentEmbed.video = {
@@ -279,7 +277,6 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
 
   /**
    * Validate all embeds available against current known Discord limits to help prevent bad requests.
-   *
    */
   validate(): this {
     let totalCharacters = 0;
@@ -361,9 +358,6 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
 
   /**
    * Returns the current embed.
-   *
-   * @readonly
-   * @type {DiscordEmbed}
    */
   get #currentEmbed(): DiscordEmbed {
     if (this.length === 0) {

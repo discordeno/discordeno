@@ -13,7 +13,7 @@ let enabled = true;
 
 /**
  * Set changing text color to enabled or disabled
- * @param value
+ * @param value - The value
  */
 export function setColorEnabled(value: boolean) {
   enabled = value;
@@ -26,8 +26,8 @@ export function getColorEnabled(): boolean {
 
 /**
  * Builds color code
- * @param open
- * @param close
+ * @param open - The opening ANSI code
+ * @param close - The closing ANSI code
  */
 function code(open: number[], close: number): Code {
   return {
@@ -39,8 +39,8 @@ function code(open: number[], close: number): Code {
 
 /**
  * Applies color and background based on color code and its associated text
- * @param str text to apply color settings to
- * @param code color code to apply
+ * @param str - text to apply color settings to
+ * @param code - color code to apply
  */
 function run(str: string, code: Code): string {
   return enabled ? `${code.open}${str.replace(code.regexp, code.open)}${code.close}` : str;
@@ -48,7 +48,7 @@ function run(str: string, code: Code): string {
 
 /**
  * Make the text bold.
- * @param str text to make bold
+ * @param str - text to make bold
  */
 export function bold(str: string): string {
   return run(str, code([1], 22));
@@ -56,7 +56,7 @@ export function bold(str: string): string {
 
 /**
  * Make the text italic.
- * @param str text to make italic
+ * @param str - text to make italic
  */
 export function italic(str: string): string {
   return run(str, code([3], 23));
@@ -64,7 +64,7 @@ export function italic(str: string): string {
 
 /**
  * Set text color to black.
- * @param str text to make black
+ * @param str - text to make black
  */
 export function black(str: string): string {
   return run(str, code([30], 39));
@@ -72,7 +72,7 @@ export function black(str: string): string {
 
 /**
  * Set text color to red.
- * @param str text to make red
+ * @param str - text to make red
  */
 export function red(str: string): string {
   return run(str, code([31], 39));
@@ -80,7 +80,7 @@ export function red(str: string): string {
 
 /**
  * Set text color to yellow.
- * @param str text to make yellow
+ * @param str - text to make yellow
  */
 export function yellow(str: string): string {
   return run(str, code([33], 39));
@@ -88,7 +88,7 @@ export function yellow(str: string): string {
 
 /**
  * Set text color to cyan.
- * @param str text to make cyan
+ * @param str - text to make cyan
  */
 export function cyan(str: string): string {
   return run(str, code([36], 39));
@@ -96,7 +96,7 @@ export function cyan(str: string): string {
 
 /**
  * Set text color to bright black.
- * @param str text to make bright-black
+ * @param str - text to make bright-black
  */
 export function gray(str: string): string {
   return run(str, code([90], 39));
@@ -104,7 +104,7 @@ export function gray(str: string): string {
 
 /**
  * Set background color to bright magenta.
- * @param str text to make its background bright-magenta
+ * @param str - text to make its background bright-magenta
  */
 export function bgBrightMagenta(str: string): string {
   return run(str, code([105], 49));
