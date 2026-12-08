@@ -184,7 +184,7 @@ function transformContainerComponent(bot: Bot, payload: Partial<DiscordContainer
 
   if (props.type && payload.type) container.type = payload.type;
   if (props.id && payload.id) container.id = payload.id;
-  if (props.accentColor && payload.accent_color) container.accentColor = payload.accent_color;
+  if (props.accentColor && payload.accent_color !== undefined && payload.accent_color !== null) container.accentColor = payload.accent_color;
   if (props.spoiler && payload.spoiler) container.spoiler = payload.spoiler;
   if (props.components && payload.components)
     container.components = payload.components.map((component) => bot.transformers.component(bot, component, { guildId: extra?.guildId }));
@@ -221,7 +221,7 @@ function transformInputTextComponent(bot: Bot, payload: Partial<DiscordTextInput
   // We assume that if we find 'values' it is the interaction response
   if ('style' in payload) {
     if (props.style && payload.style) input.style = payload.style;
-    if (props.required && payload.required) input.required = payload.required;
+    if (props.required && payload.required !== undefined) input.required = payload.required;
     if (props.label && payload.label) input.label = payload.label;
     if (props.placeholder && payload.placeholder) input.placeholder = payload.placeholder;
     if (props.minLength && payload.min_length) input.minLength = payload.min_length;
@@ -249,7 +249,7 @@ function transformStringSelectMenuComponent(
     const _payload = payload as Partial<DiscordStringSelectComponent>;
 
     if (props.placeholder && _payload.placeholder) select.placeholder = _payload.placeholder;
-    if (props.minValues && _payload.min_values) select.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) select.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) select.maxValues = _payload.max_values;
     if (props.options && _payload.options)
       select.options = _payload.options.map((option) => ({
@@ -286,7 +286,7 @@ function transformUserSelectMenuComponent(
     const _payload = payload as Partial<DiscordUserSelectComponent>;
 
     if (props.placeholder && _payload.placeholder) select.placeholder = _payload.placeholder;
-    if (props.minValues && _payload.min_values) select.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) select.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) select.maxValues = _payload.max_values;
     if (props.defaultValues && _payload.default_values)
       select.defaultValues = _payload.default_values.map((defaultValue) => ({
@@ -320,7 +320,7 @@ function transformRoleSelectMenuComponent(
     const _payload = payload as Partial<DiscordRoleSelectComponent>;
 
     if (props.placeholder && _payload.placeholder) select.placeholder = _payload.placeholder;
-    if (props.minValues && _payload.min_values) select.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) select.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) select.maxValues = _payload.max_values;
     if (props.defaultValues && _payload.default_values)
       select.defaultValues = _payload.default_values.map((defaultValue) => ({
@@ -354,7 +354,7 @@ function transformMentionableSelectMenuComponent(
     const _payload = payload as Partial<DiscordMentionableSelectComponent>;
 
     if (props.placeholder && _payload.placeholder) select.placeholder = _payload.placeholder;
-    if (props.minValues && _payload.min_values) select.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) select.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) select.maxValues = _payload.max_values;
     if (props.defaultValues && _payload.default_values)
       select.defaultValues = _payload.default_values.map((defaultValue) => ({
@@ -388,7 +388,7 @@ function transformChannelSelectMenuComponent(
     const _payload = payload as Partial<DiscordChannelSelectComponent>;
 
     if (props.placeholder && _payload.placeholder) select.placeholder = _payload.placeholder;
-    if (props.minValues && _payload.min_values) select.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) select.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) select.maxValues = _payload.max_values;
     if (props.defaultValues && _payload.default_values)
       select.defaultValues = _payload.default_values.map((defaultValue) => ({
@@ -448,7 +448,7 @@ function transformFileComponent(bot: Bot, payload: Partial<DiscordFileComponent>
   if (props.file && payload.file) file.file = bot.transformers.unfurledMediaItem(bot, payload.file);
   if (props.spoiler && payload.spoiler) file.spoiler = payload.spoiler;
   if (props.name && payload.name) file.name = payload.name;
-  if (props.size && payload.size) file.size = payload.size;
+  if (props.size && payload.size !== undefined) file.size = payload.size;
 
   return file;
 }
@@ -473,7 +473,7 @@ function transformSeparatorComponent(bot: Bot, payload: Partial<DiscordSeparator
 
   if (props.type && payload.type) separator.type = payload.type;
   if (props.id && payload.id) separator.id = payload.id;
-  if (props.divider && payload.divider) separator.divider = payload.divider;
+  if (props.divider && payload.divider !== undefined) separator.divider = payload.divider;
   if (props.spacing && payload.spacing) separator.spacing = payload.spacing;
 
   return separator;
@@ -513,9 +513,9 @@ function transformFileUploadComponent(bot: Bot, payload: Partial<DiscordFileUplo
   } else {
     const _payload = payload as Partial<DiscordFileUploadComponent>;
 
-    if (props.minValues && _payload.min_values) fileUpload.minValues = _payload.min_values;
+    if (props.minValues && _payload.min_values !== undefined) fileUpload.minValues = _payload.min_values;
     if (props.maxValues && _payload.max_values) fileUpload.maxValues = _payload.max_values;
-    if (props.required && _payload.required) fileUpload.required = _payload.required;
+    if (props.required && _payload.required !== undefined) fileUpload.required = _payload.required;
     if (props.fileTypes && _payload.file_types) fileUpload.fileTypes = _payload.file_types;
   }
 
@@ -537,7 +537,7 @@ function transformRadioGroupComponent(bot: Bot, payload: Partial<DiscordRadioGro
   } else {
     const _payload = payload as Partial<DiscordRadioGroupInteractionResponse>;
 
-    if (props.value) radioGroup.value = _payload.value ?? undefined;
+    if (props.value && _payload.value) radioGroup.value = _payload.value;
   }
 
   return radioGroup;
@@ -555,7 +555,7 @@ function transformCheckboxGroupComponent(bot: Bot, payload: Partial<DiscordCheck
   if ('options' in payload) {
     if (props.options && payload.options) checkboxGroup.options = payload.options;
     if (props.minValues && payload.min_values !== undefined) checkboxGroup.minValues = payload.min_values;
-    if (props.maxValues && payload.max_values !== undefined) checkboxGroup.maxValues = payload.max_values;
+    if (props.maxValues && payload.max_values) checkboxGroup.maxValues = payload.max_values;
     if (props.required && payload.required !== undefined) checkboxGroup.required = payload.required;
   } else {
     const _payload = payload as Partial<DiscordCheckboxGroupInteractionResponse>;
@@ -574,8 +574,8 @@ function transformCheckboxComponent(bot: Bot, payload: Partial<DiscordCheckboxCo
   if (props.id && payload.id) checkbox.id = payload.id;
   if (props.customId && payload.custom_id) checkbox.customId = payload.custom_id;
 
-  if (props.value && 'value' in payload) checkbox.value = payload.value;
-  if (props.default && 'default' in payload) checkbox.default = payload.default;
+  if (props.value && 'value' in payload && payload.value) checkbox.value = payload.value;
+  if (props.default && 'default' in payload && payload.default) checkbox.default = payload.default;
 
   return checkbox;
 }

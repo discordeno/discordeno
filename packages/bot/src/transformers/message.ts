@@ -198,7 +198,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.mentionedRoleIds && payload.mention_roles?.length)
     message.mentionedRoleIds = payload.mention_roles.map((id) => bot.transformers.snowflake(id));
   if (props.mentions && payload.mentions?.length) message.mentions = payload.mentions.map((user) => bot.transformers.user(bot, user));
-  if (props.channelType && payload.channel_type) message.channelType = payload.channel_type;
+  if (props.channelType && payload.channel_type !== undefined) message.channelType = payload.channel_type;
   if (props.messageReference && payload.message_reference) {
     const reference = {} as NonNullable<Message['messageReference']>;
     const messageReferenceProps = bot.transformers.desiredProperties.messageReference;
@@ -219,7 +219,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
     message.referencedMessage = bot.transformers.message(bot, payload.referenced_message, { shardId: extra?.shardId });
   if (props.messageSnapshots && payload.message_snapshots)
     message.messageSnapshots = payload.message_snapshots.map((snap) => bot.transformers.messageSnapshot(bot, snap, { shardId: extra?.shardId }));
-  if (props.nonce && payload.nonce) message.nonce = payload.nonce;
+  if (props.nonce && payload.nonce !== undefined) message.nonce = payload.nonce;
   if (payload.pinned) message.pinned = true;
   if (props.reactions && payload.reactions?.length) {
     message.reactions = payload.reactions.map((reaction) => ({
@@ -289,7 +289,7 @@ export function transformMessageInteractionMetadata(bot: Bot, payload: Partial<D
   const props = bot.transformers.desiredProperties.messageInteractionMetadata;
   const metadata = {} as SetupDesiredProps<MessageInteractionMetadata, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.id && payload.id !== undefined) metadata.id = bot.transformers.snowflake(payload.id);
+  if (props.id && payload.id) metadata.id = bot.transformers.snowflake(payload.id);
   if (props.authorizingIntegrationOwners && payload.authorizing_integration_owners) {
     metadata.authorizingIntegrationOwners = {};
     if (payload.authorizing_integration_owners['0'])
@@ -303,7 +303,7 @@ export function transformMessageInteractionMetadata(bot: Bot, payload: Partial<D
   }
   if (props.originalResponseMessageId && payload.original_response_message_id)
     metadata.originalResponseMessageId = bot.transformers.snowflake(payload.original_response_message_id);
-  if (props.type && payload.type !== undefined) metadata.type = payload.type;
+  if (props.type && payload.type) metadata.type = payload.type;
   if (props.user && payload.user) metadata.user = bot.transformers.user(bot, payload.user);
   // Application command metadata
   if ('target_user' in payload) {
@@ -356,7 +356,7 @@ export function transformMessageActivity(bot: Bot, payload: Partial<DiscordMessa
   const props = bot.transformers.desiredProperties.messageActivity;
   const activity = {} as SetupDesiredProps<MessageActivity, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.type && payload.type !== undefined) activity.type = payload.type;
+  if (props.type && payload.type) activity.type = payload.type;
   if (props.partyId && payload.party_id) activity.partyId = payload.party_id;
 
   return callCustomizer('messageActivity', bot, payload, activity, {

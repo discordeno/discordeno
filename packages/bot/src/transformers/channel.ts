@@ -87,19 +87,19 @@ export function transformChannel(bot: Bot, payload: Partial<DiscordChannel>, ext
   if (props.guildId && (extra?.guildId ?? payload.guild_id))
     channel.guildId = extra?.guildId ? bot.transformers.snowflake(extra.guildId) : bot.transformers.snowflake(payload.guild_id!);
   if (props.type && payload.type !== undefined) channel.type = payload.type;
-  if (props.position) channel.position = payload.position;
+  if (props.position && payload.position !== undefined) channel.position = payload.position;
   if (props.name && payload.name) channel.name = payload.name;
   if (props.topic && payload.topic) channel.topic = payload.topic;
   if (props.lastMessageId && payload.last_message_id) channel.lastMessageId = bot.transformers.snowflake(payload.last_message_id);
   if (props.bitrate && payload.bitrate) channel.bitrate = payload.bitrate;
-  if (props.userLimit) channel.userLimit = payload.user_limit;
-  if (props.rateLimitPerUser) channel.rateLimitPerUser = payload.rate_limit_per_user;
+  if (props.userLimit && payload.user_limit) channel.userLimit = payload.user_limit;
+  if (props.rateLimitPerUser && payload.rate_limit_per_user) channel.rateLimitPerUser = payload.rate_limit_per_user;
   if (props.ownerId && payload.owner_id) channel.ownerId = bot.transformers.snowflake(payload.owner_id);
   if (props.lastPinTimestamp && payload.last_pin_timestamp) channel.lastPinTimestamp = Date.parse(payload.last_pin_timestamp);
   if (props.rtcRegion && payload.rtc_region) channel.rtcRegion = payload.rtc_region;
   if (props.videoQualityMode && payload.video_quality_mode) channel.videoQualityMode = payload.video_quality_mode;
-  if (props.messageCount) channel.messageCount = payload.message_count;
-  if (props.memberCount) channel.memberCount = payload.member_count;
+  if (props.messageCount && payload.message_count !== undefined) channel.messageCount = payload.message_count;
+  if (props.memberCount && payload.member_count !== undefined) channel.memberCount = payload.member_count;
   if (props.threadMetadata) {
     channel.internalThreadMetadata = {} as NonNullable<Channel['internalThreadMetadata']>;
     if (payload.thread_metadata?.archive_timestamp)
@@ -113,7 +113,7 @@ export function transformChannel(bot: Bot, payload: Partial<DiscordChannel>, ext
     channel.defaultAutoArchiveDuration = payload.default_auto_archive_duration;
   if (props.permissions && payload.permissions) channel.permissions = new Permissions(payload.permissions);
   if (props.appPermissions && payload.app_permissions) channel.appPermissions = new Permissions(payload.app_permissions);
-  if (props.flags) channel.flags = payload.flags;
+  if (props.flags && payload.flags) channel.flags = payload.flags;
   if (props.permissionOverwrites && payload.permission_overwrites)
     channel.internalOverwrites = payload.permission_overwrites.map((o) => packOverwrites(o.allow ?? '0', o.deny ?? '0', o.id, o.type));
   if (props.parentId && payload.parent_id) channel.parentId = bot.transformers.snowflake(payload.parent_id);
@@ -128,8 +128,9 @@ export function transformChannel(bot: Bot, payload: Partial<DiscordChannel>, ext
     channel.defaultReactionEmoji = bot.transformers.defaultReactionEmoji(bot, payload.default_reaction_emoji);
   if (props.defaultThreadRateLimitPerUser && payload.default_thread_rate_limit_per_user)
     channel.defaultThreadRateLimitPerUser = payload.default_thread_rate_limit_per_user;
-  if (props.defaultSortOrder && payload.default_sort_order !== undefined) channel.defaultSortOrder = payload.default_sort_order;
-  if (props.defaultForumLayout && payload.default_forum_layout !== undefined) channel.defaultForumLayout = payload.default_forum_layout;
+  if (props.defaultSortOrder && payload.default_sort_order !== undefined && payload.default_sort_order !== null)
+    channel.defaultSortOrder = payload.default_sort_order;
+  if (props.defaultForumLayout && payload.default_forum_layout) channel.defaultForumLayout = payload.default_forum_layout;
 
   return callCustomizer('channel', bot, payload, channel, {
     guildId: extra?.guildId ? bot.transformers.snowflake(extra.guildId) : undefined,

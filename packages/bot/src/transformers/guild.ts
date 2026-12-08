@@ -32,14 +32,15 @@ export function transformGuild(bot: Bot, payload: Partial<DiscordGuild>, extra?:
 
   if (props.afkTimeout && payload.afk_timeout) guild.afkTimeout = payload.afk_timeout;
   if (props.approximateMemberCount && payload.approximate_member_count) guild.approximateMemberCount = payload.approximate_member_count;
-  if (props.approximatePresenceCount && payload.approximate_presence_count) guild.approximatePresenceCount = payload.approximate_presence_count;
+  if (props.approximatePresenceCount && payload.approximate_presence_count !== undefined)
+    guild.approximatePresenceCount = payload.approximate_presence_count;
   if (props.defaultMessageNotifications && payload.default_message_notifications !== undefined)
     guild.defaultMessageNotifications = payload.default_message_notifications;
   if (props.description && payload.description) guild.description = payload.description;
   if (props.toggles) guild.toggles = new GuildToggles(payload);
   if (props.explicitContentFilter && payload.explicit_content_filter !== undefined) guild.explicitContentFilter = payload.explicit_content_filter;
   if (props.maxMembers && payload.max_members) guild.maxMembers = payload.max_members;
-  if (props.maxPresences && payload.max_presences) guild.maxPresences = payload.max_presences ?? undefined;
+  if (props.maxPresences && payload.max_presences) guild.maxPresences = payload.max_presences;
   if (props.maxVideoChannelUsers && payload.max_video_channel_users) guild.maxVideoChannelUsers = payload.max_video_channel_users;
   if (props.maxStageVideoChannelUsers && payload.max_stage_video_channel_users)
     guild.maxStageVideoChannelUsers = payload.max_stage_video_channel_users;
@@ -110,8 +111,8 @@ export function transformGuild(bot: Bot, payload: Partial<DiscordGuild>, extra?:
   if (props.welcomeScreen && payload.welcome_screen) guild.welcomeScreen = bot.transformers.welcomeScreen(bot, payload.welcome_screen);
   if (props.discoverySplash && payload.discovery_splash) guild.discoverySplash = iconHashToBigInt(payload.discovery_splash);
   if (props.joinedAt && payload.joined_at) guild.joinedAt = Date.parse(payload.joined_at);
-  if (props.memberCount && payload.member_count) guild.memberCount = payload.member_count ?? 0;
-  if (props.shardId && extra?.shardId) guild.shardId = extra.shardId;
+  if (props.memberCount && payload.member_count) guild.memberCount = payload.member_count;
+  if (props.shardId && extra?.shardId !== undefined) guild.shardId = extra.shardId;
   if (props.icon && payload.icon) guild.icon = iconHashToBigInt(payload.icon);
   if (props.banner && payload.banner) guild.banner = iconHashToBigInt(payload.banner);
   if (props.splash && payload.splash) guild.splash = iconHashToBigInt(payload.splash);

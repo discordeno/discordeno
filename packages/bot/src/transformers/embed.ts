@@ -30,7 +30,7 @@ export function transformEmbed(bot: Bot, payload: Partial<DiscordEmbed>, extra?:
   if (payload.author) embed.author = bot.transformers.embedAuthor(bot, payload.author);
   if (payload.fields) embed.fields = payload.fields;
   if (payload.components) embed.components = payload.components.map((c) => bot.transformers.component(bot, c));
-  if (payload.flags !== undefined) embed.flags = new ToggleBitfield(payload.flags);
+  if (payload.flags) embed.flags = new ToggleBitfield(payload.flags);
 
   return callCustomizer('embed', bot, payload, embed, {
     partial: extra?.partial ?? false,
@@ -54,13 +54,13 @@ export function transformEmbedImage(bot: Bot, payload: Partial<DiscordEmbedImage
 
   if (payload.url) embedImage.url = payload.url;
   if (payload.proxy_url) embedImage.proxyUrl = payload.proxy_url;
-  if (payload.height !== undefined) embedImage.height = payload.height;
-  if (payload.width !== undefined) embedImage.width = payload.width;
+  if (payload.height) embedImage.height = payload.height;
+  if (payload.width) embedImage.width = payload.width;
   if (payload.content_type) embedImage.contentType = payload.content_type;
   if (payload.placeholder) embedImage.placeholder = payload.placeholder;
   if (payload.placeholder_version) embedImage.placeholderVersion = payload.placeholder_version;
   if (payload.description) embedImage.description = payload.description;
-  if (payload.flags !== undefined) embedImage.flags = new ToggleBitfield(payload.flags);
+  if (payload.flags) embedImage.flags = new ToggleBitfield(payload.flags);
 
   return callCustomizer('embedImage', bot, payload, embedImage, {
     partial: extra?.partial ?? false,
@@ -71,13 +71,13 @@ export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo
 
   if (payload.url) embedVideo.url = payload.url;
   if (payload.proxy_url) embedVideo.proxyUrl = payload.proxy_url;
-  if (payload.height !== undefined) embedVideo.height = payload.height;
-  if (payload.width !== undefined) embedVideo.width = payload.width;
+  if (payload.height) embedVideo.height = payload.height;
+  if (payload.width) embedVideo.width = payload.width;
   if (payload.content_type) embedVideo.contentType = payload.content_type;
   if (payload.placeholder) embedVideo.placeholder = payload.placeholder;
   if (payload.placeholder_version) embedVideo.placeholderVersion = payload.placeholder_version;
   if (payload.description) embedVideo.description = payload.description;
-  if (payload.flags !== undefined) embedVideo.flags = new ToggleBitfield(payload.flags);
+  if (payload.flags) embedVideo.flags = new ToggleBitfield(payload.flags);
 
   return callCustomizer('embedVideo', bot, payload, embedVideo, {
     partial: extra?.partial ?? false,

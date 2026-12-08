@@ -7,7 +7,7 @@ import type { GuildWidgetSettings } from './types.js';
 export function transformGuildWidgetSettings(bot: Bot, payload: Partial<DiscordGuildWidgetSettings>, extra?: { partial?: boolean }) {
   const guildWidgetSettings = {} as SetupDesiredProps<GuildWidgetSettings, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (payload.enabled !== undefined) guildWidgetSettings.enabled = payload.enabled;
+  if (payload.enabled) guildWidgetSettings.enabled = payload.enabled;
   if (payload.channel_id) guildWidgetSettings.channelId = payload.channel_id;
 
   return callCustomizer('guildWidgetSettings', bot, payload, guildWidgetSettings, {

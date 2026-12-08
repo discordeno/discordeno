@@ -11,7 +11,7 @@ export function transformGuildOnboarding(bot: Bot, payload: Partial<DiscordGuild
   if (props.guildId && payload.guild_id) guildOnboarding.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.defaultChannelIds && payload.default_channel_ids)
     guildOnboarding.defaultChannelIds = payload.default_channel_ids.map(bot.transformers.snowflake);
-  if (props.enabled && payload.enabled !== undefined) guildOnboarding.enabled = payload.enabled;
+  if (props.enabled && payload.enabled) guildOnboarding.enabled = payload.enabled;
   if (props.mode && payload.mode !== undefined) guildOnboarding.mode = payload.mode;
   if (props.prompts && payload.prompts)
     guildOnboarding.prompts = payload.prompts.map((prompt) => bot.transformers.guildOnboardingPrompt(bot, prompt));

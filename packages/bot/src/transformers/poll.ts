@@ -13,7 +13,7 @@ export function transformPoll(bot: Bot, payload: Partial<DiscordPoll>, extra?: {
     poll.answers = payload.answers.map((x) => ({ answerId: x.answer_id, pollMedia: bot.transformers.pollMedia(bot, x.poll_media) }));
   if (props.expiry && payload.expiry) poll.expiry = Date.parse(payload.expiry);
   if (props.allowMultiselect && payload.allow_multiselect) poll.allowMultiselect = payload.allow_multiselect;
-  if (props.layoutType && payload.layout_type !== undefined) poll.layoutType = payload.layout_type;
+  if (props.layoutType && payload.layout_type) poll.layoutType = payload.layout_type;
   if (props.results && payload.results) {
     const results = {} as SetupDesiredProps<PollResult, TransformersDesiredProperties, DesiredPropertiesBehavior>;
     const pollResultProps = bot.transformers.desiredProperties.pollResult;
