@@ -1,7 +1,7 @@
 /** Types for: https://docs.discord.com/developers/resources/message */
 
 import type { DiscordApplication } from './application.js';
-import type { DiscordChannel, DiscordThreadMember } from './channel.js';
+import type { ChannelTypes, DiscordChannel, DiscordThreadMember } from './channel.js';
 import type { DiscordMessageComponents } from './components.js';
 import type { DiscordEmoji } from './emoji.js';
 import type { DiscordMessageCreateExtra } from './gateway.js';
@@ -77,10 +77,10 @@ export interface DiscordMessage extends Partial<DiscordMessageCreateExtra> {
   /** The message associated with the `message_reference`. This is a minimal subset of fields in a message (e.g. `author` is excluded.)  */
   message_snapshots?: DiscordMessageSnapshot[];
   /**
-   * The message associated with the 'message_reference'
+   * The message associated with the `message_reference`
    *
    * @remarks
-   * This field is only returned for messages with a 'type' of '19', '21', or '23'. If the message is one of these but the 'referenced_message' field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted.
+   * This field is only returned for messages with a `type` of `19` (REPLY), `21` (THREAD_STARTER_MESSAGE), or `23` (CONTEXT_MENU_COMMAND). If the message is one of these but the `referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted or, for a `THREAD_STARTER_MESSAGE`, is unavailable to the requester.
    */
   referenced_message?: DiscordMessage | null;
   /** sent if the message is sent as a result of an interaction */
@@ -114,6 +114,8 @@ export interface DiscordMessage extends Partial<DiscordMessageCreateExtra> {
   call?: DiscordMessageCall;
   /** The custom client-side theme shared via the message */
   shared_client_theme?: DiscordSharedClientTheme;
+  /** The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message */
+  actor?: DiscordUser;
 }
 
 /** https://docs.discord.com/developers/resources/message#search-guild-messages-response-body */
@@ -402,6 +404,8 @@ export interface DiscordEmbed {
   thumbnail?: DiscordEmbedImage;
   /** Video information */
   video?: DiscordEmbedVideo;
+  /** Audio information */
+  audio?: DiscordEmbedAudio;
   /** Provider information */
   provider?: DiscordEmbedProvider;
   /** Author information */
@@ -423,7 +427,7 @@ export interface DiscordEmbed {
 }
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-types */
-export type EmbedTypes = 'rich' | 'image' | 'video' | 'gifv' | 'article' | 'link' | 'poll_result' | 'components';
+export type EmbedTypes = 'rich' | 'image' | 'video' | 'audio' | 'gifv' | 'article' | 'link' | 'poll_result' | 'components';
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-flags */
 export enum DiscordEmbedFlags {
@@ -461,6 +465,18 @@ export interface DiscordEmbedVideo {
    * @see {@link DiscordEmbedMediaFlags}
    */
   flags?: number;
+}
+
+/** https://docs.discord.com/developers/resources/message#embed-object-embed-audio-structure */
+export interface DiscordEmbedAudio {
+  /** Source url of audio */
+  url?: string;
+  /** A proxied url of the audio */
+  proxy_url?: string;
+  /** The audio's media type */
+  content_type?: string;
+  /** Description of the audio */
+  description?: string;
 }
 
 /** https://docs.discord.com/developers/resources/message#embed-object-embed-image-structure */
@@ -614,12 +630,12 @@ export enum AttachmentFlags {
 
 /** https://docs.discord.com/developers/resources/message#channel-mention-object-channel-mention-structure */
 export interface DiscordChannelMention {
-  /** id of the channel */
+  /** Id of the channel */
   id: string;
-  /** id of the guild containing the channel */
+  /** Id of the guild containing the channel */
   guild_id: string;
   /** The type of channel */
-  type: number;
+  type: ChannelTypes;
   /** The name of the channel */
   name: string;
 }
@@ -634,7 +650,7 @@ export enum AllowedMentionsTypes {
   EveryoneMentions = 'everyone',
 }
 
-/** https://docs.discord.com/developers/resources/message#allowed-mentions-object-allowed-mentions-structure */
+/** https://docs.discord.com/developers/resources/message#allowed-mentions-object */
 export interface DiscordAllowedMentions {
   /** An array of allowed mention types to parse from the content. */
   parse?: AllowedMentionsTypes[];

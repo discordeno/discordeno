@@ -5,7 +5,7 @@ import type { RestRoutes } from './typings/routes.js';
 /**
  * Creates the available discord API routes
  *
- * @param disableURIEncode Don't encode strings, except where required - Danger: disabling URI encoding may lead to path traversal if unsafe strings are used
+ * @param disableURIEncode - Don't encode strings, except where required - Danger: disabling URI encoding may lead to path traversal if unsafe strings are used
  * @returns The available discord API routes
  */
 export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
@@ -71,16 +71,16 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
       },
       reactions: {
         bot: (channelId, messageId, emoji) => {
-          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}/@me`;
+          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}/@me`;
         },
         user: (channelId, messageId, emoji, userId) => {
-          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}/${encode(userId)}`;
+          return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}/${encode(userId)}`;
         },
         all: (channelId, messageId) => {
           return `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions`;
         },
         emoji: (channelId, messageId, emoji, options) => {
-          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}?`;
+          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}?`;
 
           if (options) {
             if (options.type) url += `type=${encode(options.type)}`;
@@ -91,7 +91,7 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
           return url;
         },
         message: (channelId, messageId, emoji, options) => {
-          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeURIComponent(emoji)}?`;
+          let url = `/channels/${encode(channelId)}/messages/${encode(messageId)}/reactions/${encodeComponent(emoji)}?`;
 
           if (options) {
             if (options.type) url += `type=${encode(options.type)}`;
@@ -778,6 +778,30 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
       },
     },
 
+    applicationIdentityProfile: {
+      profile: (applicationId, userId, providerIssuedUserId) => {
+        return `/applications/${encode(applicationId)}/users/${encode(userId)}/identities/${encode(providerIssuedUserId)}/profile`;
+      },
+
+      applicationIdentitiesForUser: (userId, applicationId) => {
+        return `/users/${encode(userId)}/application-identities/${encode(applicationId)}`;
+      },
+
+      applicationIdentitiesForExternalId: (applicationId, providerType, providerIssuedUserId, options) => {
+        let url = `/applications/${encode(applicationId)}/application-identities/${encode(providerType)}/${encode(providerIssuedUserId)}`;
+
+        if (options) {
+          if (options.providerId) url += `?provider_id=${encode(options.providerId)}`;
+        }
+
+        return url;
+      },
+
+      delete: (userId, applicationId, providerType, providerIssuedUserId) => {
+        return `/users/${encode(userId)}/application-identities/${encode(applicationId)}/${encode(providerType)}/${encode(providerIssuedUserId)}/delete`;
+      },
+    },
+
     applicationEmoji(applicationId, emojiId) {
       return `/applications/${encode(applicationId)}/emojis/${encode(emojiId)}`;
     },
@@ -824,6 +848,7 @@ export function createRoutes(disableURIEncode: boolean = false): RestRoutes {
 function encodeComponent(uriComponent: string | number | bigint | boolean): string {
   if (typeof uriComponent !== 'string') return uriComponent.toString();
   if (/^\d+$/.test(uriComponent)) return uriComponent;
+  if (uriComponent === '.' || uriComponent === '..') throw new Error(`Invalid route parameter: ${uriComponent}`);
 
   return encodeURIComponent(uriComponent);
 }

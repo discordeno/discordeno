@@ -36,7 +36,7 @@ export function transformIntegrationAccount(bot: Bot, payload: Partial<DiscordIn
   const props = bot.transformers.desiredProperties.integrationAccount;
   const integrationAccount = {} as SetupDesiredProps<IntegrationAccount, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.id && payload.id !== undefined) integrationAccount.id = bot.transformers.snowflake(payload.id);
+  if (props.id && payload.id !== undefined) integrationAccount.id = payload.id;
   if (props.name && payload.name !== undefined) integrationAccount.name = payload.name;
 
   return callCustomizer('integrationAccount', bot, payload, integrationAccount, {

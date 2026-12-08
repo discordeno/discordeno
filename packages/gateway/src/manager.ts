@@ -1,21 +1,24 @@
 import { randomBytes } from 'node:crypto';
 import {
-  type AtLeastOne,
   type BigString,
   type Camelize,
   type DiscordGetGatewayBot,
   type DiscordMemberWithUser,
   type DiscordReady,
   type DiscordRequestChannelInfo,
+  type DiscordRequestGuildMembers,
+  type DiscordRequestSoundboardSounds,
   type DiscordUpdatePresence,
+  type DiscordVoiceStateUpdate,
   GatewayIntents,
   GatewayOpcodes,
   type RequestChannelInfo,
   type RequestGuildMembers,
+  type TransportCompression,
 } from '@discordeno/types';
 import { Collection, jsonSafeReplacer, LeakyBucket, logger } from '@discordeno/utils';
 import Shard from './Shard.js';
-import { type ShardEvents, ShardSocketCloseCodes, type ShardSocketRequest, type TransportCompression, type UpdateVoiceState } from './types.js';
+import { type ShardEvents, ShardSocketCloseCodes, type ShardSocketRequest } from './types.js';
 
 export function createGatewayManager(options: CreateGatewayManagerOptions): GatewayManager {
   const connectionOptions = options.connection ?? {
@@ -428,7 +431,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           channel_id: channelId.toString(),
           self_mute: options?.selfMute ?? false,
           self_deaf: options?.selfDeaf ?? true,
-        },
+        } satisfies DiscordVoiceStateUpdate,
       });
     },
 
@@ -448,7 +451,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           afk: data.afk,
           activities: data.activities,
           status: data.status,
-        },
+        } satisfies DiscordUpdatePresence,
       });
     },
 
@@ -512,7 +515,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
             presences: options?.presences ?? false,
             user_ids: options?.userIds?.map((id) => id.toString()),
             nonce: options?.nonce,
-          },
+          } satisfies DiscordRequestGuildMembers,
         });
       } catch (error) {
         // The members will never arrive, so the request may not be kept around.
@@ -550,7 +553,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
           channel_id: null,
           self_mute: false,
           self_deaf: false,
-        },
+        } satisfies DiscordVoiceStateUpdate,
       });
     },
 
@@ -577,7 +580,7 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
             op: GatewayOpcodes.RequestSoundboardSounds,
             d: {
               guild_ids: ids,
-            },
+            } satisfies DiscordRequestSoundboardSounds,
           }),
         ),
       );
@@ -755,7 +758,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
      *
      * @remarks
      * This function will resolve once the resharding is done.
-     * So when all the calls to {@link tellWorkerToPrepare} and {@link onReshardingSwitch} are done.
+     * So when all the calls to `tellWorkerToPrepare` and `onReshardingSwitch` are done.
      */
     reshard: (info: Camelize<DiscordGetGatewayBot> & { firstShardId?: number; lastShardId?: number }) => Promise<void>;
     /**
@@ -805,8 +808,9 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
    *
    * This function sends the _Update Voice State_ gateway command over the gateway behind the scenes.
    *
-   * @param guildId - The ID of the guild the voice channel to leave is in.
+   * @param guildId - The ID of the guild the voice channel to join is in.
    * @param channelId - The ID of the channel you want to join.
+   * @param options - The parameters for joining the voice channel.
    *
    * @remarks
    * Requires the `CONNECT` permission.
@@ -818,20 +822,20 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
   joinVoiceChannel: (
     guildId: BigString,
     channelId: BigString,
-    options?: AtLeastOne<Omit<UpdateVoiceState, 'guildId' | 'channelId'>>,
+    options?: Camelize<Omit<DiscordVoiceStateUpdate, 'guild_id' | 'channel_id'>>,
   ) => Promise<void>;
   /**
    * Edits the bot status in all shards that this gateway manages.
    *
-   * @param data The status data to set the bots status to.
+   * @param data - The status data to set the bots status to.
    * @returns nothing
    */
   editBotStatus: (data: DiscordUpdatePresence) => Promise<void>;
   /**
    * Edits the bot's status on one shard.
    *
-   * @param shardId The shard id to edit the status for.
-   * @param data The status data to set the bots status to.
+   * @param shardId - The shard id to edit the status for.
+   * @param data - The status data to set the bots status to.
    * @returns nothing
    */
   editShardStatus: (shardId: number, data: DiscordUpdatePresence) => Promise<void>;

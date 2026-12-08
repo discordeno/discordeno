@@ -4,7 +4,7 @@ import { delay, logger } from '@discordeno/utils';
  * A invalid request bucket is used in a similar manner as a leaky bucket but a invalid request bucket can be refilled as needed.
  * It's purpose is to make sure the bot does not hit the limit to getting a 1 hr ban.
  *
- * @param options The options used to configure this bucket.
+ * @param options - The options used to configure this bucket.
  * @returns RefillingBucket
  */
 export function createInvalidRequestBucket(options: InvalidRequestBucketOptions): InvalidRequestBucket {

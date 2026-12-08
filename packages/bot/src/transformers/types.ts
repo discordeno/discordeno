@@ -57,6 +57,7 @@ import type {
   Localization,
   MessageActivityTypes,
   MessageComponentTypes,
+  MessageFlags,
   MessageTypes,
   MfaLevels,
   OAuth2Scope,
@@ -605,6 +606,17 @@ export interface Channel {
   }[];
 }
 
+export interface ChannelMention {
+  /** Id of the channel */
+  id: bigint;
+  /** Id of the guild containing the channel */
+  guildId: bigint;
+  /** The type of channel */
+  type: ChannelTypes;
+  /** The name of the channel */
+  name: string;
+}
+
 export interface ForumTag {
   /** The id of the tag */
   id: bigint;
@@ -690,7 +702,12 @@ export interface Component {
   id?: number;
   /** A thumbnail or a button component, with a future possibility of adding more compatible components */
   accessory?: Component;
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content?: string;
   /** Alt text for the media */
   description?: string;
@@ -792,6 +809,7 @@ export interface Embed {
   url?: string;
   image?: EmbedImage;
   video?: EmbedVideo;
+  audio?: EmbedAudio;
   title?: string;
   timestamp?: number;
   color?: number;
@@ -837,6 +855,13 @@ export interface EmbedVideo {
    * @see {@link DiscordEmbedMediaFlags}
    */
   flags?: ToggleBitfield;
+}
+
+export interface EmbedAudio {
+  url?: string;
+  proxyUrl?: string;
+  contentType?: string;
+  description?: string;
 }
 
 export interface EmbedFooter {
@@ -1077,7 +1102,7 @@ export interface IntegrationApplication {
 }
 
 export interface IntegrationAccount {
-  id: bigint;
+  id: string;
   name: string;
 }
 
@@ -1375,15 +1400,27 @@ export interface Message {
   mentions?: User[];
   /** The type of channel the message was sent in. Only present when received from the gateway MESSAGE_CREATE event */
   channelType?: ChannelTypes;
-  /** Channels specifically mentioned in this message Note: Not all channel mentions in a message will appear in mention_channels. Only textual channels that are visible to everyone in a discoverable guild will ever be included. Only crossposted messages (via Channel Following) currently include mention_channels at all. If no mentions in the message meet these requirements, this field will not be sent. */
-  mentionedChannelIds?: bigint[];
+  /**
+   * Channels specifically mentioned in this message
+   *
+   * @remarks
+   * Note: Not all channel mentions in a message will appear in `mentionChannels`.
+   *
+   * Only textual channels that are visible to everyone in a discoverable guild will ever be included.
+   * Only crossposted messages (via Channel Following) currently include `mentionChannels` at all.
+   *
+   * If no mentions in the message meet these requirements, this field will not be sent.
+   */
+  mentionChannels?: ChannelMention[];
   /** Roles specifically mentioned in this message */
   mentionedRoleIds?: bigint[];
   /** Data showing the source of a crossposted channel follow add, pin or reply message */
   messageReference?: MessageReference;
   /**
    * The message associated with the `message_reference`
-   * Note: This field is only returned for messages with a `type` of `19` (REPLY). If the message is a reply but the `referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted.
+   *
+   * @remarks
+   * This field is only returned for messages with a `type` of `19` (REPLY), `21` (THREAD_STARTER_MESSAGE), or `23` (CONTEXT_MENU_COMMAND). If the message is one of these but the `referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted or, for a `THREAD_STARTER_MESSAGE`, is unavailable to the requester.
    */
   referencedMessage?: Message;
   /** The message associated with the `message_reference`. This is a minimal subset of fields in a message (e.g. `author` is excluded.)  */
@@ -1405,6 +1442,8 @@ export interface Message {
   call?: MessageCall;
   /** The custom client-side theme shared via the message */
   sharedClientTheme?: SharedClientTheme;
+  /** The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message */
+  actor?: User;
   /** Holds all the boolean values on this message. */
   bitfield?: ToggleBitfield;
   /** Whether this message has been published to subscribed channels (via Channel Following) */
@@ -2020,13 +2059,13 @@ export interface User {
   defaultAvatarUrl: string;
   /**
    * Get user's avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's avatar in formatted url
    */
   avatarUrl: (options?: ImageOptions) => string | undefined;
   /**
    * Get user's display avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's display avatar in formatted url
    */
   displayAvatarUrl: (options?: ImageOptions) => string;

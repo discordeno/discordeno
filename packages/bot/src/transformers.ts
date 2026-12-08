@@ -23,9 +23,11 @@ import type {
   DiscordChannel,
   DiscordChannelInfo,
   DiscordChannelInfoData,
+  DiscordChannelMention,
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
+  DiscordEmbedAudio,
   DiscordEmbedAuthor,
   DiscordEmbedFooter,
   DiscordEmbedImage,
@@ -61,6 +63,7 @@ import type {
   DiscordMediaGalleryItem,
   DiscordMember,
   DiscordMessage,
+  DiscordMessageActivity,
   DiscordMessageCall,
   DiscordMessageComponent,
   DiscordMessageComponentFromModalInteractionResponse,
@@ -128,14 +131,27 @@ import {
 } from './transformers/automodActionExecution.js';
 import { transformAutoModerationRule, transformAutoModerationRuleTriggerMetadata } from './transformers/automodRule.js';
 import { transformAvatarDecorationData } from './transformers/avatarDecorationData.js';
-import { transformChannel, transformChannelInfo, transformChannelInfoData, transformForumTag } from './transformers/channel.js';
+import {
+  transformChannel,
+  transformChannelInfo,
+  transformChannelInfoData,
+  transformChannelMention,
+  transformForumTag,
+} from './transformers/channel.js';
 import {
   type ComponentTransformerExtra,
   transformComponent,
   transformMediaGalleryItem,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
-import { transformEmbed, transformEmbedAuthor, transformEmbedFooter, transformEmbedImage, transformEmbedVideo } from './transformers/embed.js';
+import {
+  transformEmbed,
+  transformEmbedAudio,
+  transformEmbedAuthor,
+  transformEmbedFooter,
+  transformEmbedImage,
+  transformEmbedVideo,
+} from './transformers/embed.js';
 import { transformDefaultReactionEmoji, transformEmoji } from './transformers/emoji.js';
 import { transformEntitlement } from './transformers/entitlement.js';
 import { transformGatewayBot, transformSessionStartLimit } from './transformers/gatewayBot.js';
@@ -161,6 +177,7 @@ import {
 import { transformMember } from './transformers/member.js';
 import {
   transformMessage,
+  transformMessageActivity,
   transformMessageCall,
   transformMessageInteractionMetadata,
   transformMessagePin,
@@ -219,10 +236,12 @@ import type {
   Channel,
   ChannelInfo,
   ChannelInfoData,
+  ChannelMention,
   Collectibles,
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -258,6 +277,7 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
   MessageInteractionMetadata,
   MessagePin,
@@ -323,6 +343,7 @@ export type TransformerInformations = {
   channel: TransformerInformation<DiscordChannel, Channel, { guildId?: BigString }>;
   channelInfo: TransformerInformation<DiscordChannelInfo, ChannelInfo>;
   channelInfoData: TransformerInformation<DiscordChannelInfoData, ChannelInfoData>;
+  channelMention: TransformerInformation<DiscordChannelMention, ChannelMention>;
   collectibles: TransformerInformation<DiscordCollectibles, Collectibles>;
   component: TransformerInformation<
     DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse,
@@ -331,6 +352,7 @@ export type TransformerInformations = {
   >;
   defaultReactionEmoji: TransformerInformation<DiscordDefaultReactionEmoji, DefaultReactionEmoji>;
   embed: TransformerInformation<DiscordEmbed, Embed>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   embedAuthor: TransformerInformation<DiscordEmbedAuthor, EmbedAuthor>;
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
@@ -366,6 +388,7 @@ export type TransformerInformations = {
   mediaGalleryItem: TransformerInformation<DiscordMediaGalleryItem, MediaGalleryItem>;
   member: TransformerInformation<DiscordMember, Member, { guildId?: BigString; userId?: BigString }>;
   message: TransformerInformation<DiscordMessage, Message, { shardId?: number }>;
+  messageActivity: TransformerInformation<DiscordMessageActivity, MessageActivity>;
   messageCall: TransformerInformation<DiscordMessageCall, MessageCall>;
   messageInteractionMetadata: TransformerInformation<DiscordMessageInteractionMetadata, MessageInteractionMetadata>;
   messagePin: TransformerInformation<DiscordMessagePin, MessagePin, { shardId?: number }>;
@@ -461,10 +484,12 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       channel: _options.customizers?.channel ?? defaultCustomizer,
       channelInfo: _options.customizers?.channelInfo ?? defaultCustomizer,
       channelInfoData: _options.customizers?.channelInfoData ?? defaultCustomizer,
+      channelMention: _options.customizers?.channelMention ?? defaultCustomizer,
       collectibles: _options.customizers?.collectibles ?? defaultCustomizer,
       component: _options.customizers?.component ?? defaultCustomizer,
       defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
       embed: _options.customizers?.embed ?? defaultCustomizer,
+      embedAudio: _options.customizers?.embedAudio ?? defaultCustomizer,
       embedAuthor: _options.customizers?.embedAuthor ?? defaultCustomizer,
       embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
       embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
@@ -498,6 +523,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       mediaGalleryItem: _options.customizers?.mediaGalleryItem ?? defaultCustomizer,
       member: _options.customizers?.member ?? defaultCustomizer,
       message: _options.customizers?.message ?? defaultCustomizer,
+      messageActivity: _options.customizers?.messageActivity ?? defaultCustomizer,
       messageCall: _options.customizers?.messageCall ?? defaultCustomizer,
       messageInteractionMetadata: _options.customizers?.messageInteractionMetadata ?? defaultCustomizer,
       messagePin: _options.customizers?.messagePin ?? defaultCustomizer,
@@ -578,10 +604,12 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     channel: _options.channel ?? transformChannel,
     channelInfo: _options.channelInfo ?? transformChannelInfo,
     channelInfoData: _options.channelInfoData ?? transformChannelInfoData,
+    channelMention: _options.channelMention ?? transformChannelMention,
     collectibles: _options.collectibles ?? transformCollectibles,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
     embed: _options.embed ?? transformEmbed,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     embedAuthor: _options.embedAuthor ?? transformEmbedAuthor,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,
@@ -615,6 +643,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     mediaGalleryItem: _options.mediaGalleryItem ?? transformMediaGalleryItem,
     member: _options.member ?? transformMember,
     message: _options.message ?? transformMessage,
+    messageActivity: _options.messageActivity ?? transformMessageActivity,
     messageCall: _options.messageCall ?? transformMessageCall,
     messageInteractionMetadata: _options.messageInteractionMetadata ?? transformMessageInteractionMetadata,
     messagePin: _options.messagePin ?? transformMessagePin,
@@ -658,9 +687,9 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
 /**
  * Information about a transformer including its payload and transformed types.
  *
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
   payload: TPayload;
@@ -671,11 +700,11 @@ export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
 /**
  * A function that transforms a payload from Discord into a desired format.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerFunction<
   TProps extends TransformersDesiredProperties,
@@ -697,8 +726,8 @@ export type TransformerFunction<
 /**
  * A collection of transformer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerFunctions<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerFunction<
@@ -713,11 +742,11 @@ export type TransformerFunctions<TProps extends TransformersDesiredProperties, T
 /**
  * A function that customizes the transformed object after the initial transformation.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for customization.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for customization.
  */
 export type TransformerCustomizerFunction<
   TProps extends TransformersDesiredProperties,
@@ -745,8 +774,8 @@ export type TransformerCustomizerFunction<
 /**
  * A collection of transformer customizer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerCustomizers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerCustomizerFunction<
@@ -761,7 +790,7 @@ export type TransformerCustomizers<TProps extends TransformersDesiredProperties,
 /**
  * Converting BigString properties in T to bigint, leaving other properties unchanged.
  *
- * @template T - The object type to transform.
+ * @typeParam T - The object type to transform.
  */
 export type BigStringsToBigints<T> = {
   [K in keyof T]: BigString extends T[K] ? bigint : T[K];
@@ -770,7 +799,7 @@ export type BigStringsToBigints<T> = {
 /**
  * Calls a transformer customizer function with the provided parameters.
  *
- * @template TInfo - The key of the transformer information to use.
+ * @typeParam TInfo - The key of the transformer information to use.
  * @param customizer - The key of the transformer information to use.
  * @param bot - The bot instance.
  * @param payload - The original payload from Discord.

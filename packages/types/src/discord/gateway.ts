@@ -174,7 +174,21 @@ export enum GatewayIntents {
 
 export { GatewayIntents as Intents };
 
-// TODO: Add TransportCompression: https://docs.discord.com/developers/events/gateway#transport-compression
+/** https://docs.discord.com/developers/events/gateway#transport-compression */
+export enum TransportCompression {
+  /**
+   * ZLib-Stream Transport Compression.
+   *
+   * @see https://docs.discord.com/developers/events/gateway#zlib-stream
+   */
+  zlib = 'zlib-stream',
+  /**
+   * ZStd-Stream Transport Compression.
+   *
+   * @see https://docs.discord.com/developers/events/gateway#zstd-stream
+   */
+  zstd = 'zstd-stream',
+}
 
 /** https://docs.discord.com/developers/events/gateway#get-gateway-bot */
 export interface DiscordGetGatewayBot {
@@ -285,17 +299,59 @@ export type GatewayEventNames = GatewayDispatchEventNames;
 
 /** https://docs.discord.com/developers/events/gateway-events#payload-structure */
 export interface DiscordGatewayPayload {
-  /** opcode for the payload */
-  op: number;
+  /** Gateway opcode, which indicates the payload type */
+  op: GatewayOpcodes;
   /** Event data */
   d: unknown | null;
-  /** Sequence number, used for resuming sessions and heartbeats */
+  /**
+   * Sequence number of event used for resuming sessions and heartbeating
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   s: number | null;
-  /** The event name for this payload */
+  /**
+   * Event name
+   *
+   * @remarks
+   * `null` when `op` is not `0` (Gateway Dispatch opcode).
+   */
   t: GatewayEventNames | null;
 }
 
-// TODO: Add Identify: https://docs.discord.com/developers/events/gateway-events#identify-identify-structure
+/** https://docs.discord.com/developers/events/gateway-events#identify-identify-structure */
+export interface DiscordIdentify {
+  /** Authentication token */
+  token: string;
+  /** Connection properties */
+  properties: DiscordIdentifyConnectionProperties;
+  /**
+   * Whether this connection supports compression of packets
+   *
+   * @default false
+   */
+  compress?: boolean;
+  /**
+   * Value between 50 and 250, total number of members where the gateway will stop sending offline members in the guild member list
+   *
+   * @default 50
+   */
+  large_threshold?: number;
+  /** Used for Guild Sharding */
+  shard?: [shardId: number, numShards: number];
+  /** Presence structure for initial presence information */
+  presence?: DiscordUpdatePresence;
+  /** Gateway Intents you wish to receive */
+  intents: number;
+  /**
+   * Bitfield representing capabilities of your gateway client
+   *
+   * @default 0
+   *
+   * @see {@link GatewayCapabilities}
+   */
+  capabilities?: number;
+}
 
 /**
  * https://docs.discord.com/developers/events/gateway-events#identify-gateway-capabilities
@@ -307,10 +363,47 @@ export interface DiscordGatewayPayload {
  */
 export enum GatewayCapabilities {}
 
-// TODO: Add Identify Connection Properties: https://docs.discord.com/developers/events/gateway-events#identify-identify-connection-properties
-// TODO: Add Resume: https://docs.discord.com/developers/events/gateway-events#resume-resume-structure
-// TODO: Add Request Guild Members: https://docs.discord.com/developers/events/gateway-events#request-guild-members-request-guild-members-structure
-// TODO: Add Request Soundboard Sounds: https://docs.discord.com/developers/events/gateway-events#request-soundboard-sounds-request-soundboard-sounds-structure
+/** https://docs.discord.com/developers/events/gateway-events#identify-identify-connection-properties */
+export interface DiscordIdentifyConnectionProperties {
+  /** Your operating system */
+  os: string;
+  /** Your library name */
+  browser: string;
+  /** Your library name */
+  device: string;
+}
+
+/** https://docs.discord.com/developers/events/gateway-events#resume-resume-structure */
+export interface DiscordResume {
+  /** Session token */
+  token: string;
+  /** Session ID */
+  session_id: string;
+  /** Last sequence number received */
+  seq: number;
+}
+
+/** https://docs.discord.com/developers/events/gateway-events#request-guild-members-request-guild-members-structure */
+export interface DiscordRequestGuildMembers {
+  /** ID of the guild to get members for */
+  guild_id: string;
+  /** String that username starts with, or an empty string to return all members */
+  query?: string;
+  /** Maximum number of members to send matching the `query`; a limit of `0` can be used with an empty string `query` to return all members */
+  limit: number;
+  /** Used to specify if we want the presences of the matched members */
+  presences?: boolean;
+  /** Used to specify which users you wish to fetch */
+  user_ids?: string | string[];
+  /** Nonce to identify the Guild Members Chunk response */
+  nonce?: string;
+}
+
+/** https://docs.discord.com/developers/events/gateway-events#request-soundboard-sounds-request-soundboard-sounds-structure */
+export interface DiscordRequestSoundboardSounds {
+  /** IDs of the guilds to get soundboard sounds for */
+  guild_ids: string[];
+}
 
 /** https://docs.discord.com/developers/events/gateway-events#request-channel-info-request-channel-info-structure */
 export interface DiscordRequestChannelInfo {
@@ -324,7 +417,17 @@ export interface DiscordRequestChannelInfo {
   fields: Array<'status' | 'voice_start_time'>;
 }
 
-// TODO: Add Voice State Update: https://docs.discord.com/developers/events/gateway-events#update-voice-state-gateway-voice-state-update-structure
+/** https://docs.discord.com/developers/events/gateway-events#update-voice-state-gateway-voice-state-update-structure */
+export interface DiscordVoiceStateUpdate {
+  /** ID of the guild */
+  guild_id: string;
+  /** ID of the voice channel client wants to join (null if disconnecting) */
+  channel_id: string | null;
+  /** Whether the client is muted */
+  self_mute: boolean;
+  /** Whether the client deafened */
+  self_deaf: boolean;
+}
 
 /** https://docs.discord.com/developers/events/gateway-events#update-presence-gateway-presence-update-structure */
 export interface DiscordUpdatePresence {
@@ -481,7 +584,7 @@ export interface DiscordThreadMembersUpdate {
   removed_member_ids?: string[];
 }
 
-/** https://docs.discord.com/developers/events/gateway#channel-pins-update */
+/** https://docs.discord.com/developers/events/gateway-events#channel-pins-update */
 export interface DiscordChannelPinsUpdate {
   /** The id of the guild */
   guild_id?: string;
@@ -1047,7 +1150,7 @@ export enum ActivityFlags {
   Embedded = 1 << 8,
 }
 
-/** https://docs.discord.com/developers/events/gateway#activity-object-activity-buttons */
+/** https://docs.discord.com/developers/events/gateway-events#activity-object-activity-buttons */
 export interface DiscordActivityButton {
   /** The text shown on the button (1-32 characters) */
   label: string;
@@ -1143,7 +1246,7 @@ export interface DiscordPollVoteRemove {
   answer_id: number;
 }
 
-/** https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limited-fields */
+/** https://docs.discord.com/developers/events/gateway-events#rate-limited */
 export interface DiscordRateLimited {
   /** Gateway opcode of the event that was rate limited */
   opcode: GatewayOpcodes;
@@ -1154,6 +1257,8 @@ export interface DiscordRateLimited {
    *
    * @remarks
    * This is dependent on the {@link opcode} field in this object
+   *
+   * @see https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limit-metadata-for-opcode-structure
    */
   meta: DiscordRequestGuildMemberRateLimitMetadata;
 }
