@@ -16,7 +16,7 @@ export function transformAutoModerationActionExecution(
   >;
 
   if (payload.content) autoModerationActionExecution.content = payload.content;
-  if (payload.rule_trigger_type !== undefined) autoModerationActionExecution.ruleTriggerType = payload.rule_trigger_type;
+  if (payload.rule_trigger_type) autoModerationActionExecution.ruleTriggerType = payload.rule_trigger_type;
   if (payload.guild_id) autoModerationActionExecution.guildId = bot.transformers.snowflake(payload.guild_id);
   if (payload.rule_id) autoModerationActionExecution.ruleId = bot.transformers.snowflake(payload.rule_id);
   if (payload.user_id) autoModerationActionExecution.userId = bot.transformers.snowflake(payload.user_id);
@@ -44,7 +44,7 @@ export function transformAutoModerationActionMetadata(
     DesiredPropertiesBehavior
   >;
 
-  if (payload.duration_seconds !== undefined) autoModerationActionMetadata.durationSeconds = payload.duration_seconds;
+  if (payload.duration_seconds) autoModerationActionMetadata.durationSeconds = payload.duration_seconds;
   if (payload.custom_message) autoModerationActionMetadata.customMessage = payload.custom_message;
   if (payload.channel_id) autoModerationActionMetadata.channelId = bot.transformers.snowflake(payload.channel_id);
 
@@ -56,7 +56,7 @@ export function transformAutoModerationActionMetadata(
 export function transformAutoModerationAction(bot: Bot, payload: Partial<DiscordAutoModerationAction>, extra?: { partial?: boolean }) {
   const autoModerationAction = {} as SetupDesiredProps<AutoModerationAction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (payload.type !== undefined) autoModerationAction.type = payload.type;
+  if (payload.type) autoModerationAction.type = payload.type;
   if (payload.metadata) autoModerationAction.metadata = bot.transformers.autoModerationActionMetadata(bot, payload.metadata);
 
   return callCustomizer('autoModerationAction', bot, payload, autoModerationAction, {
