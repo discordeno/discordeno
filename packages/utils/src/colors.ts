@@ -13,7 +13,7 @@ let enabled = true;
 
 /**
  * Set changing text color to enabled or disabled
- * @param value - The value
+ * @param value - Whether text colors should be enabled
  */
 export function setColorEnabled(value: boolean) {
   enabled = value;

@@ -44,7 +44,7 @@ export class EmbedsBuilder extends Array<Omit<DiscordEmbed, 'components'>> {
   /**
    * Adds multiple new fields to the current embed.
    *
-   * @param fields - The fields to set - The fields to add
+   * @param fields - The fields to add
    */
   addFields(fields: DiscordEmbedField[]): this {
     if (this.#currentEmbed.fields === undefined) {
