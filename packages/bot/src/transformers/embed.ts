@@ -89,7 +89,7 @@ export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo
 }
 
 export function transformEmbedAudio(bot: Bot, payload: Partial<DiscordEmbedAudio>, extra?: { partial?: boolean }) {
-  const props = bot.transformers.desiredProperties.embedMedia;
+  const props = bot.transformers.desiredProperties.embedAudio;
   const embedAudio = {} as SetupDesiredProps<EmbedAudio, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.url && payload.url) embedAudio.url = payload.url;

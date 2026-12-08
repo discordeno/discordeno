@@ -29,6 +29,7 @@ import type {
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -133,6 +134,7 @@ export interface TransformersObjects {
   component: Component;
   defaultReactionEmoji: DefaultReactionEmoji;
   embed: Embed;
+  embedAudio: EmbedAudio;
   embedAuthor: EmbedAuthor;
   embedFooter: EmbedFooter;
   embedMedia: EmbedImage;
@@ -663,6 +665,13 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       components: defaultValue,
       flags: defaultValue,
       ...desiredProperties.embed,
+    },
+    embedAudio: {
+      url: defaultValue,
+      proxyUrl: defaultValue,
+      contentType: defaultValue,
+      description: defaultValue,
+      ...desiredProperties.embedAudio,
     },
     embedAuthor: {
       url: defaultValue,
