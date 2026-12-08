@@ -758,7 +758,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
      *
      * @remarks
      * This function will resolve once the resharding is done.
-     * So when all the calls to {@link tellWorkerToPrepare} and {@link onReshardingSwitch} are done.
+     * So when all the calls to `tellWorkerToPrepare` and `onReshardingSwitch` are done.
      */
     reshard: (info: Camelize<DiscordGetGatewayBot> & { firstShardId?: number; lastShardId?: number }) => Promise<void>;
     /**
@@ -827,15 +827,15 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
   /**
    * Edits the bot status in all shards that this gateway manages.
    *
-   * @param data The status data to set the bots status to.
+   * @param data - The status data to set the bots status to.
    * @returns nothing
    */
   editBotStatus: (data: DiscordUpdatePresence) => Promise<void>;
   /**
    * Edits the bot's status on one shard.
    *
-   * @param shardId The shard id to edit the status for.
-   * @param data The status data to set the bots status to.
+   * @param shardId - The shard id to edit the status for.
+   * @param data - The status data to set the bots status to.
    * @returns nothing
    */
   editShardStatus: (shardId: number, data: DiscordUpdatePresence) => Promise<void>;

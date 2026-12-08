@@ -219,7 +219,7 @@ export interface SearchGuildMessagesOptions {
   mentions?: BigString[];
   /** Filter messages that mention these roles (max 100) */
   mentionsRoleId?: BigString[];
-  /** Filter messages by whether they do or do not mention @everyone */
+  /** Filter messages by whether they do or do not mention \@everyone */
   mentionEveryone?: boolean;
   /** Filter messages that reply to these users (max 100) */
   repliedToUserId?: BigString[];

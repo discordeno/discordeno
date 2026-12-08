@@ -26,7 +26,7 @@ export function createOAuth2Link(options: CreateOAuth2LinkOptions): string {
  * Generates a code verifier for use in the PKCE extension to OAuth2.
  *
  * @param octetLength - The length of the code verifier in octets (default is 32).
- * @return The base64url encoded code verifier
+ * @returns The base64url encoded code verifier
  *
  * @remarks
  * The entropy of the code verifier should be between 256 and 768 bits (32 to 96 octets), as the resulting base64url encoded string has to be between 43 and 128 characters long.

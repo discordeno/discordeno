@@ -5,7 +5,7 @@ import type { RestRoutes } from './typings/routes.js';
 /**
  * Creates the available discord API routes
  *
- * @param disableURIEncode Don't encode strings, except where required - Danger: disabling URI encoding may lead to path traversal if unsafe strings are used
+ * @param disableURIEncode - Don't encode strings, except where required - Danger: disabling URI encoding may lead to path traversal if unsafe strings are used
  * @returns The available discord API routes
  */
 export function createRoutes(disableURIEncode: boolean = false): RestRoutes {

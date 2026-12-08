@@ -687,9 +687,9 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
 /**
  * Information about a transformer including its payload and transformed types.
  *
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
   payload: TPayload;
@@ -700,11 +700,11 @@ export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
 /**
  * A function that transforms a payload from Discord into a desired format.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerFunction<
   TProps extends TransformersDesiredProperties,
@@ -726,8 +726,8 @@ export type TransformerFunction<
 /**
  * A collection of transformer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerFunctions<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerFunction<
@@ -742,11 +742,11 @@ export type TransformerFunctions<TProps extends TransformersDesiredProperties, T
 /**
  * A function that customizes the transformed object after the initial transformation.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for customization.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for customization.
  */
 export type TransformerCustomizerFunction<
   TProps extends TransformersDesiredProperties,
@@ -774,8 +774,8 @@ export type TransformerCustomizerFunction<
 /**
  * A collection of transformer customizer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerCustomizers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerCustomizerFunction<
@@ -790,7 +790,7 @@ export type TransformerCustomizers<TProps extends TransformersDesiredProperties,
 /**
  * Converting BigString properties in T to bigint, leaving other properties unchanged.
  *
- * @template T - The object type to transform.
+ * @typeParam T - The object type to transform.
  */
 export type BigStringsToBigints<T> = {
   [K in keyof T]: BigString extends T[K] ? bigint : T[K];
@@ -799,7 +799,7 @@ export type BigStringsToBigints<T> = {
 /**
  * Calls a transformer customizer function with the provided parameters.
  *
- * @template TInfo - The key of the transformer information to use.
+ * @typeParam TInfo - The key of the transformer information to use.
  * @param customizer - The key of the transformer information to use.
  * @param bot - The bot instance.
  * @param payload - The original payload from Discord.
