@@ -1280,7 +1280,7 @@ export const restEndpoints = {
    * - Fires a _Channel Update_ gateway event.
    *
    * If editing a thread channel:
-   * - Requires the `MANAGE_THREADS` permission __unless__ if setting the `archived` property to `false` when the `locked` property is also `false`, in which case only the `SEND_MESSAGES` permission is required.
+   * - Requires the `MANAGE_THREADS` permission __unless__ if setting the `archived` property to `false` when the `locked` property is also `false`, in which case only the `SEND_MESSAGES_IN_THREADS` permission is required.
    *
    * - Fires a _Thread Update_ gateway event.
    *
