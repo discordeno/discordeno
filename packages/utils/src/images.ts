@@ -27,6 +27,7 @@ export function formatImageUrl(url: string, size: ImageSize = 128, format?: Imag
  */
 export function emojiUrl(emojiId: BigString, animated = false, format: ImageFormat = 'png'): string {
   const isAnimatedFormat = format === 'webp' || format === 'avif';
+
   return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? (isAnimatedFormat ? format : 'gif') : format}${animated && isAnimatedFormat ? '?animated=true' : ''}`;
 }
 
