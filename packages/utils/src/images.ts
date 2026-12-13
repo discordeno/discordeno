@@ -11,7 +11,7 @@ export function formatImageUrl(url: string, size: ImageSize = 128, format?: Imag
   const animated = url.includes('/a_');
   format ??= animated ? 'gif' : 'webp';
 
-  return `${url}.${format}?size=${size}${animated && format === 'webp' ? '&animated=true' : ''}`;
+  return `${url}.${format}?size=${size}${animated && (format === 'webp' || format === 'avif') ? '&animated=true' : ''}`;
 }
 
 /**
@@ -23,10 +23,11 @@ export function formatImageUrl(url: string, size: ImageSize = 128, format?: Imag
  * @returns string
  *
  * @remarks
- * The animated parameter is used to specify the animated query parameter valid for webp images or to force the gif if the format is not set to webp.
+ * The animated parameter is used to specify the animated query parameter valid for webp and avif images or to force the gif if the format is not set to webp or avif.
  */
 export function emojiUrl(emojiId: BigString, animated = false, format: ImageFormat = 'png'): string {
-  return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? (format === 'webp' ? 'webp' : 'gif') : format}${animated && format === 'webp' ? '?animated=true' : ''}`;
+  const isAnimatedFormat = format === 'webp' || format === 'avif';
+  return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? (isAnimatedFormat ? format : 'gif') : format}${animated && isAnimatedFormat ? '?animated=true' : ''}`;
 }
 
 /**
