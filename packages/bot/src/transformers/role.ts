@@ -52,7 +52,7 @@ export function transformRole(bot: Bot, payload: Partial<DiscordRole>, extra?: {
   const props = bot.transformers.desiredProperties.role;
   if (props.id && payload.id) role.id = bot.transformers.snowflake(payload.id);
   // Role name can be an empty string
-  if (props.name && payload.name !== undefined) role.name = payload.name;
+  if (props.name && payload.name) role.name = payload.name;
   if (props.position && payload.position !== undefined) role.position = payload.position;
   if (props.guildId && extra?.guildId) role.guildId = bot.transformers.snowflake(extra?.guildId);
   if (props.color && payload.color !== undefined) role.color = payload.color;
@@ -60,7 +60,7 @@ export function transformRole(bot: Bot, payload: Partial<DiscordRole>, extra?: {
   if (props.permissions && payload.permissions) role.permissions = new Permissions(payload.permissions);
   if (props.icon && payload.icon) role.icon = iconHashToBigInt(payload.icon);
   if (props.unicodeEmoji && payload.unicode_emoji) role.unicodeEmoji = payload.unicode_emoji;
-  if (props.flags && payload.flags !== undefined) role.flags = payload.flags;
+  if (props.flags && payload.flags) role.flags = payload.flags;
   if (props.tags && payload.tags) {
     role.internalTags = {};
     if (payload.tags.bot_id) role.internalTags.botId = bot.transformers.snowflake(payload.tags.bot_id);

@@ -13,14 +13,14 @@ export function transformApplication(bot: Bot, payload: Partial<DiscordApplicati
   if (payload.description) application.description = payload.description;
   if (payload.rpc_origins) application.rpcOrigins = payload.rpc_origins;
   if (payload.bot_public !== undefined) application.botPublic = payload.bot_public;
-  if (payload.bot_require_code_grant !== undefined) application.botRequireCodeGrant = payload.bot_require_code_grant;
+  if (payload.bot_require_code_grant) application.botRequireCodeGrant = payload.bot_require_code_grant;
   if (payload.terms_of_service_url) application.termsOfServiceUrl = payload.terms_of_service_url;
   if (payload.privacy_policy_url) application.privacyPolicyUrl = payload.privacy_policy_url;
   if (payload.verify_key) application.verifyKey = payload.verify_key;
   if (payload.primary_sku_id) application.primarySkuId = payload.primary_sku_id;
   if (payload.slug) application.slug = payload.slug;
   if (payload.cover_image) application.coverImage = iconHashToBigInt(payload.cover_image);
-  if (payload.flags !== undefined) application.flags = payload.flags;
+  if (payload.flags) application.flags = payload.flags;
   // flags_new is a string with the bitfield inside
   if (payload.flags_new) application.flagsNew = new ToggleBitfield(Number(payload.flags_new));
   if (payload.id) application.id = bot.transformers.snowflake(payload.id);

@@ -50,18 +50,18 @@ export function transformUser(bot: Bot, payload: Partial<DiscordUser>, extra?: {
   const props = bot.transformers.desiredProperties.user;
 
   if (props.toggles) user.toggles = new UserToggles(payload);
-  if (props.flags) user.flags = new ToggleBitfield(payload.flags);
-  if (props.publicFlags) user.publicFlags = new ToggleBitfield(payload.public_flags);
+  if (props.flags && payload.flags) user.flags = new ToggleBitfield(payload.flags);
+  if (props.publicFlags && payload.public_flags) user.publicFlags = new ToggleBitfield(payload.public_flags);
   if (props.id && payload.id) user.id = bot.transformers.snowflake(payload.id);
   if (props.username && payload.username) user.username = payload.username;
   if (props.globalName && payload.global_name) user.globalName = payload.global_name;
   if (props.discriminator && payload.discriminator) user.discriminator = payload.discriminator;
   if (props.locale && payload.locale) user.locale = payload.locale;
   if (props.email && payload.email) user.email = payload.email;
-  if (props.premiumType && payload.premium_type) user.premiumType = payload.premium_type;
+  if (props.premiumType && payload.premium_type !== undefined) user.premiumType = payload.premium_type;
   if (props.avatar && payload.avatar) user.avatar = iconHashToBigInt(payload.avatar);
   if (props.banner && payload.banner) user.banner = iconHashToBigInt(payload.banner);
-  if (props.accentColor && payload.accent_color) user.accentColor = payload.accent_color;
+  if (props.accentColor && payload.accent_color !== undefined && payload.accent_color !== null) user.accentColor = payload.accent_color;
   if (props.avatarDecorationData && payload.avatar_decoration_data)
     user.avatarDecorationData = bot.transformers.avatarDecorationData(bot, payload.avatar_decoration_data);
   if (props.collectibles && payload.collectibles) user.collectibles = bot.transformers.collectibles(bot, payload.collectibles);
@@ -102,7 +102,7 @@ export function transformUserPrimaryGuild(bot: Bot, payload: Partial<DiscordUser
   const props = bot.transformers.desiredProperties.userPrimaryGuild;
 
   if (props.identityGuildId && payload.identity_guild_id) userPrimaryGuild.identityGuildId = bot.transformers.snowflake(payload.identity_guild_id);
-  if (props.identityEnabled && typeof payload.identity_enabled === 'boolean') userPrimaryGuild.identityEnabled = payload.identity_enabled;
+  if (props.identityEnabled && payload.identity_enabled) userPrimaryGuild.identityEnabled = payload.identity_enabled;
   if (props.tag && payload.tag) userPrimaryGuild.tag = payload.tag;
   if (props.badge && payload.badge) userPrimaryGuild.badge = iconHashToBigInt(payload.badge);
 
