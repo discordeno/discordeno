@@ -64,6 +64,14 @@ describe('images.ts', () => {
     it('can format emoji url with webp as ext when animated', () => {
       expect(emojiUrl('1079823706743918622', true, 'webp')).to.equal('https://cdn.discordapp.com/emojis/1079823706743918622.webp?animated=true');
     });
+
+    it('can format emoji url with avif as ext', () => {
+      expect(emojiUrl('1079823706743918622', false, 'avif')).to.equal('https://cdn.discordapp.com/emojis/1079823706743918622.avif');
+    });
+
+    it('can format emoji url with avif as ext when animated', () => {
+      expect(emojiUrl('1079823706743918622', true, 'avif')).to.equal('https://cdn.discordapp.com/emojis/1079823706743918622.avif?animated=true');
+    });
   });
 
   describe('avatarUrl function', () => {
