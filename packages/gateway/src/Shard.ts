@@ -64,6 +64,13 @@ export class DiscordenoShard {
    */
   resolveAfterClose?: () => void;
   /**
+   * The code {@link close} has asked the socket to close with, until the socket is closed.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  requestedCloseCode?: number;
+  /**
    * A function that stops the connection attempts {@link connectWithRetries} is making, if there are any.
    *
    * @private
@@ -143,6 +150,7 @@ export class DiscordenoShard {
       this.resolveAfterClose = resolve;
     });
 
+    this.requestedCloseCode = code;
     this.socket.close(code, reason);
 
     this.logger.debug(`[Shard] Waiting for Shard #${this.id} to close the socket with code ${code}.`);
@@ -154,6 +162,7 @@ export class DiscordenoShard {
 
     // Reset the resolveAfterClose function after it has been resolved.
     this.resolveAfterClose = undefined;
+    this.requestedCloseCode = undefined;
   }
 
   /** Connect the shard with the gateway and start heartbeating. This will not identify the shard to the gateway. */
@@ -529,7 +538,11 @@ export class DiscordenoShard {
     // Resolve the close promise if it exists
     this.resolveAfterClose?.();
 
-    switch (close.code) {
+    // A closure requested by close() is handled with the code it was requested with. The close event carries the code of the first close frame the
+    // socket received, so when the other end closed the socket before it got our close frame, it carries theirs instead. Discord does that right
+    // after it sends a Reconnect: the resume started by the Reconnect is already closing the socket, and handling Discord's code would start a
+    // second reconnect next to it, which leaves the shard with two connections.
+    switch (this.requestedCloseCode ?? close.code) {
       case ShardSocketCloseCodes.TestingFinished: {
         this.state = ShardState.Offline;
         this.events.disconnected?.(this);
