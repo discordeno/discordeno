@@ -1,8 +1,9 @@
 import { once } from 'node:events';
 import { createServer, type Socket } from 'node:net';
-import { Intents } from '@discordeno/types';
+import { GatewayCloseEventCodes, GatewayOpcodes, Intents } from '@discordeno/types';
 import { delay } from '@discordeno/utils';
 import { expect } from 'chai';
+import type { WebSocket as ServerSocket } from 'ws';
 import Shard from '../../src/Shard.js';
 import { ShardSocketCloseCodes, ShardState } from '../../src/types.js';
 import { creatWSServer } from './websocket.js';
@@ -145,6 +146,39 @@ describe('Gateway Shard lifecycle', () => {
     await delay(1500);
     expect(attempts).to.equal(2);
     expect(shard.socket).to.equal(undefined);
+  });
+
+  it('Reconnects once when Discord closes the socket right after a Reconnect', async () => {
+    const sockets: ServerSocket[] = [];
+    const server = creatWSServer({ onOpen: (socket) => sockets.push(socket) });
+    teardown.push(() => {
+      for (const socket of sockets) socket.terminate();
+      void server.close();
+    });
+
+    const shard = createShard(`ws://localhost:${server.port}`);
+    teardown.push(() => clearTimeout(shard.bucket.timeoutId));
+
+    await shard.identify();
+
+    const resumed = new Promise<void>((resolve) => {
+      shard.events.resumed = () => resolve();
+    });
+
+    // Discord closes the socket itself right after asking for a reconnect, so its close frame is already on the way when the shard closes the
+    // socket to resume.
+    sockets[0].send(JSON.stringify({ op: GatewayOpcodes.Reconnect, s: null, d: null }));
+    sockets[0].close(GatewayCloseEventCodes.NormalClosure, 'Reconnect requested.');
+
+    await resumed;
+
+    // A second reconnect would have opened its socket well within this time.
+    await delay(500);
+    expect(sockets.length).to.equal(2);
+    expect(sockets.filter((socket) => socket.readyState === socket.OPEN).length).to.equal(1);
+    expect(shard.state).to.equal(ShardState.Connected);
+
+    await shard.shutdown();
   });
 
   it('Does not identify once shut down while waiting for its turn', async () => {

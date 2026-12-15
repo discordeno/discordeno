@@ -27,7 +27,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
       },
     });
 
-    options.onOpen?.();
+    options.onOpen?.(socket);
 
     socket.on('message', (data) => {
       const msg = JSON.parse(data.toString('utf-8'));
@@ -71,6 +71,17 @@ export function creatWSServer(options: CreateWsServerOptions) {
 
           break;
         }
+
+        case GatewayOpcodes.Resume: {
+          send(socket, {
+            op: GatewayOpcodes.Dispatch,
+            t: 'RESUMED',
+            s: msg.d.seq + 1,
+            d: {},
+          });
+
+          break;
+        }
       }
     });
   });
@@ -82,7 +93,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
 }
 
 export interface CreateWsServerOptions {
-  onOpen?: () => any;
+  onOpen?: (socket: WebSocket) => any;
   onMessage?: (message: DiscordGatewayPayload) => any;
   /** Decides whether an upgrade request is accepted, a rejected one fails the opening handshake of the client. */
   verifyClient?: ServerOptions['verifyClient'];
