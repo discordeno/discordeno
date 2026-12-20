@@ -9,9 +9,9 @@ export function transformVoiceRegion(bot: Bot, payload: Partial<DiscordVoiceRegi
 
   if (payload.id) voiceRegion.id = payload.id;
   if (payload.name) voiceRegion.name = payload.name;
-  if (payload.optimal !== undefined) voiceRegion.optimal = payload.optimal;
-  if (payload.deprecated !== undefined) voiceRegion.deprecated = payload.deprecated;
-  if (payload.custom !== undefined) voiceRegion.custom = payload.custom;
+  if (payload.optimal) voiceRegion.optimal = payload.optimal;
+  if (payload.deprecated) voiceRegion.deprecated = payload.deprecated;
+  if (payload.custom) voiceRegion.custom = payload.custom;
 
   return callCustomizer('voiceRegion', bot, payload, voiceRegion, {
     partial: extra?.partial ?? false,

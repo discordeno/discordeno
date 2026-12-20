@@ -22,7 +22,7 @@ export function transformScheduledEvent(bot: Bot, payload: Partial<DiscordSchedu
   if (props.privacyLevel && payload.privacy_level) scheduledEvent.privacyLevel = payload.privacy_level;
   if (props.status && payload.status) scheduledEvent.status = payload.status;
   if (props.entityType && payload.entity_type) scheduledEvent.entityType = payload.entity_type;
-  if (props.userCount) scheduledEvent.userCount = payload.user_count ?? 0;
+  if (props.userCount && payload.user_count !== undefined) scheduledEvent.userCount = payload.user_count;
   if (props.location && payload.entity_metadata?.location) scheduledEvent.location = payload.entity_metadata.location;
   if (props.image && payload.image) scheduledEvent.image = iconHashToBigInt(payload.image);
   if (props.recurrenceRule && payload.recurrence_rule)
@@ -43,7 +43,7 @@ export function transformScheduledEventRecurrenceRule(
 
   if (props.start && payload.start) recurrenceRule.start = Date.parse(payload.start);
   if (props.end && payload.end) recurrenceRule.end = Date.parse(payload.end);
-  if (props.frequency && payload.frequency) recurrenceRule.frequency = payload.frequency;
+  if (props.frequency && payload.frequency !== undefined) recurrenceRule.frequency = payload.frequency;
   if (props.interval && payload.interval) recurrenceRule.interval = payload.interval;
   if (props.byWeekday && payload.by_weekday) recurrenceRule.byWeekday = payload.by_weekday;
   if (props.byNWeekday && payload.by_n_weekday) recurrenceRule.byNWeekday = payload.by_n_weekday;
