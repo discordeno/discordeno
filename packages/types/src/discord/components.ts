@@ -47,6 +47,14 @@ export enum MessageComponentTypes {
   CheckboxGroup = 22,
   /** A single interactive component for yes/no style questions */
   Checkbox = 23,
+  /** Expandable group of components */
+  Collapsible = 24,
+  /** Menu for additional actions */
+  OverflowMenu = 25,
+  /** Action item for an Overflow Menu */
+  MenuActionItem = 26,
+  /** Color selection input */
+  ColorPicker = 28,
 }
 
 export type DiscordMessageComponents = DiscordMessageComponent[];
@@ -70,7 +78,11 @@ export type DiscordMessageComponent =
   | DiscordFileUploadComponent
   | DiscordRadioGroupComponent
   | DiscordCheckboxGroupComponent
-  | DiscordCheckboxComponent;
+  | DiscordCheckboxComponent
+  | DiscordCollapsibleComponent
+  | DiscordOverflowMenuComponent
+  | DiscordMenuActionItemComponent
+  | DiscordColorPickerComponent;
 
 export type DiscordMessageComponentFromModalInteractionResponse =
   | DiscordTextInputInteractionResponse
@@ -79,6 +91,7 @@ export type DiscordMessageComponentFromModalInteractionResponse =
   | DiscordRadioGroupInteractionResponse
   | DiscordCheckboxGroupInteractionResponse
   | DiscordCheckboxInteractionResponse
+  | DiscordColorPickerInteractionResponse
   | DiscordRoleSelectInteractionResponseFromModal
   | DiscordUserSelectInteractionResponseFromModal
   | DiscordStringSelectInteractionResponseFromModal
@@ -108,13 +121,14 @@ export interface DiscordActionRow extends DiscordBaseComponent {
    * The components in this row
    *
    * @remarks
-   * Up to 5 button components, a single select component or a single text input component
+   * Up to 5 button and overflow menu components, a single select component or a single text input component
    *
    * Using a {@link DiscordTextInputComponent} inside the Action Row is deprecated,
    * use a {@link DiscordLabelComponent} for modals
    */
   components: (
     | DiscordButtonComponent
+    | DiscordOverflowMenuComponent
     | DiscordStringSelectComponent
     | DiscordUserSelectComponent
     | DiscordRoleSelectComponent
@@ -638,8 +652,8 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
 
   /** One to three text components */
   components: DiscordTextDisplayComponent[];
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
-  accessory: DiscordButtonComponent | DiscordThumbnailComponent;
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
+  accessory: DiscordButtonComponent | DiscordThumbnailComponent | DiscordOverflowMenuComponent;
 }
 
 /**
@@ -676,6 +690,26 @@ export interface DiscordThumbnailComponent extends DiscordBaseComponent {
   description?: string | null;
   /** Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
+  /**
+   * A thumbnail size
+   *
+   * @default 0
+   */
+  size?: ThumbnailSizes;
+}
+
+/**
+ * https://docs.discord.com/developers/components/reference#thumbnail-thumbnail-sizes
+ *
+ * @remarks
+ * Thumbnails are square. Responsive sizes switch to a smaller size when the message has less room to display.
+ */
+export enum ThumbnailSizes {
+  LargeResponsive,
+  Large,
+  MediumResponsive,
+  Medium,
+  Small,
 }
 
 /** https://docs.discord.com/developers/components/reference#media-gallery-media-gallery-structure */
@@ -730,7 +764,7 @@ export enum SeparatorSpacingSize {
 export interface DiscordContainerComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.Container;
 
-  /** Components of the type action row, text display, section, media gallery, separator, or file */
+  /** Components of the type action row, text display, section, media gallery, separator, file, or collapsible */
   components: Array<
     | DiscordActionRow
     | DiscordTextDisplayComponent
@@ -738,11 +772,68 @@ export interface DiscordContainerComponent extends DiscordBaseComponent {
     | DiscordMediaGalleryComponent
     | DiscordSeparatorComponent
     | DiscordFileComponent
+    | DiscordCollapsibleComponent
   >;
   /** Color for the accent on the container as RGB from 0x000000 to 0xFFFFFF */
   accent_color?: number | null;
   /** Whether the container should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#collapsible-collapsible-structure */
+export interface DiscordCollapsibleComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.Collapsible;
+
+  /**
+   * Collapsible items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
+  items: DiscordCollapsibleItem[];
+}
+
+/**
+ * https://docs.discord.com/developers/components/reference#collapsible-collapsible-item-structure
+ *
+ * @remarks
+ * The `label` and `description` are displayed as plain text and don't support markdown. Long labels are truncated to one line and descriptions to two lines.
+ */
+export interface DiscordCollapsibleItem {
+  /**
+   * Text displayed for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  label: string;
+  /**
+   * Text displayed below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /**
+   * Components shown when the item is expanded
+   *
+   * @remarks
+   * At least 1 component.
+   */
+  components: (
+    | DiscordActionRow
+    | DiscordSectionComponent
+    | DiscordTextDisplayComponent
+    | DiscordMediaGalleryComponent
+    | DiscordFileComponent
+    | DiscordSeparatorComponent
+  )[];
 }
 
 /** https://docs.discord.com/developers/components/reference#label-label-structure */
@@ -775,7 +866,8 @@ export interface DiscordLabelComponent extends DiscordBaseComponent {
     | DiscordRoleSelectComponent
     | DiscordMentionableSelectComponent
     | DiscordChannelSelectComponent
-    | DiscordFileUploadComponent;
+    | DiscordFileUploadComponent
+    | DiscordColorPickerComponent;
 }
 
 /** https://docs.discord.com/developers/components/reference#label-label-interaction-response-structure */
@@ -794,7 +886,8 @@ export interface DiscordLabelInteractionResponse {
     | DiscordFileUploadInteractionResponse
     | DiscordRadioGroupInteractionResponse
     | DiscordCheckboxGroupInteractionResponse
-    | DiscordCheckboxInteractionResponse;
+    | DiscordCheckboxInteractionResponse
+    | DiscordColorPickerInteractionResponse;
 }
 
 /** https://docs.discord.com/developers/components/reference#file-upload-file-upload-structure */
@@ -959,6 +1052,144 @@ export interface DiscordCheckboxInteractionResponse {
   custom_id: string;
   /** The state of the checkbox (true if checked, false if unchecked) */
   value: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-structure */
+export interface DiscordOverflowMenuComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.OverflowMenu;
+
+  /**
+   * Overflow Menu Groups
+   *
+   * @remarks
+   * Between 1-8 groups.
+   *
+   * Maximum 8 Menu Action Items across all groups.
+   */
+  groups: DiscordOverflowMenuGroup[];
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-group-structure */
+export interface DiscordOverflowMenuGroup {
+  /**
+   * Header text displayed above the group
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label?: string;
+  /**
+   * Menu Action Items
+   *
+   * @remarks
+   * Between 1-8 Menu Action Items.
+   */
+  components: DiscordMenuActionItemComponent[];
+}
+
+/** https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-structure */
+export interface DiscordMenuActionItemComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.MenuActionItem;
+
+  /**
+   * Developer-defined identifier for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   *
+   * Non-link items must have a `custom_id`. Items of style {@link MenuActionItemStyles.Link | Link} cannot have a `custom_id`.
+   */
+  custom_id?: string;
+  /**
+   * Text that appears on the item
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label: string;
+  /**
+   * A menu action item style
+   *
+   * @default 1
+   */
+  style?: MenuActionItemStyles;
+  /**
+   * Text that appears below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * URL for link-style items
+   *
+   * @remarks
+   * Maximum 512 characters.
+   *
+   * Items of style {@link MenuActionItemStyles.Link | Link} must have a `url`. Non-link items cannot have a `url`.
+   */
+  url?: string;
+  /** Partial emoji with `name`, `id`, and `animated` */
+  emoji?: Partial<Pick<DiscordEmoji, 'id' | 'name' | 'animated'>>;
+  /**
+   * Whether the item is disabled
+   *
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-styles */
+export enum MenuActionItemStyles {
+  /** A standard action */
+  Default = 1,
+  /** An action with irreversible consequences */
+  Danger,
+  /** Navigates to a URL */
+  Link,
+}
+
+/** https://docs.discord.com/developers/components/reference#color-picker-color-picker-structure */
+export interface DiscordColorPickerComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.ColorPicker;
+
+  /**
+   * Developer-defined identifier for the input
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  custom_id: string;
+  /**
+   * Whether a color is required to submit the modal
+   *
+   * @default true
+   */
+  required?: boolean;
+  /**
+   * Color that is pre-selected when the modal opens
+   *
+   * @remarks
+   * From `0x000000` (`0`) to `0xFFFFFF` (`16777215`).
+   */
+  default?: number;
+}
+
+/** https://docs.discord.com/developers/components/reference#color-picker-color-picker-interaction-response-structure */
+export interface DiscordColorPickerInteractionResponse {
+  type: MessageComponentTypes.ColorPicker;
+
+  /** Unique identifier for the component */
+  id: number;
+  /**
+   * Developer-defined identifier for the input
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  custom_id: string;
+  /** The selected color as an RGB integer, or `null` if `required` is `false` and no color is selected */
+  value: number | null;
 }
 
 /** https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-structure */

@@ -6,6 +6,9 @@ import {
   type DiscordChannelSelectInteractionResponseFromModal,
   type DiscordCheckboxComponent,
   type DiscordCheckboxGroupComponent,
+  type DiscordCollapsibleComponent,
+  type DiscordCollapsibleItem,
+  type DiscordColorPickerComponent,
   type DiscordContainerComponent,
   type DiscordFileComponent,
   type DiscordFileUploadComponent,
@@ -14,8 +17,11 @@ import {
   type DiscordMediaGalleryItem,
   type DiscordMentionableSelectComponent,
   type DiscordMentionableSelectInteractionResponseFromModal,
+  type DiscordMenuActionItemComponent,
   type DiscordMessageComponent,
   type DiscordMessageComponentFromModalInteractionResponse,
+  type DiscordOverflowMenuComponent,
+  type DiscordOverflowMenuGroup,
   type DiscordRadioGroupComponent,
   type DiscordRoleSelectComponent,
   type DiscordRoleSelectInteractionResponseFromModal,
@@ -29,12 +35,13 @@ import {
   type DiscordUnfurledMediaItem,
   type DiscordUserSelectComponent,
   type DiscordUserSelectInteractionResponseFromModal,
+  type MenuActionItemStyles,
   MessageComponentTypes,
   type SelectOption,
   type TextStyles,
 } from '@discordeno/types';
 import type { Bot } from '../../bot.js';
-import type { Component, MediaGalleryItem, UnfurledMediaItem } from '../types.js';
+import type { CollapsibleItem, Component, MediaGalleryItem, OverflowMenuGroup, UnfurledMediaItem } from '../types.js';
 
 export function transformComponentToDiscordComponent(
   bot: Bot,
@@ -78,6 +85,14 @@ export function transformComponentToDiscordComponent(
       return transformCheckboxGroupComponent(bot, payload);
     case MessageComponentTypes.Checkbox:
       return transformCheckboxComponent(bot, payload);
+    case MessageComponentTypes.Collapsible:
+      return transformCollapsibleComponent(bot, payload);
+    case MessageComponentTypes.OverflowMenu:
+      return transformOverflowMenuComponent(bot, payload);
+    case MessageComponentTypes.MenuActionItem:
+      return transformMenuActionItemComponent(bot, payload);
+    case MessageComponentTypes.ColorPicker:
+      return transformColorPickerComponent(bot, payload);
     case MessageComponentTypes.Separator:
     case MessageComponentTypes.TextDisplay:
       // As of now they are compatible
@@ -105,6 +120,24 @@ export function transformMediaGalleryItemToDiscordMediaGalleryItem(bot: Bot, pay
     media: bot.transformers.reverse.unfurledMediaItem(bot, payload.media),
     description: payload.description,
     spoiler: payload.spoiler,
+  };
+}
+
+export function transformCollapsibleItemToDiscordCollapsibleItem(bot: Bot, payload: CollapsibleItem): DiscordCollapsibleItem {
+  return {
+    label: payload.label,
+    description: payload.description,
+    expanded: payload.expanded,
+    components: (payload.components?.map((component) => bot.transformers.reverse.component(bot, component)) ??
+      []) as DiscordCollapsibleItem['components'],
+  };
+}
+
+export function transformOverflowMenuGroupToDiscordOverflowMenuGroup(bot: Bot, payload: OverflowMenuGroup): DiscordOverflowMenuGroup {
+  return {
+    label: payload.label,
+    components: (payload.components?.map((component) => bot.transformers.reverse.component(bot, component)) ??
+      []) as DiscordOverflowMenuGroup['components'],
   };
 }
 
@@ -334,7 +367,7 @@ function transformMediaGalleryComponent(bot: Bot, payload: Component): DiscordMe
   return {
     type: MessageComponentTypes.MediaGallery,
     id: payload.id,
-    items: payload.items?.map((item) => bot.transformers.reverse.mediaGalleryItem(bot, item)) ?? [],
+    items: (payload.items as MediaGalleryItem[] | undefined)?.map((item) => bot.transformers.reverse.mediaGalleryItem(bot, item)) ?? [],
   };
 }
 
@@ -345,6 +378,7 @@ function transformThumbnailComponent(bot: Bot, payload: Component): DiscordThumb
     media: bot.transformers.reverse.unfurledMediaItem(bot, payload.media!),
     description: payload.description,
     spoiler: payload.spoiler,
+    size: payload.size,
   };
 }
 
@@ -396,6 +430,53 @@ function transformCheckboxComponent(bot: Bot, payload: Component): DiscordCheckb
     type: MessageComponentTypes.Checkbox,
     id: payload.id,
     custom_id: payload.customId!,
-    default: payload.default,
+    default: payload.default as boolean | undefined,
+  };
+}
+
+function transformCollapsibleComponent(bot: Bot, payload: Component): DiscordCollapsibleComponent {
+  return {
+    type: MessageComponentTypes.Collapsible,
+    id: payload.id,
+    items: (payload.items as CollapsibleItem[] | undefined)?.map((item) => bot.transformers.reverse.collapsibleItem(bot, item)) ?? [],
+  };
+}
+
+function transformOverflowMenuComponent(bot: Bot, payload: Component): DiscordOverflowMenuComponent {
+  return {
+    type: MessageComponentTypes.OverflowMenu,
+    id: payload.id,
+    groups: payload.groups?.map((group) => bot.transformers.reverse.overflowMenuGroup(bot, group)) ?? [],
+  };
+}
+
+function transformMenuActionItemComponent(bot: Bot, payload: Component): DiscordMenuActionItemComponent {
+  // Since Component is a merge of all components, some casts are necessary
+  return {
+    type: MessageComponentTypes.MenuActionItem,
+    id: payload.id,
+    custom_id: payload.customId,
+    label: payload.label!,
+    style: payload.style as MenuActionItemStyles | undefined,
+    description: payload.description,
+    url: payload.url,
+    emoji: payload.emoji
+      ? {
+          id: payload.emoji.id ? bot.transformers.reverse.snowflake(payload.emoji.id) : null,
+          name: payload.emoji.name ?? null,
+          animated: payload.emoji.animated,
+        }
+      : undefined,
+    disabled: payload.disabled,
+  };
+}
+
+function transformColorPickerComponent(bot: Bot, payload: Component): DiscordColorPickerComponent {
+  return {
+    type: MessageComponentTypes.ColorPicker,
+    id: payload.id,
+    custom_id: payload.customId!,
+    required: payload.required,
+    default: payload.default as number | undefined,
   };
 }

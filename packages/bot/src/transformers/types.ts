@@ -55,6 +55,7 @@ import type {
   InteractionResponseTypes,
   InteractionTypes,
   Localization,
+  MenuActionItemStyles,
   MessageActivityTypes,
   MessageComponentTypes,
   MessageFlags,
@@ -80,6 +81,7 @@ import type {
   TargetTypes,
   TeamMembershipStates,
   TextStyles,
+  ThumbnailSizes,
   VerificationLevels,
   VideoQualityModes,
   WebhookTypes,
@@ -667,15 +669,15 @@ export interface Component {
   required?: boolean;
   /** whether the component is disabled, default false */
   disabled?: boolean;
-  /** For different styles/colors of the buttons */
-  style?: ButtonStyles | TextStyles;
+  /** For different styles/colors of the buttons, text inputs and menu action items */
+  style?: ButtonStyles | TextStyles | MenuActionItemStyles;
   /** text that appears on the button (max 80 characters) */
   label?: string;
-  /** the dev-define value of the option, max 100 characters for select or 4000 for input; or boolean for checkbox response. */
-  value?: string | boolean;
+  /** the dev-define value of the option, max 100 characters for select or 4000 for input; or boolean for checkbox response; or RGB integer for color picker response. */
+  value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
   emoji?: Pick<Partial<Emoji>, 'id' | 'name' | 'animated'>;
-  /** optional url for link-style buttons that can navigate a user to the web. Only type 5 Link buttons can have a url */
+  /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
   channelTypes?: ChannelTypes[];
@@ -700,7 +702,7 @@ export interface Component {
   skuId?: bigint;
   /** Optional identifier for component */
   id?: number;
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
   accessory?: Component;
   /**
    * Text that will be displayed similar to a message
@@ -713,8 +715,8 @@ export interface Component {
   description?: string;
   /** Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
-  /** 1 to 10 media gallery items */
-  items?: MediaGalleryItem[];
+  /** 1 to 10 media gallery items or collapsible items */
+  items?: MediaGalleryItem[] | CollapsibleItem[];
   /** Whether a visual divider should be displayed in the component. Defaults to `true` */
   divider?: boolean;
   /** Size of separator padding — `1` for small padding, `2` for large padding. Defaults to `1` */
@@ -727,14 +729,19 @@ export interface Component {
   accentColor?: number;
   /** The name of the file. This field is ignored and provided by the API as part of the response */
   name?: string;
-  /** The size of the file in bytes. This field is ignored and provided by the API as part of the response */
-  size?: number;
+  /**
+   * The size of the file in bytes, or the {@link ThumbnailSizes | size} of the thumbnail
+   *
+   * @remarks
+   * For files, this field is ignored and provided by the API as part of the response.
+   */
+  size?: number | ThumbnailSizes;
   /** The component within the label */
   component?: Component;
   /** The text of the selected options */
   values?: string[];
-  /** Whether the checkbox is selected by default (Checkbox component). */
-  default?: boolean;
+  /** Whether the checkbox is selected by default (Checkbox component), or the color that is pre-selected when the modal opens (Color Picker component). */
+  default?: boolean | number;
   /** Resolved entities from selected options */
   resolved?: InteractionDataResolved;
   /**
@@ -755,6 +762,8 @@ export interface Component {
    * Up to 10 file types.
    */
   fileTypes?: string[];
+  /** 1 to 8 overflow menu groups */
+  groups?: OverflowMenuGroup[];
 }
 
 export interface UnfurledMediaItem {
@@ -794,6 +803,28 @@ export interface MediaGalleryItem {
   description?: string;
   /** Whether the media should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
+}
+
+export interface CollapsibleItem {
+  /** Text displayed for the item */
+  label: string;
+  /** Text displayed below the label */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /** Components shown when the item is expanded */
+  components: Component[];
+}
+
+export interface OverflowMenuGroup {
+  /** Header text displayed above the group */
+  label?: string;
+  /** Menu Action Items */
+  components: Component[];
 }
 
 export interface ComponentDefaultValue {

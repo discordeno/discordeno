@@ -5,9 +5,11 @@ import type {
   ButtonStyles,
   DiscordMediaGalleryItem,
   DiscordUnfurledMediaItem,
+  MenuActionItemStyles,
   MessageComponentTypes,
   SeparatorSpacingSize,
   TextStyles,
+  ThumbnailSizes,
 } from '../discord/components.js';
 import type { BigString } from '../shared.js';
 
@@ -32,7 +34,11 @@ export type MessageComponent =
   | FileUploadComponent
   | RadioGroupComponent
   | CheckboxGroupComponent
-  | CheckboxComponent;
+  | CheckboxComponent
+  | CollapsibleComponent
+  | OverflowMenuComponent
+  | MenuActionItemComponent
+  | ColorPickerComponent;
 
 /** https://docs.discord.com/developers/components/reference#anatomy-of-a-component */
 export interface BaseComponent {
@@ -50,13 +56,14 @@ export interface ActionRow extends BaseComponent {
    * The components in this row
    *
    * @remarks
-   * Up to 5 button components, a single select component or a single text input component
+   * Up to 5 button and overflow menu components, a single select component or a single text input component
    *
    * Using a {@link TextInputComponent} inside the Action Row is deprecated,
    * use a {@link LabelComponent} for modals
    */
   components: (
     | ButtonComponent
+    | OverflowMenuComponent
     | StringSelectComponent
     | UserSelectComponent
     | RoleSelectComponent
@@ -348,8 +355,8 @@ export interface SectionComponent extends BaseComponent {
 
   /** One to three text components */
   components: TextDisplayComponent[];
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
-  accessory: ButtonComponent | ThumbnailComponent;
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
+  accessory: ButtonComponent | ThumbnailComponent | OverflowMenuComponent;
 }
 
 /**
@@ -380,6 +387,12 @@ export interface ThumbnailComponent extends BaseComponent {
   description?: string | null;
   /** Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
+  /**
+   * A thumbnail size
+   *
+   * @default 0
+   */
+  size?: ThumbnailSizes;
 }
 
 /** https://docs.discord.com/developers/components/reference#media-gallery */
@@ -418,12 +431,63 @@ export interface SeparatorComponent extends BaseComponent {
 export interface ContainerComponent extends BaseComponent {
   type: MessageComponentTypes.Container;
 
-  /** Components of the type action row, text display, section, media gallery, separator, or file */
-  components: Array<ActionRow | TextDisplayComponent | SectionComponent | MediaGalleryComponent | SeparatorComponent | FileComponent>;
+  /** Components of the type action row, text display, section, media gallery, separator, file, or collapsible */
+  components: Array<
+    ActionRow | TextDisplayComponent | SectionComponent | MediaGalleryComponent | SeparatorComponent | FileComponent | CollapsibleComponent
+  >;
   /** Color for the accent on the container as RGB from 0x000000 to 0xFFFFFF */
   accentColor?: number | null;
   /** Whether the container should be a spoiler (or blurred out). Defaults to `false` */
   spoiler?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#collapsible-collapsible-structure */
+export interface CollapsibleComponent extends BaseComponent {
+  type: MessageComponentTypes.Collapsible;
+
+  /**
+   * Collapsible items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
+  items: DiscordenoCollapsibleItem[];
+}
+
+/**
+ * https://docs.discord.com/developers/components/reference#collapsible-collapsible-item-structure
+ *
+ * @remarks
+ * The `label` and `description` are displayed as plain text and don't support markdown. Long labels are truncated to one line and descriptions to two lines.
+ */
+export interface DiscordenoCollapsibleItem {
+  /**
+   * Text displayed for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  label: string;
+  /**
+   * Text displayed below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /**
+   * Components shown when the item is expanded
+   *
+   * @remarks
+   * At least 1 component.
+   */
+  components: (ActionRow | SectionComponent | TextDisplayComponent | MediaGalleryComponent | FileComponent | SeparatorComponent)[];
 }
 
 /** https://docs.discord.com/developers/components/reference#label-label-structure */
@@ -455,7 +519,8 @@ export interface LabelComponent extends BaseComponent {
     | FileUploadComponent
     | RadioGroupComponent
     | CheckboxGroupComponent
-    | CheckboxComponent;
+    | CheckboxComponent
+    | ColorPickerComponent;
 }
 
 /** https://docs.discord.com/developers/components/reference#file-upload-file-upload-structure */
@@ -560,4 +625,122 @@ export interface CheckboxComponent extends BaseComponent {
   customId: string;
   /** Whether the checkbox is selected by default. */
   default?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-structure */
+export interface OverflowMenuComponent extends BaseComponent {
+  type: MessageComponentTypes.OverflowMenu;
+
+  /**
+   * Overflow Menu Groups
+   *
+   * @remarks
+   * Between 1-8 groups.
+   *
+   * Maximum 8 Menu Action Items across all groups.
+   */
+  groups: DiscordenoOverflowMenuGroup[];
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-group-structure */
+export interface DiscordenoOverflowMenuGroup {
+  /**
+   * Header text displayed above the group
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label?: string;
+  /**
+   * Menu Action Items
+   *
+   * @remarks
+   * Between 1-8 Menu Action Items.
+   */
+  components: MenuActionItemComponent[];
+}
+
+/** https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-structure */
+export interface MenuActionItemComponent extends BaseComponent {
+  type: MessageComponentTypes.MenuActionItem;
+
+  /**
+   * Developer-defined identifier for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   *
+   * Non-link items must have a `customId`. Items of style {@link MenuActionItemStyles.Link | Link} cannot have a `customId`.
+   */
+  customId?: string;
+  /**
+   * Text that appears on the item
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label: string;
+  /**
+   * A menu action item style
+   *
+   * @default 1
+   */
+  style?: MenuActionItemStyles;
+  /**
+   * Text that appears below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * URL for link-style items
+   *
+   * @remarks
+   * Maximum 512 characters.
+   *
+   * Items of style {@link MenuActionItemStyles.Link | Link} must have a `url`. Non-link items cannot have a `url`.
+   */
+  url?: string;
+  /** Partial emoji with `name`, `id`, and `animated` */
+  emoji?: {
+    /** Emoji id */
+    id?: BigString;
+    /** Emoji name */
+    name?: string;
+    /** Whether this emoji is animated */
+    animated?: boolean;
+  };
+  /**
+   * Whether the item is disabled
+   *
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#color-picker-color-picker-structure */
+export interface ColorPickerComponent extends BaseComponent {
+  type: MessageComponentTypes.ColorPicker;
+
+  /**
+   * Developer-defined identifier for the input
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  customId: string;
+  /**
+   * Whether a color is required to submit the modal
+   *
+   * @default true
+   */
+  required?: boolean;
+  /**
+   * Color that is pre-selected when the modal opens
+   *
+   * @remarks
+   * From `0x000000` (`0`) to `0xFFFFFF` (`16777215`).
+   */
+  default?: number;
 }
