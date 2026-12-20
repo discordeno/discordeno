@@ -8,6 +8,10 @@ import {
   type DiscordCheckboxGroupComponent,
   type DiscordCheckboxGroupInteractionResponse,
   type DiscordCheckboxInteractionResponse,
+  type DiscordCollapsibleComponent,
+  type DiscordCollapsibleItem,
+  type DiscordColorPickerComponent,
+  type DiscordColorPickerInteractionResponse,
   type DiscordContainerComponent,
   type DiscordFileComponent,
   type DiscordFileUploadComponent,
@@ -18,8 +22,11 @@ import {
   type DiscordMediaGalleryItem,
   type DiscordMentionableSelectComponent,
   type DiscordMentionableSelectInteractionResponseFromModal,
+  type DiscordMenuActionItemComponent,
   type DiscordMessageComponent,
   type DiscordMessageComponentFromModalInteractionResponse,
+  type DiscordOverflowMenuComponent,
+  type DiscordOverflowMenuGroup,
   type DiscordRadioGroupComponent,
   type DiscordRadioGroupInteractionResponse,
   type DiscordRoleSelectComponent,
@@ -42,7 +49,7 @@ import type { Bot } from '../bot.js';
 import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
 import { callCustomizer } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
-import type { Component, MediaGalleryItem, UnfurledMediaItem } from './types.js';
+import type { CollapsibleItem, Component, MediaGalleryItem, OverflowMenuGroup, UnfurledMediaItem } from './types.js';
 
 export function transformComponent(
   bot: Bot,
@@ -118,6 +125,18 @@ export function transformComponent(
     case MessageComponentTypes.Checkbox:
       component = transformCheckboxComponent(bot, payload);
       break;
+    case MessageComponentTypes.Collapsible:
+      component = transformCollapsibleComponent(bot, payload, extra);
+      break;
+    case MessageComponentTypes.OverflowMenu:
+      component = transformOverflowMenuComponent(bot, payload, extra);
+      break;
+    case MessageComponentTypes.MenuActionItem:
+      component = transformMenuActionItemComponent(bot, payload);
+      break;
+    case MessageComponentTypes.ColorPicker:
+      component = transformColorPickerComponent(bot, payload);
+      break;
   }
 
   return callCustomizer('component', bot, payload, component, {
@@ -162,6 +181,42 @@ export function transformMediaGalleryItem(bot: Bot, payload: Partial<DiscordMedi
   if (props.spoiler && payload.spoiler) galleryItem.spoiler = payload.spoiler;
 
   return callCustomizer('mediaGalleryItem', bot, payload, galleryItem, {
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformCollapsibleItem(
+  bot: Bot,
+  payload: Partial<DiscordCollapsibleItem>,
+  extra?: ComponentTransformerExtra & { partial?: boolean },
+) {
+  const props = bot.transformers.desiredProperties.collapsibleItem;
+  const collapsibleItem = {} as SetupDesiredProps<CollapsibleItem, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.label && payload.label) collapsibleItem.label = payload.label;
+  if (props.description && payload.description) collapsibleItem.description = payload.description;
+  if (props.expanded && payload.expanded) collapsibleItem.expanded = payload.expanded;
+  if (props.components && payload.components)
+    collapsibleItem.components = payload.components.map((component) => bot.transformers.component(bot, component, { guildId: extra?.guildId }));
+
+  return callCustomizer('collapsibleItem', bot, payload, collapsibleItem, {
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformOverflowMenuGroup(
+  bot: Bot,
+  payload: Partial<DiscordOverflowMenuGroup>,
+  extra?: ComponentTransformerExtra & { partial?: boolean },
+) {
+  const props = bot.transformers.desiredProperties.overflowMenuGroup;
+  const group = {} as SetupDesiredProps<OverflowMenuGroup, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.label && payload.label) group.label = payload.label;
+  if (props.components && payload.components)
+    group.components = payload.components.map((component) => bot.transformers.component(bot, component, { guildId: extra?.guildId }));
+
+  return callCustomizer('overflowMenuGroup', bot, payload, group, {
     partial: extra?.partial ?? false,
   });
 }
@@ -424,6 +479,7 @@ function transformThumbnailComponent(bot: Bot, payload: Partial<DiscordThumbnail
   if (props.media && payload.media) thumbnail.media = bot.transformers.unfurledMediaItem(bot, payload.media);
   if (props.description && payload.description) thumbnail.description = payload.description;
   if (props.spoiler && payload.spoiler) thumbnail.spoiler = payload.spoiler;
+  if (props.size && payload.size !== undefined) thumbnail.size = payload.size;
 
   return thumbnail;
 }
@@ -578,4 +634,66 @@ function transformCheckboxComponent(bot: Bot, payload: Partial<DiscordCheckboxCo
   if (props.default && 'default' in payload) checkbox.default = payload.default;
 
   return checkbox;
+}
+
+function transformCollapsibleComponent(bot: Bot, payload: Partial<DiscordCollapsibleComponent>, extra?: ComponentTransformerExtra) {
+  const props = bot.transformers.desiredProperties.component;
+  const collapsible = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type) collapsible.type = payload.type;
+  if (props.id && payload.id) collapsible.id = payload.id;
+  if (props.items && payload.items)
+    collapsible.items = payload.items.map((item) => bot.transformers.collapsibleItem(bot, item, { guildId: extra?.guildId }));
+
+  return collapsible;
+}
+
+function transformOverflowMenuComponent(bot: Bot, payload: Partial<DiscordOverflowMenuComponent>, extra?: ComponentTransformerExtra) {
+  const props = bot.transformers.desiredProperties.component;
+  const overflowMenu = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type) overflowMenu.type = payload.type;
+  if (props.id && payload.id) overflowMenu.id = payload.id;
+  if (props.groups && payload.groups)
+    overflowMenu.groups = payload.groups.map((group) => bot.transformers.overflowMenuGroup(bot, group, { guildId: extra?.guildId }));
+
+  return overflowMenu;
+}
+
+function transformMenuActionItemComponent(bot: Bot, payload: Partial<DiscordMenuActionItemComponent>) {
+  const props = bot.transformers.desiredProperties.component;
+  const menuActionItem = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type) menuActionItem.type = payload.type;
+  if (props.id && payload.id) menuActionItem.id = payload.id;
+  if (props.customId && payload.custom_id) menuActionItem.customId = payload.custom_id;
+  if (props.label && payload.label) menuActionItem.label = payload.label;
+  if (props.style && payload.style) menuActionItem.style = payload.style;
+  if (props.description && payload.description) menuActionItem.description = payload.description;
+  if (props.url && payload.url) menuActionItem.url = payload.url;
+  if (props.emoji && payload.emoji) menuActionItem.emoji = bot.transformers.emoji(bot, payload.emoji, { partial: true });
+  if (props.disabled && payload.disabled) menuActionItem.disabled = payload.disabled;
+
+  return menuActionItem;
+}
+
+function transformColorPickerComponent(bot: Bot, payload: Partial<DiscordColorPickerComponent | DiscordColorPickerInteractionResponse>) {
+  const props = bot.transformers.desiredProperties.component;
+  const colorPicker = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type) colorPicker.type = payload.type;
+  if (props.id && payload.id) colorPicker.id = payload.id;
+  if (props.customId && payload.custom_id) colorPicker.customId = payload.custom_id;
+
+  // We assume that if we find 'value' it is the interaction response
+  if ('value' in payload) {
+    if (props.value && payload.value !== undefined && payload.value !== null) colorPicker.value = payload.value;
+  } else {
+    const _payload = payload as Partial<DiscordColorPickerComponent>;
+
+    if (props.required && _payload.required !== undefined) colorPicker.required = _payload.required;
+    if (props.default && _payload.default !== undefined) colorPicker.default = _payload.default;
+  }
+
+  return colorPicker;
 }
