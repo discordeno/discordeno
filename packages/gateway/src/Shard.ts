@@ -64,6 +64,13 @@ export class DiscordenoShard {
    */
   resolveAfterClose?: () => void;
   /**
+   * The code {@link close} has asked the socket to close with, until the socket is closed.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  requestedCloseCode?: number;
+  /**
    * A function that stops the connection attempts {@link connectWithRetries} is making, if there are any.
    *
    * @private
@@ -143,7 +150,17 @@ export class DiscordenoShard {
       this.resolveAfterClose = resolve;
     });
 
-    this.socket.close(code, reason);
+    this.requestedCloseCode = code;
+
+    try {
+      this.socket.close(code, reason);
+    } catch (error) {
+      this.requestedCloseCode = undefined;
+      this.resolveAfterClose = undefined;
+      this.goingOffline = false;
+
+      throw error;
+    }
 
     this.logger.debug(`[Shard] Waiting for Shard #${this.id} to close the socket with code ${code}.`);
 
@@ -154,6 +171,7 @@ export class DiscordenoShard {
 
     // Reset the resolveAfterClose function after it has been resolved.
     this.resolveAfterClose = undefined;
+    this.requestedCloseCode = undefined;
   }
 
   /** Connect the shard with the gateway and start heartbeating. This will not identify the shard to the gateway. */
@@ -221,7 +239,7 @@ export class DiscordenoShard {
     // By default WebSocket will give us a Blob, this changes it so that it gives us an ArrayBuffer
     socket.binaryType = 'arraybuffer';
 
-    socket.onmessage = (messageEvent) => this.handleMessage(messageEvent);
+    socket.onmessage = (messageEvent) => this.handleMessage(messageEvent, socket);
 
     return await new Promise((resolve, reject) => {
       // Whether the socket reached the open state, and whether the shard has already been torn down for it. A handshake which never completes is
@@ -529,7 +547,23 @@ export class DiscordenoShard {
     // Resolve the close promise if it exists
     this.resolveAfterClose?.();
 
-    switch (close.code) {
+    // A closure requested by close() to go offline or to reconnect manually is handled with the code it was requested with. The close event carries
+    // the code of the first close frame the socket received, so when the other end closed the socket before it got our close frame, it carries
+    // theirs instead. Discord does that right after it sends a Reconnect: the resume started by the Reconnect is already closing the socket, and
+    // handling Discord's code would start a second reconnect next to it, which leaves the shard with two connections. Any other closure, such as a
+    // zombied connection, is handled with the code in the event, since Discord's code may require a new identify or may not be resumed at all.
+    const requestedCode = this.requestedCloseCode;
+
+    const useRequestedCode =
+      requestedCode !== undefined &&
+      (this.goingOffline ||
+        requestedCode === ShardSocketCloseCodes.Shutdown ||
+        requestedCode === ShardSocketCloseCodes.TestingFinished ||
+        requestedCode === ShardSocketCloseCodes.ReIdentifying ||
+        requestedCode === ShardSocketCloseCodes.Resharded ||
+        requestedCode === ShardSocketCloseCodes.ResumeClosingOldConnection);
+
+    switch (useRequestedCode ? requestedCode : close.code) {
       case ShardSocketCloseCodes.TestingFinished: {
         this.state = ShardState.Offline;
         this.events.disconnected?.(this);
@@ -607,14 +641,24 @@ export class DiscordenoShard {
     }
   }
 
-  /** Handle an incoming gateway message. */
-  async handleMessage(message: MessageEvent<ArrayBuffer | string>): Promise<void> {
+  /**
+   * Handle an incoming gateway message.
+   *
+   * @param socket - The socket the message was received on.
+   */
+  async handleMessage(message: MessageEvent<ArrayBuffer | string>, socket?: WebSocket): Promise<void> {
     const data = message.data instanceof ArrayBuffer ? await this.decompressPacket(message.data) : message.data;
 
     // Check if the decompression was not successful
     if (!data) return;
 
-    await this.handleDiscordPacket(JSON.parse(data));
+    const packet: DiscordGatewayPayload = JSON.parse(data);
+
+    // A compressed Reconnect is only handled once it is decompressed, by then its socket may already be closing or replaced. The close handler of
+    // that socket then takes care of reconnecting, and a second reconnect here would leave the shard with two connections.
+    if (packet.op === GatewayOpcodes.Reconnect && socket && (socket !== this.socket || socket.readyState !== WebSocket.OPEN)) return;
+
+    await this.handleDiscordPacket(packet);
   }
 
   /**
