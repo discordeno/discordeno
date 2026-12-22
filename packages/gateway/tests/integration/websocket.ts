@@ -1,4 +1,5 @@
-import { type DiscordGatewayPayload, GatewayOpcodes } from '@discordeno/types';
+import { createDeflate, constants as zlibConstants } from 'node:zlib';
+import { type DiscordGatewayPayload, GatewayOpcodes, TransportCompression } from '@discordeno/types';
 import { type ServerOptions, type WebSocket, WebSocketServer } from 'ws';
 
 /**
@@ -18,8 +19,10 @@ export function creatWSServer(options: CreateWsServerOptions) {
     throw new TypeError('The address of the WebSocketServer should be an non-null object');
   }
 
-  server.on('connection', (socket) => {
-    send(socket, {
+  server.on('connection', (socket, request) => {
+    const send = createSender(socket, new URL(request.url ?? '/', 'ws://localhost').searchParams.get('compress'));
+
+    send({
       op: GatewayOpcodes.Hello,
       s: null,
       d: {
@@ -27,7 +30,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
       },
     });
 
-    options.onOpen?.(socket);
+    options.onOpen?.(socket, send);
 
     socket.on('message', (data) => {
       const msg = JSON.parse(data.toString('utf-8'));
@@ -35,7 +38,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
 
       switch (msg.op) {
         case GatewayOpcodes.Heartbeat: {
-          send(socket, {
+          send({
             op: GatewayOpcodes.HeartbeatACK,
             s: null,
           });
@@ -44,7 +47,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
         }
 
         case GatewayOpcodes.Identify: {
-          send(socket, {
+          send({
             op: GatewayOpcodes.Dispatch,
             t: 'READY',
             s: 1,
@@ -73,7 +76,7 @@ export function creatWSServer(options: CreateWsServerOptions) {
         }
 
         case GatewayOpcodes.Resume: {
-          send(socket, {
+          send({
             op: GatewayOpcodes.Dispatch,
             t: 'RESUMED',
             s: msg.d.seq + 1,
@@ -93,12 +96,30 @@ export function creatWSServer(options: CreateWsServerOptions) {
 }
 
 export interface CreateWsServerOptions {
-  onOpen?: (socket: WebSocket) => any;
+  /** Called for every accepted connection, with the function which sends a payload to it, compressed the way the client asked for. */
+  onOpen?: (socket: WebSocket, send: (payload: object) => Promise<void>) => any;
   onMessage?: (message: DiscordGatewayPayload) => any;
   /** Decides whether an upgrade request is accepted, a rejected one fails the opening handshake of the client. */
   verifyClient?: ServerOptions['verifyClient'];
 }
 
-function send(ws: WebSocket, payload: object) {
-  ws.send(JSON.stringify(payload));
+/** Create the function which sends a payload to the socket, compressed as one zlib stream when the client asked for `zlib-stream`. */
+function createSender(ws: WebSocket, compress: string | null): (payload: object) => Promise<void> {
+  if (compress !== TransportCompression.zlib) {
+    return async (payload) => ws.send(JSON.stringify(payload));
+  }
+
+  const deflate = createDeflate();
+  const chunks: Buffer[] = [];
+
+  deflate.on('data', (chunk: Buffer) => chunks.push(chunk));
+
+  // Every payload is flushed with Z_SYNC_FLUSH, so it is sent as one frame ending with the marker the shard waits for. Flushes complete in order.
+  return async (payload) => {
+    deflate.write(JSON.stringify(payload));
+
+    await new Promise<void>((resolve) => deflate.flush(zlibConstants.Z_SYNC_FLUSH, () => resolve()));
+
+    ws.send(Buffer.concat(chunks.splice(0)));
+  };
 }

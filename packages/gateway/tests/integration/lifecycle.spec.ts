@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { createServer, type Socket } from 'node:net';
-import { GatewayCloseEventCodes, GatewayOpcodes, Intents } from '@discordeno/types';
+import { GatewayCloseEventCodes, GatewayOpcodes, Intents, TransportCompression } from '@discordeno/types';
 import { delay } from '@discordeno/utils';
 import { expect } from 'chai';
 import type { WebSocket as ServerSocket } from 'ws';
@@ -148,35 +148,92 @@ describe('Gateway Shard lifecycle', () => {
     expect(shard.socket).to.equal(undefined);
   });
 
-  it('Reconnects once when Discord closes the socket right after a Reconnect', async () => {
+  for (const transportCompression of [null, TransportCompression.zlib]) {
+    it(`Reconnects once when Discord closes the socket right after a Reconnect (compression: ${transportCompression})`, async () => {
+      const sockets: ServerSocket[] = [];
+      const senders: ((payload: object) => Promise<void>)[] = [];
+
+      const server = creatWSServer({
+        onOpen: (socket, send) => {
+          sockets.push(socket);
+          senders.push(send);
+        },
+      });
+
+      teardown.push(() => void server.close());
+
+      const shard = createShard(`ws://localhost:${server.port}`, transportCompression);
+
+      teardown.push(() => {
+        clearTimeout(shard.bucket.timeoutId);
+
+        shard.cancelConnectRetries?.();
+
+        for (const socket of sockets) socket.close(ShardSocketCloseCodes.TestingFinished, 'Testing finished');
+      });
+
+      await shard.identify();
+
+      const resumed = new Promise<void>((resolve) => {
+        shard.events.resumed = () => resolve();
+      });
+
+      // Discord closes the socket itself right after asking for a reconnect, so its close frame is already on the way when the shard closes the
+      // socket to resume. A compressed Reconnect is only handled once it is decompressed, by then the socket may already be closing.
+      await senders[0]({ op: GatewayOpcodes.Reconnect, s: null, d: null });
+
+      sockets[0].close(GatewayCloseEventCodes.NormalClosure, 'Reconnect requested.');
+
+      await resumed;
+
+      // A second reconnect would have opened its socket well within this time.
+      await delay(500);
+
+      expect(sockets.length).to.equal(2);
+      expect(sockets.filter((socket) => socket.readyState === socket.OPEN).length).to.equal(1);
+      expect(shard.state).to.equal(ShardState.Connected);
+
+      await shard.shutdown();
+    });
+  }
+
+  it('Identifies again when Discord times out the session while the shard closes a zombied connection', async () => {
     const sockets: ServerSocket[] = [];
-    const server = creatWSServer({ onOpen: (socket) => sockets.push(socket) });
-    teardown.push(() => {
-      for (const socket of sockets) socket.terminate();
-      void server.close();
+    const opcodes: GatewayOpcodes[] = [];
+
+    const server = creatWSServer({
+      onOpen: (socket) => sockets.push(socket),
+      onMessage: (message) => opcodes.push(message.op),
     });
 
+    teardown.push(() => void server.close());
+
     const shard = createShard(`ws://localhost:${server.port}`);
-    teardown.push(() => clearTimeout(shard.bucket.timeoutId));
+
+    teardown.push(() => {
+      clearTimeout(shard.bucket.timeoutId);
+
+      shard.cancelConnectRetries?.();
+
+      for (const socket of sockets) socket.close(ShardSocketCloseCodes.TestingFinished, 'Testing finished');
+    });
 
     await shard.identify();
 
-    const resumed = new Promise<void>((resolve) => {
+    const reconnected = new Promise<void>((resolve) => {
+      shard.events.ready = () => resolve();
       shard.events.resumed = () => resolve();
     });
 
-    // Discord closes the socket itself right after asking for a reconnect, so its close frame is already on the way when the shard closes the
-    // socket to resume.
-    sockets[0].send(JSON.stringify({ op: GatewayOpcodes.Reconnect, s: null, d: null }));
-    sockets[0].close(GatewayCloseEventCodes.NormalClosure, 'Reconnect requested.');
+    // Discord's close frame is on the way when the shard closes the socket, so the close event carries Discord's code.
+    sockets[0].close(GatewayCloseEventCodes.SessionTimedOut, 'Session timed out.');
 
-    await resumed;
+    await shard.close(ShardSocketCloseCodes.ZombiedConnection, 'Zombied connection, did not receive an heartbeat ACK in time.');
 
-    // A second reconnect would have opened its socket well within this time.
-    await delay(500);
-    expect(sockets.length).to.equal(2);
-    expect(sockets.filter((socket) => socket.readyState === socket.OPEN).length).to.equal(1);
-    expect(shard.state).to.equal(ShardState.Connected);
+    await reconnected;
+
+    expect(opcodes.filter((op) => op === GatewayOpcodes.Identify).length).to.equal(2);
+    expect(opcodes).to.not.include(GatewayOpcodes.Resume);
 
     await shard.shutdown();
   });
@@ -207,12 +264,12 @@ describe('Gateway Shard lifecycle', () => {
   });
 });
 
-function createShard(url: string): Shard {
+function createShard(url: string, transportCompression: TransportCompression | null = null): Shard {
   return new Shard({
     id: 0,
     connection: {
       compress: false,
-      transportCompression: null,
+      transportCompression,
       intents: Intents.Guilds,
       properties: { os: 'linux', browser: 'Discordeno', device: 'Discordeno' },
       token: '',
