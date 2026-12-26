@@ -258,7 +258,7 @@ export const restEndpoints = {
    *
    * @remarks
    * Requires the ability to send messages in the thread.
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -3142,9 +3142,9 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to add the bot user to.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
-   * Fires a _Thread Members Update_ gateway event.
+   * Fires a _Thread Members Update_ and a _Thread Create_ gateway event.
    *
    * @see {@link https://docs.discord.com/developers/resources/channel#join-thread}
    */
@@ -3170,7 +3170,7 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to remove the bot user from.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -3224,10 +3224,9 @@ export const restEndpoints = {
    * @param userId - The user ID of the thread member to remove.
    *
    * @remarks
-   * If the thread is of type {@link ChannelTypes}.GuildPrivateThread, requires to be the creator of the thread.
-   * Otherwise, requires the `MANAGE_THREADS` permission.
+   * Requires the `MANAGE_THREADS` permission, or the creator of the thread if it is a {@link ChannelTypes}.GuildPrivateThread.
    *
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
