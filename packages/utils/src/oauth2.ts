@@ -13,7 +13,7 @@ export function createOAuth2Link(options: CreateOAuth2LinkOptions): string {
   if (options.permissions) url += `&permissions=${Array.isArray(options.permissions) ? calculateBits(options.permissions) : options.permissions}`;
   if (options.guildId) url += `&guild_id=${options.guildId}`;
   if (options.disableGuildSelect !== undefined) url += `&disable_guild_select=${options.disableGuildSelect}`;
-  if (options.integrationType) url += `&integration_type=${options.integrationType}`;
+  if (options.integrationType !== undefined) url += `&integration_type=${options.integrationType}`;
 
   // Options defined by RFC 7636 (https://datatracker.ietf.org/doc/html/rfc7636)
   if (options.codeChallenge) url += `&code_challenge=${options.codeChallenge}`;
