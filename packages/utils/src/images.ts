@@ -81,7 +81,7 @@ export function displayAvatarUrl(userId: BigString, discriminator: string, avata
  * @param options The parameters for the building of the URL.
  * @returns The user avatar decoration as an URL.
  */
-export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions & { animated: boolean }): string {
+export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions & { animated?: boolean }): string {
   const format = options?.format ?? 'png';
   const avatar = typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration);
   const animated = options?.animated && (format === 'webp' || format === 'avif');
