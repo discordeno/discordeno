@@ -1261,7 +1261,7 @@ export const restEndpoints = {
    */
   async editBotProfile(
     rest: RestManager,
-    options: { username?: string; botAvatarURL?: string | null; botBannerURL?: string | null },
+    options: { username?: string; avatar?: string | null; banner?: string | null },
   ): Promise<DiscordUser> {
     return await rest.patch<DiscordUser>(rest.routes.currentUser(), {
       body: options,
