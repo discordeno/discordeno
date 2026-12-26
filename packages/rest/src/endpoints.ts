@@ -258,7 +258,7 @@ export const restEndpoints = {
    *
    * @remarks
    * Requires the ability to send messages in the thread.
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -1280,7 +1280,13 @@ export const restEndpoints = {
    * - Fires a _Channel Update_ gateway event.
    *
    * If editing a thread channel:
-   * - Requires the `MANAGE_THREADS` permission __unless__ if setting the `archived` property to `false` when the `locked` property is also `false`, in which case only the `SEND_MESSAGES_IN_THREADS` permission is required.
+   * - Setting `archived` to `false` requires the `SEND_MESSAGES_IN_THREADS` permission. If `locked` is `true`, also requires the `MANAGE_THREADS` permission.
+   *
+   * - Changing the `name`, `archived` or `autoArchiveDuration` fields requires the `SEND_MESSAGES_IN_THREADS` permission and either the `MANAGE_THREADS` permission or being the thread creator. If `locked` is `true`, the `MANAGE_THREADS` permission is required to make changes.
+   *
+   * - Changing `rateLimitPerUser` or `locked` requires the `MANAGE_THREADS` permission.
+   *
+   * - Requires the thread to have `archived` set to `false` or be set to `false` in the request.
    *
    * - Fires a _Thread Update_ gateway event.
    *
@@ -1292,10 +1298,10 @@ export const restEndpoints = {
    *
    *   - Only permissions the bot user has in the guild or parent channel can be allowed/denied __unless__ the bot user has a `MANAGE_ROLES` permission override in the channel.
    *
+   * - Fires a _Channel Update_ gateway event.
+   *
    * - If modifying a channel of type {@link ChannelTypes}.GuildCategory:
-   *     - Fires a _Channel Update_ gateway event for each child channel impacted in this change.
-   * - Otherwise:
-   *     - Fires a _Channel Update_ gateway event.
+   *   - Fires an individual _Channel Update_ gateway event for each child channel that also changes.
    */
   async editChannel(rest: RestManager, channelId: BigString, options: ModifyChannel, reason?: string): Promise<DiscordChannel> {
     return await rest.patch<DiscordChannel>(rest.routes.channels.channel(channelId), { body: options, reason });
@@ -3142,9 +3148,9 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to add the bot user to.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
-   * Fires a _Thread Members Update_ gateway event.
+   * Fires a _Thread Members Update_ and a _Thread Create_ gateway event.
    *
    * @see {@link https://docs.discord.com/developers/resources/channel#join-thread}
    */
@@ -3170,7 +3176,7 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to remove the bot user from.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -3224,10 +3230,9 @@ export const restEndpoints = {
    * @param userId - The user ID of the thread member to remove.
    *
    * @remarks
-   * If the thread is of type {@link ChannelTypes}.GuildPrivateThread, requires to be the creator of the thread.
-   * Otherwise, requires the `MANAGE_THREADS` permission.
+   * Requires the `MANAGE_THREADS` permission, or the creator of the thread if it is a {@link ChannelTypes}.GuildPrivateThread.
    *
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
