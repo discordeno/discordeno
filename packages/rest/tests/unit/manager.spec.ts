@@ -1,3 +1,4 @@
+import { OAuth2Scope } from '@discordeno/types';
 import { use as chaiUse, expect } from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 import { afterEach, beforeEach, describe, it } from 'mocha';
@@ -580,6 +581,41 @@ describe('[rest] manager', () => {
 
       await expect(rest.makeRequest('GET', '/gateway/bot')).to.eventually.be.rejectedWith(Error);
       expect(fetchStub.callCount).to.be.equal(3);
+    });
+  });
+
+  describe('rest.exchangeToken', () => {
+    let fetchStub: sinon.SinonStub;
+
+    beforeEach(() => {
+      fetchStub = sinon.stub(globalThis, 'fetch');
+      fetchStub.callsFake(async () => new Response('{}', { headers: { 'content-type': 'application/json' } }));
+    });
+
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    it('Does not modify the options, so they can be used again', async () => {
+      const rest = createRestManager({ token });
+      const options = { grantType: 'client_credentials' as const, scope: [OAuth2Scope.Identify, OAuth2Scope.Email] };
+
+      await rest.exchangeToken('1', 'secret', options);
+      await rest.exchangeToken('1', 'secret', options);
+
+      expect(options.scope).to.deep.equal(['identify', 'email']);
+      expect(await (fetchStub.secondCall.args[0] as Request).text()).to.be.equal('grant_type=client_credentials&scope=identify%20email');
+    });
+
+    it('Does not send fields set to undefined', () => {
+      const rest = createRestManager({ token });
+
+      const { body } = rest.createRequestBody('POST', {
+        body: { token: 'abc', tokenTypeHint: undefined },
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      });
+
+      expect(body).to.be.equal('token=abc');
     });
   });
 });
