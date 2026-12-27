@@ -73,8 +73,8 @@ export function commandOptionsParser<
   >;
 
   // This is required as typescript can't figure out the properties of these objects
-  const _interaction = interaction as unknown as InteractionType;
-  const _options = options ? (options as unknown as InteractionOptionType[]) : (_interaction.data?.options ?? []);
+  const _interaction = interaction as InteractionType;
+  const _options = options ? (options as InteractionOptionType[]) : (_interaction.data?.options ?? []);
 
   if (!_interaction.data) return {};
 
