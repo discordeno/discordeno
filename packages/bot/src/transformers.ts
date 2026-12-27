@@ -24,6 +24,7 @@ import type {
   DiscordChannelInfo,
   DiscordChannelInfoData,
   DiscordChannelMention,
+  DiscordCollapsibleItem,
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
@@ -72,6 +73,7 @@ import type {
   DiscordMessageSnapshot,
   DiscordNameplate,
   DiscordOptionalAuditEntryInfo,
+  DiscordOverflowMenuGroup,
   DiscordPoll,
   DiscordPollMedia,
   DiscordPresenceUpdate,
@@ -140,8 +142,10 @@ import {
 } from './transformers/channel.js';
 import {
   type ComponentTransformerExtra,
+  transformCollapsibleItem,
   transformComponent,
   transformMediaGalleryItem,
+  transformOverflowMenuGroup,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
 import {
@@ -195,8 +199,10 @@ import { transformApplicationCommandOptionToDiscordApplicationCommandOption } fr
 import { transformApplicationCommandOptionChoiceToDiscordApplicationCommandOptionChoice } from './transformers/reverse/applicationCommandOptionChoice.js';
 import { transformAttachmentToDiscordAttachment } from './transformers/reverse/attachment.js';
 import {
+  transformCollapsibleItemToDiscordCollapsibleItem,
   transformComponentToDiscordComponent,
   transformMediaGalleryItemToDiscordMediaGalleryItem,
+  transformOverflowMenuGroupToDiscordOverflowMenuGroup,
   transformUnfurledMediaItemToDiscordUnfurledMediaItem,
 } from './transformers/reverse/component.js';
 import { transformEmbedToDiscordEmbed } from './transformers/reverse/embed.js';
@@ -237,6 +243,7 @@ import type {
   ChannelInfo,
   ChannelInfoData,
   ChannelMention,
+  CollapsibleItem,
   Collectibles,
   Component,
   DefaultReactionEmoji,
@@ -284,6 +291,7 @@ import type {
   MessageSnapshot,
   Nameplate,
   OptionalAuditEntryInfo,
+  OverflowMenuGroup,
   Poll,
   PollMedia,
   PresenceUpdate,
@@ -344,6 +352,7 @@ export type TransformerInformations = {
   channelInfo: TransformerInformation<DiscordChannelInfo, ChannelInfo>;
   channelInfoData: TransformerInformation<DiscordChannelInfoData, ChannelInfoData>;
   channelMention: TransformerInformation<DiscordChannelMention, ChannelMention>;
+  collapsibleItem: TransformerInformation<DiscordCollapsibleItem, CollapsibleItem, ComponentTransformerExtra>;
   collectibles: TransformerInformation<DiscordCollectibles, Collectibles>;
   component: TransformerInformation<
     DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse,
@@ -395,6 +404,7 @@ export type TransformerInformations = {
   messageSnapshot: TransformerInformation<DiscordMessageSnapshot, MessageSnapshot, { shardId?: number }>;
   nameplate: TransformerInformation<DiscordNameplate, Nameplate>;
   optionalAuditEntryInfo: TransformerInformation<DiscordOptionalAuditEntryInfo, OptionalAuditEntryInfo>;
+  overflowMenuGroup: TransformerInformation<DiscordOverflowMenuGroup, OverflowMenuGroup, ComponentTransformerExtra>;
   poll: TransformerInformation<DiscordPoll, Poll>;
   pollMedia: TransformerInformation<DiscordPollMedia, PollMedia>;
   presence: TransformerInformation<DiscordPresenceUpdate, PresenceUpdate>;
@@ -440,12 +450,14 @@ export type Transformers<TProps extends TransformersDesiredProperties, TBehavior
     applicationCommandOption: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOption) => DiscordApplicationCommandOption;
     applicationCommandOptionChoice: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOptionChoice) => DiscordApplicationCommandOptionChoice;
     attachment: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Attachment, TProps, TBehavior>) => DiscordAttachment;
+    collapsibleItem: (bot: Bot<TProps, TBehavior>, payload: CollapsibleItem) => DiscordCollapsibleItem;
     collectibles: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Collectibles, TProps, TBehavior>) => DiscordCollectibles;
     component: (bot: Bot<TProps, TBehavior>, payload: Component) => DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse;
     embed: (bot: Bot<TProps, TBehavior>, payload: Embed) => DiscordEmbed;
     mediaGalleryItem: (bot: Bot<TProps, TBehavior>, payload: MediaGalleryItem) => DiscordMediaGalleryItem;
     member: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Member, TProps, TBehavior>) => DiscordMember;
     nameplate: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Nameplate, TProps, TBehavior>) => DiscordNameplate;
+    overflowMenuGroup: (bot: Bot<TProps, TBehavior>, payload: OverflowMenuGroup) => DiscordOverflowMenuGroup;
     snowflake: (snowflake: BigString) => string;
     team: (bot: Bot<TProps, TBehavior>, payload: Team) => DiscordTeam;
     unfurledMediaItem: (bot: Bot<TProps, TBehavior>, payload: UnfurledMediaItem) => DiscordUnfurledMediaItem;
@@ -485,6 +497,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       channelInfo: _options.customizers?.channelInfo ?? defaultCustomizer,
       channelInfoData: _options.customizers?.channelInfoData ?? defaultCustomizer,
       channelMention: _options.customizers?.channelMention ?? defaultCustomizer,
+      collapsibleItem: _options.customizers?.collapsibleItem ?? defaultCustomizer,
       collectibles: _options.customizers?.collectibles ?? defaultCustomizer,
       component: _options.customizers?.component ?? defaultCustomizer,
       defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
@@ -530,6 +543,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       messageSnapshot: _options.customizers?.messageSnapshot ?? defaultCustomizer,
       nameplate: _options.customizers?.nameplate ?? defaultCustomizer,
       optionalAuditEntryInfo: _options.customizers?.optionalAuditEntryInfo ?? defaultCustomizer,
+      overflowMenuGroup: _options.customizers?.overflowMenuGroup ?? defaultCustomizer,
       poll: _options.customizers?.poll ?? defaultCustomizer,
       pollMedia: _options.customizers?.pollMedia ?? defaultCustomizer,
       presence: _options.customizers?.presence ?? defaultCustomizer,
@@ -572,12 +586,14 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
       applicationCommandOptionChoice:
         _options.reverse?.applicationCommandOptionChoice ?? transformApplicationCommandOptionChoiceToDiscordApplicationCommandOptionChoice,
       attachment: _options.reverse?.attachment ?? transformAttachmentToDiscordAttachment,
+      collapsibleItem: _options.reverse?.collapsibleItem ?? transformCollapsibleItemToDiscordCollapsibleItem,
       collectibles: _options.reverse?.collectibles ?? transformCollectiblesToDiscordCollectibles,
       component: _options.reverse?.component ?? transformComponentToDiscordComponent,
       embed: _options.reverse?.embed ?? transformEmbedToDiscordEmbed,
       mediaGalleryItem: _options.reverse?.mediaGalleryItem ?? transformMediaGalleryItemToDiscordMediaGalleryItem,
       member: _options.reverse?.member ?? transformMemberToDiscordMember,
       nameplate: _options.reverse?.nameplate ?? transformNameplateToDiscordNameplate,
+      overflowMenuGroup: _options.reverse?.overflowMenuGroup ?? transformOverflowMenuGroupToDiscordOverflowMenuGroup,
       snowflake: _options.reverse?.snowflake ?? bigintToSnowflake,
       team: _options.reverse?.team ?? transformTeamToDiscordTeam,
       unfurledMediaItem: _options.reverse?.unfurledMediaItem ?? transformUnfurledMediaItemToDiscordUnfurledMediaItem,
@@ -605,6 +621,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     channelInfo: _options.channelInfo ?? transformChannelInfo,
     channelInfoData: _options.channelInfoData ?? transformChannelInfoData,
     channelMention: _options.channelMention ?? transformChannelMention,
+    collapsibleItem: _options.collapsibleItem ?? transformCollapsibleItem,
     collectibles: _options.collectibles ?? transformCollectibles,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
@@ -650,6 +667,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     messageSnapshot: _options.messageSnapshot ?? transformMessageSnapshot,
     nameplate: _options.nameplate ?? transformNameplate,
     optionalAuditEntryInfo: _options.optionalAuditEntryInfo ?? transformOptionalAuditEntryInfo,
+    overflowMenuGroup: _options.overflowMenuGroup ?? transformOverflowMenuGroup,
     poll: _options.poll ?? transformPoll,
     pollMedia: _options.pollMedia ?? transformPollMedia,
     presence: _options.presence ?? transformPresence,

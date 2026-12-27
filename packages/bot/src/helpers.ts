@@ -1012,8 +1012,8 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   ) => Promise<SetupDesiredProps<AutoModerationRule, TProps, TBehavior>>;
   editBotProfile: (options: {
     username?: string;
-    botAvatarURL?: string | null;
-    botBannerURL?: string | null;
+    avatar?: string | null;
+    banner?: string | null;
   }) => Promise<SetupDesiredProps<User, TProps, TBehavior>>;
   editChannel: (channelId: BigString, options: ModifyChannel, reason?: string) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
   editEmoji: (guildId: BigString, id: BigString, options: ModifyGuildEmoji, reason?: string) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;

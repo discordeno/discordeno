@@ -25,6 +25,7 @@ import type {
   ChannelInfo,
   ChannelInfoData,
   ChannelMention,
+  CollapsibleItem,
   Collectibles,
   Component,
   DefaultReactionEmoji,
@@ -70,6 +71,7 @@ import type {
   MessageSnapshot,
   Nameplate,
   OptionalAuditEntryInfo,
+  OverflowMenuGroup,
   Poll,
   PollAnswer,
   PollAnswerCount,
@@ -130,6 +132,7 @@ export interface TransformersObjects {
   channelInfo: ChannelInfo;
   channelInfoData: ChannelInfoData;
   channelMention: ChannelMention;
+  collapsibleItem: CollapsibleItem;
   collectibles: Collectibles;
   component: Component;
   defaultReactionEmoji: DefaultReactionEmoji;
@@ -175,6 +178,7 @@ export interface TransformersObjects {
   messageSnapshot: MessageSnapshot;
   nameplate: Nameplate;
   optionalAuditEntryInfo: OptionalAuditEntryInfo;
+  overflowMenuGroup: OverflowMenuGroup;
   poll: Poll;
   pollAnswer: PollAnswer;
   pollAnswerCount: PollAnswerCount;
@@ -645,6 +649,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       values: defaultValue,
       resolved: defaultValue,
       fileTypes: defaultValue,
+      groups: defaultValue,
       ...desiredProperties.component,
     },
     embed: {
@@ -1113,6 +1118,18 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       description: defaultValue,
       spoiler: defaultValue,
       ...desiredProperties.mediaGalleryItem,
+    },
+    collapsibleItem: {
+      label: defaultValue,
+      description: defaultValue,
+      expanded: defaultValue,
+      components: defaultValue,
+      ...desiredProperties.collapsibleItem,
+    },
+    overflowMenuGroup: {
+      label: defaultValue,
+      components: defaultValue,
+      ...desiredProperties.overflowMenuGroup,
     },
     sticker: {
       id: defaultValue,
