@@ -311,7 +311,8 @@ export function createRestManager(options: CreateRestManagerOptions): RestManage
 
       // If discord sent us JSON, it is probably going to be an error message from which we can get and add some information about the error to the error message, the full body will be in the error.cause
       // https://docs.discord.com/developers/reference#error-messages
-      if (typeof reason.body === 'object' && hasProperty(reason.body, 'code') && hasProperty(reason.body, 'message')) {
+      // The body is `null` when it was declared as JSON but could not be read as such
+      if (typeof reason.body === 'object' && reason.body !== null && hasProperty(reason.body, 'code') && hasProperty(reason.body, 'message')) {
         error.message += `\nDiscord error: [${reason.body.code}] ${reason.body.message}`;
       }
 
