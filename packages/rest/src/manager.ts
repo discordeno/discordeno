@@ -249,6 +249,9 @@ export function createRestManager(options: CreateRestManagerOptions): RestManage
         const discordBody = rest.changeToDiscordFormat(options.body);
 
         for (const prop in discordBody) {
+          // `encodeURIComponent` would send it as the string "undefined"
+          if (discordBody[prop] === undefined) continue;
+
           formBody.push(`${encodeURIComponent(prop)}=${encodeURIComponent(discordBody[prop])}`);
         }
 

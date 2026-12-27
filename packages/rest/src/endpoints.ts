@@ -1259,10 +1259,7 @@ export const restEndpoints = {
    *
    * @see {@link https://docs.discord.com/developers/resources/user#modify-current-user}
    */
-  async editBotProfile(
-    rest: RestManager,
-    options: { username?: string; botAvatarURL?: string | null; botBannerURL?: string | null },
-  ): Promise<DiscordUser> {
+  async editBotProfile(rest: RestManager, options: { username?: string; avatar?: string | null; banner?: string | null }): Promise<DiscordUser> {
     return await rest.patch<DiscordUser>(rest.routes.currentUser(), {
       body: options,
     });
@@ -2018,7 +2015,8 @@ export const restEndpoints = {
     };
 
     if (options.grantType === 'client_credentials') {
-      restOptions.body.scope = options.scope.join(' ');
+      // `restOptions.body` is the object the caller passed in, which they may use again for the next token
+      restOptions.body = { ...options, scope: options.scope.join(' ') };
     }
 
     return await rest.post<DiscordAccessTokenResponse>(rest.routes.oauth2.tokenExchange(), restOptions);
