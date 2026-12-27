@@ -547,10 +547,11 @@ describe('[rest] manager', () => {
       expect(error.message).to.be.equal("[404] The resource at the location specified doesn't exist.");
     });
 
-    it('Will reject with the status of the response when using a proxy', async () => {
-      const rest = createRestManager({ token, proxy: { baseUrl: 'https://localhost:8000', authorization: token } });
+    it('Will build the error from the status when the body is null', () => {
+      const rest = createRestManager({ token });
 
-      const error = await expect(rest.makeRequest('GET', '/gateway/bot')).to.eventually.be.rejectedWith(Error);
+      const error = rest.createRequestError(new Error(), { ok: false, status: 404, body: null });
+
       expect(error.message).to.be.equal("[404] The resource at the location specified doesn't exist.");
     });
   });
