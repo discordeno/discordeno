@@ -72,7 +72,7 @@ export function commandOptionsParser<
     DesiredPropertiesBehavior.RemoveKey
   >;
 
-  // This is necessary as typescript gets really confused when using __interaction alone, as it will say that 'data' does not exist despite it surely exist since we have the &
+  // This is required as typescript can't figure out the properties of these objects
   const _interaction = interaction as unknown as InteractionType;
   const _options = options ? (options as unknown as InteractionOptionType[]) : (_interaction.data?.options ?? []);
 
