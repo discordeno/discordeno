@@ -33,6 +33,7 @@ import type {
   DiscordGuildOnboardingPromptType,
   DiscordInteractionContextType,
   DiscordInviteType,
+  DiscordMessageReferenceType,
   DiscordPollLayoutType,
   DiscordScheduledEventRecurrenceRuleFrequency,
   DiscordScheduledEventRecurrenceRuleMonth,
@@ -1540,6 +1541,10 @@ export interface MessageReference {
   guildId?: bigint;
   /** id of the originating message */
   messageId?: bigint;
+  /** Type of reference */
+  type?: DiscordMessageReferenceType;
+  /** When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message, default true */
+  failIfNotExists?: boolean;
 }
 
 export interface MessageSnapshot {
