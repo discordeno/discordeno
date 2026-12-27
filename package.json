@@ -25,13 +25,13 @@
     "postinstall": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.12",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
-    "turbo": "^2.11.13",
+    "lint-staged": "^17.7.1",
+    "turbo": "^2.11.17",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22.15.0"
