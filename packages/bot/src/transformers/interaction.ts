@@ -4,6 +4,7 @@ import {
   type DiscordInteraction,
   type DiscordInteractionCallback,
   type DiscordInteractionCallbackResponse,
+  type DiscordInteractionData,
   type DiscordInteractionDataOption,
   type DiscordInteractionDataResolved,
   type DiscordInteractionResource,
@@ -20,6 +21,7 @@ import type {
   Interaction,
   InteractionCallback,
   InteractionCallbackResponse,
+  InteractionData,
   InteractionDataOption,
   InteractionDataResolved,
   InteractionResource,
@@ -184,22 +186,7 @@ export function transformInteraction(bot: Bot, payload: Partial<DiscordInteracti
   }
   if (props.context && payload.context) interaction.context = payload.context;
   if (props.attachmentSizeLimit && payload.attachment_size_limit) interaction.attachmentSizeLimit = payload.attachment_size_limit;
-  if (props.data && payload.data) {
-    interaction.data = {
-      type: payload.data.type,
-      componentType: payload.data.component_type,
-      customId: payload.data.custom_id,
-      components: payload.data.components?.map((component) => bot.transformers.component(bot, component, { guildId })),
-      values: payload.data.values,
-      id: payload.data.id ? bot.transformers.snowflake(payload.data.id) : undefined,
-      name: payload.data.name,
-      resolved: payload.data.resolved
-        ? bot.transformers.interactionDataResolved(bot, payload.data.resolved, { shardId: extra?.shardId, guildId })
-        : undefined,
-      options: payload.data.options?.map((opt) => bot.transformers.interactionDataOption(bot, opt)),
-      targetId: payload.data.target_id ? bot.transformers.snowflake(payload.data.target_id) : undefined,
-    };
-  }
+  if (props.data && payload.data) bot.transformers.interactionData(bot, payload.data, { partial: true });
 
   return callCustomizer('interaction', bot, payload, interaction, {
     shardId: extra?.shardId,
@@ -207,14 +194,43 @@ export function transformInteraction(bot: Bot, payload: Partial<DiscordInteracti
   });
 }
 
+export function transformInteractionData(
+  bot: Bot,
+  payload: Partial<DiscordInteractionData>,
+  extra?: { guildId?: BigString; shardId?: number; partial?: boolean },
+) {
+  const props = bot.transformers.desiredProperties.interactionData;
+  const interactionData = {} as SetupDesiredProps<InteractionData, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.type && payload.type) interactionData.type = payload.type;
+  if (props.componentType && payload.component_type) interactionData.componentType = payload.component_type;
+  if (props.customId && payload.custom_id) interactionData.customId = payload.custom_id;
+  if (props.components && payload.components)
+    interactionData.components = payload.components.map((component) => bot.transformers.component(bot, component, { guildId: extra?.guildId }));
+  if (props.values && payload.values) interactionData.values = payload.values;
+  if (props.id && payload.id) interactionData.id = bot.transformers.snowflake(payload.id);
+  if (props.name && payload.name) interactionData.name = payload.name;
+  if (props.resolved && payload.resolved)
+    interactionData.resolved = bot.transformers.interactionDataResolved(bot, payload.resolved, { guildId: extra?.guildId, shardId: extra?.shardId });
+  if (props.options && payload.options) interactionData.options = payload.options.map((opt) => bot.transformers.interactionDataOption(bot, opt));
+  if (props.targetId && payload.target_id) interactionData.targetId = bot.transformers.snowflake(payload.target_id);
+
+  return callCustomizer('interactionData', bot, payload, interactionData, {
+    guildId: extra?.guildId ? bot.transformers.snowflake(extra.guildId) : undefined,
+    shardId: extra?.shardId,
+    partial: extra?.partial ?? false,
+  });
+}
+
 export function transformInteractionDataOption(bot: Bot, option: Partial<DiscordInteractionDataOption>, extra?: { partial?: boolean }) {
+  const props = bot.transformers.desiredProperties.interactionDataOption;
   const interactionDataOption = {} as SetupDesiredProps<InteractionDataOption, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (option.name) interactionDataOption.name = option.name;
-  if (option.type) interactionDataOption.type = option.type;
-  if (option.value !== undefined) interactionDataOption.value = option.value;
-  if (option.options) interactionDataOption.options = option.options.map((opt) => bot.transformers.interactionDataOption(bot, opt));
-  if (option.focused !== undefined) interactionDataOption.focused = option.focused;
+  if (props.name && option.name) interactionDataOption.name = option.name;
+  if (props.type && option.type) interactionDataOption.type = option.type;
+  if (props.value && option.value !== undefined) interactionDataOption.value = option.value;
+  if (props.options && option.options) interactionDataOption.options = option.options.map((opt) => bot.transformers.interactionDataOption(bot, opt));
+  if (props.focused && option.focused !== undefined) interactionDataOption.focused = option.focused;
 
   return callCustomizer('interactionDataOption', bot, option, interactionDataOption, {
     partial: extra?.partial ?? false,
@@ -226,9 +242,10 @@ export function transformInteractionDataResolved(
   payload: Partial<DiscordInteractionDataResolved>,
   extra?: { shardId?: number; guildId?: BigString; partial?: boolean },
 ) {
-  const transformed: SetupDesiredProps<InteractionDataResolved, TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey> = {};
+  const props = bot.transformers.desiredProperties.interactionDataResolved;
+  const transformed = {} as SetupDesiredProps<InteractionDataResolved, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (payload.messages) {
+  if (props.messages && payload.messages) {
     transformed.messages = new Collection(
       Object.entries(payload.messages).map(([key, value]) => {
         const message = bot.transformers.message(bot, value, { shardId: extra?.shardId, partial: true });
@@ -239,7 +256,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (payload.users) {
+  if (props.users && payload.users) {
     transformed.users = new Collection(
       Object.entries(payload.users).map(([key, value]) => {
         const user = bot.transformers.user(bot, value);
@@ -250,7 +267,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (extra?.guildId && payload.members) {
+  if (props.members && extra?.guildId && payload.members) {
     transformed.members = new Collection(
       Object.entries(payload.members).map(([key, value]) => {
         const member = bot.transformers.member(bot, value, {
@@ -265,7 +282,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (extra?.guildId && payload.roles) {
+  if (props.roles && extra?.guildId && payload.roles) {
     transformed.roles = new Collection(
       Object.entries(payload.roles).map(([key, value]) => {
         const role = bot.transformers.role(bot, value, { guildId: extra.guildId });
@@ -276,7 +293,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (payload.channels) {
+  if (props.channels && payload.channels) {
     transformed.channels = new Collection(
       Object.entries(payload.channels).map(([key, value]) => {
         const channel = bot.transformers.channel(bot, value, { partial: true });
@@ -287,7 +304,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (payload.attachments) {
+  if (props.channels && payload.attachments) {
     transformed.attachments = new Collection(
       Object.entries(payload.attachments).map(([key, value]) => {
         const id = bot.transformers.snowflake(key);

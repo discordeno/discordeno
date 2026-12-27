@@ -1,10 +1,13 @@
 import {
+  type BigString,
   DiscordApplicationIntegrationType,
   type DiscordMessage,
   type DiscordMessageActivity,
   type DiscordMessageCall,
+  type DiscordMessageInteraction,
   type DiscordMessageInteractionMetadata,
   type DiscordMessagePin,
+  type DiscordMessageReference,
   type DiscordMessageSnapshot,
   type DiscordSharedClientTheme,
   MessageFlags,
@@ -21,6 +24,7 @@ import type {
   MessageInteraction,
   MessageInteractionMetadata,
   MessagePin,
+  MessageReference,
   MessageSnapshot,
   SharedClientTheme,
 } from './types.js';
@@ -168,28 +172,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   if (props.id && payload.id) message.id = bot.transformers.snowflake(payload.id);
   if (props.interactionMetadata && payload.interaction_metadata)
     message.interactionMetadata = bot.transformers.messageInteractionMetadata(bot, payload.interaction_metadata);
-  if (props.interaction && payload.interaction) {
-    const interaction = {} as SetupDesiredProps<MessageInteraction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
-    const messageInteractionProps = bot.transformers.desiredProperties.messageInteraction;
-
-    if (messageInteractionProps.id) {
-      interaction.id = bot.transformers.snowflake(payload.interaction.id);
-    }
-    if (messageInteractionProps.member && payload.interaction.member) {
-      interaction.member = bot.transformers.member(bot, payload.interaction.member, { guildId, userId: payload.interaction.user.id, partial: true });
-    }
-    if (messageInteractionProps.name) {
-      interaction.name = payload.interaction.name;
-    }
-    if (messageInteractionProps.type) {
-      interaction.type = payload.interaction.type;
-    }
-    if (messageInteractionProps.user) {
-      interaction.user = bot.transformers.user(bot, payload.interaction.user);
-    }
-
-    message.interaction = interaction;
-  }
+  if (props.interaction && payload.interaction) bot.transformers.messageInteraction(bot, payload.interaction, { guildId, userId });
   if (props.member && guildId && userId && payload.member)
     message.member = bot.transformers.member(bot, payload.member, { guildId, userId, partial: true });
   if (payload.mention_everyone) message.mentionEveryone = true;
@@ -199,22 +182,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
     message.mentionedRoleIds = payload.mention_roles.map((id) => bot.transformers.snowflake(id));
   if (props.mentions && payload.mentions?.length) message.mentions = payload.mentions.map((user) => bot.transformers.user(bot, user));
   if (props.channelType && payload.channel_type) message.channelType = payload.channel_type;
-  if (props.messageReference && payload.message_reference) {
-    const reference = {} as NonNullable<Message['messageReference']>;
-    const messageReferenceProps = bot.transformers.desiredProperties.messageReference;
-
-    if (messageReferenceProps.channelId && payload.message_reference.channel_id) {
-      reference.channelId = bot.transformers.snowflake(payload.message_reference.channel_id);
-    }
-    if (messageReferenceProps.guildId && payload.message_reference.guild_id) {
-      reference.guildId = bot.transformers.snowflake(payload.message_reference.guild_id);
-    }
-    if (messageReferenceProps.messageId && payload.message_reference.message_id) {
-      reference.messageId = bot.transformers.snowflake(payload.message_reference.message_id);
-    }
-
-    message.messageReference = reference;
-  }
+  if (props.messageReference && payload.message_reference) bot.transformers.messageReference(bot, payload.message_reference);
   if (props.referencedMessage && payload.referenced_message)
     message.referencedMessage = bot.transformers.message(bot, payload.referenced_message, { shardId: extra?.shardId });
   if (props.messageSnapshots && payload.message_snapshots)
@@ -255,6 +223,43 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
 
   return callCustomizer('message', bot, payload, message, {
     shardId: extra?.shardId,
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformMessageInteraction(
+  bot: Bot,
+  payload: Partial<DiscordMessageInteraction>,
+  extra?: { partial?: boolean; guildId?: BigString; userId?: BigString },
+) {
+  const props = bot.transformers.desiredProperties.messageInteraction;
+  const interaction = {} as SetupDesiredProps<MessageInteraction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.id && payload.id) interaction.id = bot.transformers.snowflake(payload.id);
+  if (props.member && payload.member)
+    interaction.member = bot.transformers.member(bot, payload.member, { guildId: extra?.guildId, userId: extra?.userId, partial: true });
+  if (props.name && payload.name) interaction.name = payload.name;
+  if (props.type && payload.type) interaction.type = payload.type;
+  if (props.user && payload.user) interaction.user = bot.transformers.user(bot, payload.user);
+
+  return callCustomizer('messageInteraction', bot, payload, interaction, {
+    guildId: extra?.guildId ? bot.transformers.snowflake(extra.guildId) : undefined,
+    userId: extra?.userId ? bot.transformers.snowflake(extra.userId) : undefined,
+    partial: extra?.partial ?? false,
+  });
+}
+
+export function transformMessageReference(bot: Bot, payload: Partial<DiscordMessageReference>, extra?: { partial?: boolean }) {
+  const props = bot.transformers.desiredProperties.messageReference;
+  const reference = {} as SetupDesiredProps<MessageReference, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+
+  if (props.channelId && payload.channel_id) reference.channelId = bot.transformers.snowflake(payload.channel_id);
+  if (props.guildId && payload.guild_id) reference.guildId = bot.transformers.snowflake(payload.guild_id);
+  if (props.messageId && payload.message_id) reference.messageId = bot.transformers.snowflake(payload.message_id);
+  if (props.failIfNotExists && payload.fail_if_not_exists !== undefined) reference.failIfNotExists = payload.fail_if_not_exists;
+  if (props.type && payload.type) reference.type = payload.type;
+
+  return callCustomizer('messageReference', bot, payload, reference, {
     partial: extra?.partial ?? false,
   });
 }

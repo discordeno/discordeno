@@ -52,7 +52,7 @@ export function transformEmbedFooter(bot: Bot, payload: Partial<DiscordEmbedFoot
 }
 
 export function transformEmbedImage(bot: Bot, payload: Partial<DiscordEmbedImage>, extra?: { partial?: boolean }) {
-  const props = bot.transformers.desiredProperties.embedMedia;
+  const props = bot.transformers.desiredProperties.embedImage;
   const embedImage = {} as SetupDesiredProps<EmbedImage, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.url && payload.url) embedImage.url = payload.url;
@@ -70,7 +70,7 @@ export function transformEmbedImage(bot: Bot, payload: Partial<DiscordEmbedImage
   });
 }
 export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo>, extra?: { partial?: boolean }) {
-  const props = bot.transformers.desiredProperties.embedMedia;
+  const props = bot.transformers.desiredProperties.embedVideo;
   const embedVideo = {} as SetupDesiredProps<EmbedVideo, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.url && payload.url) embedVideo.url = payload.url;
