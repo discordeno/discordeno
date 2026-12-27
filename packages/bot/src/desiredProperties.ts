@@ -2,214 +2,17 @@ import type { RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
 import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from './commandOptionsParser.js';
-import type {
-  Activity,
-  ActivityAssets,
-  ActivityEmoji,
-  ActivityInstance,
-  ActivityLocation,
-  Application,
-  ApplicationCommand,
-  ApplicationCommandOption,
-  ApplicationCommandOptionChoice,
-  ApplicationCommandPermissions,
-  Attachment,
-  AuditLogEntry,
-  AutoModerationAction,
-  AutoModerationActionExecution,
-  AutoModerationActionMetadata,
-  AutoModerationRule,
-  AutoModerationRuleTriggerMetadata,
-  AvatarDecorationData,
-  Channel,
-  ChannelInfo,
-  ChannelInfoData,
-  ChannelMention,
-  CollapsibleItem,
-  Collectibles,
-  Component,
-  DefaultReactionEmoji,
-  Embed,
-  EmbedAudio,
-  EmbedAuthor,
-  EmbedFooter,
-  EmbedImage,
-  Emoji,
-  Entitlement,
-  ForumTag,
-  Guild,
-  GuildApplicationCommandPermissions,
-  GuildOnboarding,
-  GuildOnboardingPrompt,
-  GuildOnboardingPromptOption,
-  GuildWidget,
-  GuildWidgetSettings,
-  IncidentsData,
-  Integration,
-  IntegrationAccount,
-  IntegrationApplication,
-  Interaction,
-  InteractionCallback,
-  InteractionCallbackResponse,
-  InteractionResource,
-  Invite,
-  InviteStageInstance,
-  Lobby,
-  LobbyInvite,
-  LobbyMember,
-  LobbyMessage,
-  LobbyMessageLobbyMember,
-  MediaGalleryItem,
-  Member,
-  Message,
-  MessageActivity,
-  MessageCall,
-  MessageInteraction,
-  MessageInteractionMetadata,
-  MessagePin,
-  MessageReference,
-  MessageSnapshot,
-  Nameplate,
-  OptionalAuditEntryInfo,
-  OverflowMenuGroup,
-  Poll,
-  PollAnswer,
-  PollAnswerCount,
-  PollMedia,
-  PollResult,
-  PresenceUpdate,
-  Role,
-  RoleColors,
-  ScheduledEvent,
-  ScheduledEventRecurrenceRule,
-  SharedClientTheme,
-  Sku,
-  SoundboardSound,
-  StageInstance,
-  Sticker,
-  StickerPack,
-  Subscription,
-  Team,
-  TeamMember,
-  Template,
-  ThreadMember,
-  ThreadMemberGuildCreate,
-  UnfurledMediaItem,
-  User,
-  UserPrimaryGuild,
-  VoiceRegion,
-  VoiceState,
-  Webhook,
-  WelcomeScreen,
-  WelcomeScreenChannel,
-} from './transformers/types.js';
+import type { TransformerInformations } from './transformers.js';
 
 /**
- * All the objects that support desired properties
- *
  * @private This is subject to breaking changes at any time
  */
-export interface TransformersObjects {
-  activity: Activity;
-  activityAssets: ActivityAssets;
-  activityEmoji: ActivityEmoji;
-  activityInstance: ActivityInstance;
-  activityLocation: ActivityLocation;
-  application: Application;
-  applicationCommand: ApplicationCommand;
-  applicationCommandOption: ApplicationCommandOption;
-  applicationCommandOptionChoice: ApplicationCommandOptionChoice;
-  applicationCommandPermissions: ApplicationCommandPermissions;
-  attachment: Attachment;
-  auditLogEntry: AuditLogEntry;
-  autoModerationAction: AutoModerationAction;
-  autoModerationActionExecution: AutoModerationActionExecution;
-  autoModerationActionMetadata: AutoModerationActionMetadata;
-  autoModerationRule: AutoModerationRule;
-  autoModerationRuleTriggerMetadata: AutoModerationRuleTriggerMetadata;
-  avatarDecorationData: AvatarDecorationData;
-  channel: Channel;
-  channelInfo: ChannelInfo;
-  channelInfoData: ChannelInfoData;
-  channelMention: ChannelMention;
-  collapsibleItem: CollapsibleItem;
-  collectibles: Collectibles;
-  component: Component;
-  defaultReactionEmoji: DefaultReactionEmoji;
-  embed: Embed;
-  embedAudio: EmbedAudio;
-  embedAuthor: EmbedAuthor;
-  embedFooter: EmbedFooter;
-  embedMedia: EmbedImage;
-  emoji: Emoji;
-  entitlement: Entitlement;
-  forumTag: ForumTag;
-  guild: Guild;
-  guildApplicationCommandPermissions: GuildApplicationCommandPermissions;
-  guildOnboarding: GuildOnboarding;
-  guildOnboardingPrompt: GuildOnboardingPrompt;
-  guildOnboardingPromptOption: GuildOnboardingPromptOption;
-  guildWidget: GuildWidget;
-  guildWidgetSettings: GuildWidgetSettings;
-  incidentsData: IncidentsData;
-  integration: Integration;
-  integrationAccount: IntegrationAccount;
-  integrationApplication: IntegrationApplication;
-  interaction: Interaction;
-  interactionCallback: InteractionCallback;
-  interactionCallbackResponse: InteractionCallbackResponse;
-  interactionResource: InteractionResource;
-  invite: Invite;
-  inviteStageInstance: InviteStageInstance;
-  lobby: Lobby;
-  lobbyInvite: LobbyInvite;
-  lobbyMember: LobbyMember;
-  lobbyMessage: LobbyMessage;
-  lobbyMessageLobbyMember: LobbyMessageLobbyMember;
-  mediaGalleryItem: MediaGalleryItem;
-  member: Member;
-  message: Message;
-  messageActivity: MessageActivity;
-  messageCall: MessageCall;
-  messageInteraction: MessageInteraction;
-  messageInteractionMetadata: MessageInteractionMetadata;
-  messagePin: MessagePin;
-  messageReference: MessageReference;
-  messageSnapshot: MessageSnapshot;
-  nameplate: Nameplate;
-  optionalAuditEntryInfo: OptionalAuditEntryInfo;
-  overflowMenuGroup: OverflowMenuGroup;
-  poll: Poll;
-  pollAnswer: PollAnswer;
-  pollAnswerCount: PollAnswerCount;
-  pollMedia: PollMedia;
-  pollResult: PollResult;
-  presence: PresenceUpdate;
-  role: Role;
-  roleColors: RoleColors;
-  scheduledEvent: ScheduledEvent;
-  scheduledEventRecurrenceRule: ScheduledEventRecurrenceRule;
-  sharedClientTheme: SharedClientTheme;
-  sku: Sku;
-  soundboardSound: SoundboardSound;
-  stageInstance: StageInstance;
-  sticker: Sticker;
-  stickerPack: StickerPack;
-  subscription: Subscription;
-  team: Team;
-  teamMember: TeamMember;
-  template: Template;
-  threadMember: ThreadMember;
-  threadMemberGuildCreate: ThreadMemberGuildCreate;
-  unfurledMediaItem: UnfurledMediaItem;
-  user: User;
-  userPrimaryGuild: UserPrimaryGuild;
-  voiceRegion: VoiceRegion;
-  voiceState: VoiceState;
-  webhook: Webhook;
-  welcomeScreen: WelcomeScreen;
-  welcomeScreenChannel: WelcomeScreenChannel;
-}
+type TransformersObjects = Omit<
+  {
+    [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
+  },
+  'gatewayBot' | 'sessionStartInfo' | 'sessionStartLimit'
+>;
 
 /**
  * Metadata for typescript to create the correct types for desired properties
@@ -691,7 +494,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       text: defaultValue,
       ...desiredProperties.embedFooter,
     },
-    embedMedia: {
+    embedImage: {
       proxyUrl: defaultValue,
       height: defaultValue,
       width: defaultValue,
@@ -701,7 +504,19 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       placeholderVersion: defaultValue,
       description: defaultValue,
       flags: defaultValue,
-      ...desiredProperties.embedMedia,
+      ...desiredProperties.embedImage,
+    },
+    embedVideo: {
+      proxyUrl: defaultValue,
+      height: defaultValue,
+      width: defaultValue,
+      url: defaultValue,
+      contentType: defaultValue,
+      placeholder: defaultValue,
+      placeholderVersion: defaultValue,
+      description: defaultValue,
+      flags: defaultValue,
+      ...desiredProperties.embedImage,
     },
     forumTag: {
       emojiId: defaultValue,
@@ -877,6 +692,36 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       resource: defaultValue,
       ...desiredProperties.interactionCallbackResponse,
     },
+    interactionDataOption: {
+      focused: defaultValue,
+      name: defaultValue,
+      type: defaultValue,
+      value: defaultValue,
+      options: defaultValue,
+      ...desiredProperties.interactionDataOption,
+    },
+    interactionData: {
+      components: defaultValue,
+      customId: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      options: defaultValue,
+      resolved: defaultValue,
+      targetId: defaultValue,
+      type: defaultValue,
+      values: defaultValue,
+      componentType: defaultValue,
+      ...desiredProperties.interactionData,
+    },
+    interactionDataResolved: {
+      users: defaultValue,
+      members: defaultValue,
+      roles: defaultValue,
+      channels: defaultValue,
+      messages: defaultValue,
+      attachments: defaultValue,
+      ...desiredProperties.interactionDataResolved,
+    },
     interactionResource: {
       type: defaultValue,
       activityInstance: defaultValue,
@@ -996,6 +841,8 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       messageId: defaultValue,
       channelId: defaultValue,
       guildId: defaultValue,
+      failIfNotExists: defaultValue,
+      type: defaultValue,
       ...desiredProperties.messageReference,
     },
     messageCall: {
@@ -1428,7 +1275,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
 }
 
 /** @private This is subject to breaking changes without notices */
-export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> extends Required<T1> ? true : false) : false;
+export type Equals<T1, T2> = [Required<T1>] extends [Required<T2>] ? ([Required<T2>] extends [Required<T1>] ? true : false) : false;
 
 /** @private This is subject to breaking changes without notices */
 export type KeyByValue<TObj, TValue> = {
@@ -1571,32 +1418,28 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
         Equals<T, Bot> extends true
         ? // Yes, return a bot with the correct set of props & behavior
           Bot<TProps, TBehavior>
-        : // No, is it an async function?
+        : // No, is it a function? (We don't have any sync function in our transformed types)
           T extends (...args: infer P) => Promise<infer R>
           ? // Yes, we need to ensure we transform the return type as well
             (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
-          : // No, is it any other function?
-            T extends Function
-            ? // Yes, keep it as is
-              T
-            : // No, is it a transformed object? | This needs to be an exact match, a structural `extends` would also match unrelated objects (e.g. any object sharing a key with an all-optional transformed object like `Embed`)
-              [KeyByValue<TransformersObjects, T>] extends [never]
-              ? // No, is it an interaction resolved data member? | We need to check this here because the type itself has not way of getting the desired props
-                Equals<T, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
+          : // No, is it a transformed object?
+            [T] extends [TransformersObjects[keyof TransformersObjects]]
+            ? // Yes, apply the desired props
+              SetupDesiredProps<T, TProps, TBehavior>
+            : // No, is it an interaction resolved data member? | We need to check this here because the type itself has not way of getting the desired props
+              Equals<T, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
+              ? // Yes, apply the desired props
+                InteractionResolvedDataMember<TProps, TBehavior>
+              : // No, is it an interaction resolved data channel? | We need to check this here because the type itself has not way of getting the desired props
+                Equals<T, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
                 ? // Yes, apply the desired props
-                  InteractionResolvedDataMember<TProps, TBehavior>
-                : // No, is it an interaction resolved data channel? | We need to check this here because the type itself has not way of getting the desired props
-                  Equals<T, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
-                  ? // Yes, apply the desired props
-                    InteractionResolvedDataChannel<TProps, TBehavior>
-                  : // Is it an object?
-                    IsObject<T> extends true
-                    ? // Yes, we need to ensure we transform the nested properties as well
-                      { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
-                    : // No, this is a normal value such as string / bigint / number
-                      T
-              : // Yes, apply the desired props
-                SetupDesiredProps<T, TProps, TBehavior>;
+                  InteractionResolvedDataChannel<TProps, TBehavior>
+                : // Is it an object?
+                  IsObject<T> extends true
+                  ? // Yes, we need to ensure we transform the nested properties as well
+                    { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
+                  : // No, this is a normal value such as string / bigint / number
+                    T;
 
 /**
  * Apply desired properties to an object.
