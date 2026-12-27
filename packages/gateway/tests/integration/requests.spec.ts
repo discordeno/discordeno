@@ -101,6 +101,21 @@ describe('Gateway requests', () => {
     cleanup();
   });
 
+  it('Leaves the options of a member request as the caller passed them', async () => {
+    const { gateway, payloads, cleanup } = createGatewayManagerWithShard(true);
+    const options = { userIds: ['1'], limit: 0 };
+
+    // Both requests share the options, the second one must not inherit the nonce of the first one.
+    const requests = Promise.all([gateway.requestMembers(869934315011870750n, options), gateway.requestMembers(869934315011870750n, options)]);
+    for (const request of gateway.cache.requestMembers.pending.values()) request.resolve([]);
+    await requests;
+
+    assert.equal(payloads.length, 2);
+    assert.deepEqual(options, { userIds: ['1'], limit: 0 });
+
+    cleanup();
+  });
+
   it('Uses the session start limit of the gateway information it is resharding with', async () => {
     const gateway = createGatewayManagerWithCache();
     gateway.totalShards = 16;
