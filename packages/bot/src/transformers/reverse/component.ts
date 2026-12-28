@@ -400,6 +400,7 @@ function transformFileUploadComponent(bot: Bot, payload: Component): DiscordFile
     max_values: payload.maxValues,
     min_values: payload.minValues,
     required: payload.required,
+    file_types: payload.fileTypes,
   };
 }
 

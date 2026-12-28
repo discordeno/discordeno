@@ -21,5 +21,6 @@ export function transformApplicationCommandOptionToDiscordApplicationCommandOpti
     min_length: payload.minLength,
     max_length: payload.maxLength,
     autocomplete: payload.autocomplete,
+    file_types: payload.fileTypes,
   };
 }
