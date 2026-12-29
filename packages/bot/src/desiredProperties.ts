@@ -1276,7 +1276,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
 }
 
 /** @private This is subject to breaking changes without notices */
-export type Equals<T1, T2> = [Required<T1>] extends [Required<T2>] ? ([Required<T2>] extends [Required<T1>] ? true : false) : false;
+export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> extends Required<T1> ? true : false) : false;
 
 /** @private This is subject to breaking changes without notices */
 export type KeyByValue<TObj, TValue> = {
