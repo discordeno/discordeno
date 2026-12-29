@@ -40,16 +40,6 @@ export class DiscordenoShard {
   bucket: LeakyBucket;
   /** Logger for the bucket. */
   logger: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
-  /**
-   * Is the shard going offline?
-   *
-   * @remarks
-   * This will be true if the close method has been called with either 1000 or 1001
-   *
-   * @private
-   * This is for internal purposes only, and subject to breaking changes.
-   */
-  goingOffline = false;
   /** Text decoder used for compressed payloads. */
   textDecoder = new TextDecoder();
   /** zlib Inflate or zstd decompress instance for transport payloads. */
@@ -143,8 +133,6 @@ export class DiscordenoShard {
       return;
     }
 
-    this.goingOffline = code === GatewayCloseEventCodes.NormalClosure || code === GatewayCloseEventCodes.GoingAway;
-
     // This has to be created before the actual call to socket.close as for example Bun calls socket.onclose immediately on the .close() call instead of waiting for the connection to end
     const promise = new Promise<void>((resolve) => {
       this.resolveAfterClose = resolve;
@@ -157,7 +145,6 @@ export class DiscordenoShard {
     } catch (error) {
       this.requestedCloseCode = undefined;
       this.resolveAfterClose = undefined;
-      this.goingOffline = false;
 
       throw error;
     }
@@ -522,7 +509,6 @@ export class DiscordenoShard {
     this.inflateBuffer = null;
 
     this.state = ShardState.Disconnected;
-    this.goingOffline = false;
 
     this.resolveAfterClose?.();
     this.events.disconnected?.(this);
@@ -555,13 +541,13 @@ export class DiscordenoShard {
     const requestedCode = this.requestedCloseCode;
 
     const useRequestedCode =
-      requestedCode !== undefined &&
-      (this.goingOffline ||
-        requestedCode === ShardSocketCloseCodes.Shutdown ||
-        requestedCode === ShardSocketCloseCodes.TestingFinished ||
-        requestedCode === ShardSocketCloseCodes.ReIdentifying ||
-        requestedCode === ShardSocketCloseCodes.Resharded ||
-        requestedCode === ShardSocketCloseCodes.ResumeClosingOldConnection);
+      requestedCode === GatewayCloseEventCodes.NormalClosure ||
+      requestedCode === GatewayCloseEventCodes.GoingAway ||
+      requestedCode === ShardSocketCloseCodes.Shutdown ||
+      requestedCode === ShardSocketCloseCodes.TestingFinished ||
+      requestedCode === ShardSocketCloseCodes.ReIdentifying ||
+      requestedCode === ShardSocketCloseCodes.Resharded ||
+      requestedCode === ShardSocketCloseCodes.ResumeClosingOldConnection;
 
     switch (useRequestedCode ? requestedCode : close.code) {
       case ShardSocketCloseCodes.TestingFinished: {
@@ -607,12 +593,10 @@ export class DiscordenoShard {
       // NOTE: This case must always be right above the cases that runs with default case because of how switch works when you don't break / return, more info below.
       case GatewayCloseEventCodes.NormalClosure:
       case GatewayCloseEventCodes.GoingAway: {
-        // If the shard is marked as goingOffline, it stays disconnected.
-        if (this.goingOffline) {
+        // If the shard has been asked to close with one of these codes, it stays disconnected.
+        if (useRequestedCode) {
           this.state = ShardState.Disconnected;
           this.events.disconnected?.(this);
-
-          this.goingOffline = false;
 
           return;
         }
