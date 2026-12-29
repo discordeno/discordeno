@@ -237,9 +237,7 @@ export enum MessageFlags {
 
 /** https://docs.discord.com/developers/resources/message#message-interaction-metadata-object */
 export type DiscordMessageInteractionMetadata =
-  | DiscordApplicationCommandInteractionMetadata
-  | DiscordMessageComponentInteractionMetadata
-  | DiscordModalSubmitInteractionMetadata;
+  DiscordApplicationCommandInteractionMetadata | DiscordMessageComponentInteractionMetadata | DiscordModalSubmitInteractionMetadata;
 
 /** https://docs.discord.com/developers/resources/message#message-interaction-metadata-object-application-command-interaction-metadata-structure */
 export interface DiscordApplicationCommandInteractionMetadata {
