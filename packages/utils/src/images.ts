@@ -77,16 +77,18 @@ export function displayAvatarUrl(userId: BigString, discriminator: string, avata
 /**
  * Builds a URL to a user's avatar decoration stored in the Discord CDN.
  *
- * @param avatarDecoration The user's avatar decoration hash.
- * @param options The parameters for the building of the URL.
+ * @param avatarDecoration - The user's avatar decoration hash.
+ * @param options - The parameters for the building of the URL.
  * @returns The user avatar decoration as an URL.
  */
-export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions & { animated?: boolean }): string {
-  const format = options?.format ?? 'png';
-  const avatar = typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration);
-  const animated = options?.animated && (format === 'webp' || format === 'avif');
-
-  return `https://cdn.discordapp.com/avatar-decoration-presets/${avatar}.${format}?size=${options?.size ?? 128}${animated ? '&animated=true' : ''}`;
+export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions): string {
+  return formatImageUrl(
+    `https://cdn.discordapp.com/avatar-decoration-presets/${
+      typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration)
+    }`,
+    options?.size ?? 128,
+    options?.format ?? 'png',
+  );
 }
 
 /**
