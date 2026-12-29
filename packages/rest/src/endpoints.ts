@@ -1259,10 +1259,7 @@ export const restEndpoints = {
    *
    * @see {@link https://docs.discord.com/developers/resources/user#modify-current-user}
    */
-  async editBotProfile(
-    rest: RestManager,
-    options: { username?: string; botAvatarURL?: string | null; botBannerURL?: string | null },
-  ): Promise<DiscordUser> {
+  async editBotProfile(rest: RestManager, options: { username?: string; avatar?: string | null; banner?: string | null }): Promise<DiscordUser> {
     return await rest.patch<DiscordUser>(rest.routes.currentUser(), {
       body: options,
     });
@@ -1901,7 +1898,7 @@ export const restEndpoints = {
    * @param webhookId - The ID of the webhook to execute.
    * @param token - The webhook token, used to execute the webhook.
    * @param options - The parameters for the execution of the webhook.
-   * @returns An instance of the created {@link DiscordMessage}, or `undefined` if the {@link ExecuteWebhook.wait | wait} property of the options object parameter is set to `false`.
+   * @returns An instance of the created {@link DiscordMessage} when the {@link ExecuteWebhook.wait | wait} property is `true`, when the request includes file attachments, or when using an interaction token; `undefined` otherwise.
    *
    * @remarks
    * If the webhook channel is a forum channel, you must provide a value for either `threadId` or `threadName`.
@@ -2018,7 +2015,8 @@ export const restEndpoints = {
     };
 
     if (options.grantType === 'client_credentials') {
-      restOptions.body.scope = options.scope.join(' ');
+      // `restOptions.body` is the object the caller passed in, which they may use again for the next token
+      restOptions.body = { ...options, scope: options.scope.join(' ') };
     }
 
     return await rest.post<DiscordAccessTokenResponse>(rest.routes.oauth2.tokenExchange(), restOptions);

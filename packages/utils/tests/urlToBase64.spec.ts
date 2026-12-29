@@ -31,6 +31,14 @@ describe('urlToBase64.ts', () => {
       expect(url).equal('data:image/png;base64,AAAAAAAAAAA=');
     });
 
+    it('Will use the content type of the response for a url without a file extension', async () => {
+      fetchStub.resolves(new Response(new ArrayBuffer(8), { headers: { 'content-type': 'image/jpeg' } }));
+
+      const url = await urlToBase64('https://example.com/avatars/1234');
+
+      expect(url).equal('data:image/jpeg;base64,AAAAAAAAAAA=');
+    });
+
     it('Will throw on a non ok response', async () => {
       fetchStub.resolves(new Response(null, { status: 404, statusText: 'Not Found' }));
 
