@@ -1,8 +1,7 @@
-import type { RecursivePartial } from '@discordeno/types';
+import type { Camelize, DiscordAuditLogChange, RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
 import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from './commandOptionsParser.js';
-import type { AuditLogEntry } from './transformers/types.js';
 import type { TransformerInformations } from './transformers.js';
 
 /**
@@ -1437,7 +1436,7 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
                 ? // Yes, apply the desired props
                   InteractionResolvedDataChannel<TProps, TBehavior>
                 : // No, is it an audit log change? | Its values are not transformed, but some have the same shape as a transformed object (e.g. the `$add` roles and `IntegrationAccount`)
-                  T extends NonNullable<AuditLogEntry['changes']>[number]
+                  T extends Camelize<DiscordAuditLogChange>
                   ? // Yes, keep it as is
                     T
                   : // Is it an object?
