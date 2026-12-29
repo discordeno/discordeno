@@ -2,6 +2,7 @@ import type { RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
 import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from './commandOptionsParser.js';
+import type { AuditLogEntry } from './transformers/types.js';
 import type { TransformerInformations } from './transformers.js';
 
 /**
@@ -1400,6 +1401,7 @@ export type IsObject<T> = T extends object ? (T extends Function ? false : true)
 //      - Is it a transformed object?
 //      - Is it an interaction resolved data member?
 //      - Is it an interaction resolved data channel?
+//      - Is it an audit log change?
 //      - Is it an object?
 //      - It's not an object
 
@@ -1434,12 +1436,16 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
                 Equals<T, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
                 ? // Yes, apply the desired props
                   InteractionResolvedDataChannel<TProps, TBehavior>
-                : // Is it an object?
-                  IsObject<T> extends true
-                  ? // Yes, we need to ensure we transform the nested properties as well
-                    { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
-                  : // No, this is a normal value such as string / bigint / number
-                    T;
+                : // No, is it an audit log change? | Its values are not transformed, but some have the same shape as a transformed object (e.g. the `$add` roles and `IntegrationAccount`)
+                  T extends NonNullable<AuditLogEntry['changes']>[number]
+                  ? // Yes, keep it as is
+                    T
+                  : // Is it an object?
+                    IsObject<T> extends true
+                    ? // Yes, we need to ensure we transform the nested properties as well
+                      { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
+                    : // No, this is a normal value such as string / bigint / number
+                      T;
 
 /**
  * Apply desired properties to an object.

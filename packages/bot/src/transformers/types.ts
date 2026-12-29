@@ -677,7 +677,7 @@ export interface Component {
   /** the dev-define value of the option, max 100 characters for select or 4000 for input; or boolean for checkbox response; or RGB integer for color picker response. */
   value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
-  emoji?: Pick<Partial<Emoji>, 'id' | 'name' | 'animated'>;
+  emoji?: Partial<Emoji>;
   /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
@@ -2179,7 +2179,7 @@ export interface Webhook {
   /** The bot/OAuth2 application that created this webhook */
   applicationId?: bigint;
   /** The guild of the channel that this webhook is following (returned for Channel Follower Webhooks) */
-  sourceGuild?: Partial<Guild>;
+  sourceGuild?: Pick<Guild, 'id' | 'name' | 'icon'>;
   /** The channel that this webhook is following (returned for Channel Follower Webhooks) */
   sourceChannel?: Partial<Channel>;
 }
