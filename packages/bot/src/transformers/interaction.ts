@@ -52,8 +52,8 @@ export const baseInteraction: SetupDesiredProps<Interaction, CompleteDesiredProp
       throw new Error('Cannot respond to a modal interaction with another modal.');
 
     if (type === InteractionResponseTypes.ChannelMessageWithSource && options?.isPrivate) {
-      response.flags ??= 0;
-      response.flags |= MessageFlags.Ephemeral;
+      // Set the flag on a copy, the object belongs to the caller who may send it again without `isPrivate`.
+      response = { ...response, flags: (response.flags ?? 0) | MessageFlags.Ephemeral };
     }
 
     // Since this has already been given a response, any further responses must be followups.

@@ -309,8 +309,8 @@ export interface RestRequestRejection {
   status: number;
   /** The HTTP 1.1 status code text */
   statusText?: string;
-  /** The returned body parsed if it was JSON, otherwise it will be the raw body as a string */
-  body?: string | object;
+  /** The returned body parsed if it was JSON, otherwise it will be the raw body as a string. `null` if it was declared as JSON but could not be read as such */
+  body?: unknown;
   error?: string;
   errorObject?: Error;
 }
