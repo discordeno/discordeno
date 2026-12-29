@@ -11,7 +11,7 @@ type TransformersObjects = Omit<
   {
     [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
   },
-  'gatewayBot' | 'sessionStartInfo' | 'sessionStartLimit'
+  'gatewayBot' | 'sessionStartLimit'
 >;
 
 /**
@@ -1396,7 +1396,7 @@ export type IsObject<T> = T extends object ? (T extends Function ? false : true)
 //      - Is it an array?
 //      - Is it a collection?
 //      - Is it a bot?
-//      - Is it a function? (before the transformed object check, since a function can structurally match a transformed object, e.g. `Function.name` matches `{ name: string }`)
+//      - Is it an async function?
 //      - Is it a transformed object?
 //      - Is it an interaction resolved data member?
 //      - Is it an interaction resolved data channel?
@@ -1418,12 +1418,12 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
         Equals<T, Bot> extends true
         ? // Yes, return a bot with the correct set of props & behavior
           Bot<TProps, TBehavior>
-        : // No, is it a function? (We don't have any sync function in our transformed types)
+        : // No, is it an async function?
           T extends (...args: infer P) => Promise<infer R>
           ? // Yes, we need to ensure we transform the return type as well
             (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
-          : // No, is it a transformed object?
-            [T] extends [TransformersObjects[keyof TransformersObjects]]
+          : // No, is it a transformed object? | This needs to be an exact match, a structural `extends` would also match unrelated objects (e.g. any object sharing a key with an all-optional transformed object like `Embed`)
+            true extends { [K in keyof TransformersObjects]: Equals<TransformersObjects[K], T> }[keyof TransformersObjects]
             ? // Yes, apply the desired props
               SetupDesiredProps<T, TProps, TBehavior>
             : // No, is it an interaction resolved data member? | We need to check this here because the type itself has not way of getting the desired props

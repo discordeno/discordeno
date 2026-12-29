@@ -60,7 +60,7 @@ export function commandOptionsParser<
   interaction: SetupDesiredProps<Interaction, TProps, TBehavior>,
   options?: SetupDesiredProps<InteractionDataOption, TProps, TBehavior>[],
 ): ParsedInteractionOption<TProps, TBehavior> {
-  // These type get aliases as being fairly long they they make the code hard to read.
+  // These type get aliases as being fairly long they make the code hard to read.
   type InteractionType = SetupDesiredProps<
     Interaction,
     CompleteDesiredProperties<CommandOptionsParserRequiredProps>,

@@ -13,7 +13,7 @@ export function transformPoll(bot: Bot, payload: Partial<DiscordPoll>, extra?: {
   if (props.expiry && payload.expiry) poll.expiry = Date.parse(payload.expiry);
   if (props.allowMultiselect && payload.allow_multiselect) poll.allowMultiselect = payload.allow_multiselect;
   if (props.layoutType && payload.layout_type !== undefined) poll.layoutType = payload.layout_type;
-  if (props.results && payload.results) bot.transformers.pollResult(bot, payload.results);
+  if (props.results && payload.results) poll.results = bot.transformers.pollResult(bot, payload.results);
 
   return callCustomizer('poll', bot, payload, poll, {
     partial: extra?.partial ?? false,
@@ -50,7 +50,7 @@ export function transformPollAnswerCount(bot: Bot, payload: Partial<DiscordPollA
   const pollAnswerCount = {} as SetupDesiredProps<PollAnswerCount, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.meVoted && payload.me_voted) pollAnswerCount.meVoted = payload.me_voted;
-  if (props.count && payload.count) pollAnswerCount.count = payload.count;
+  if (props.count && payload.count !== undefined) pollAnswerCount.count = payload.count;
   if (props.id && payload.id) pollAnswerCount.id = payload.id;
 
   return callCustomizer('pollAnswerCount', bot, payload, pollAnswerCount, {

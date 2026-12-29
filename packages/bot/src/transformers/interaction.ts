@@ -186,7 +186,7 @@ export function transformInteraction(bot: Bot, payload: Partial<DiscordInteracti
   }
   if (props.context && payload.context) interaction.context = payload.context;
   if (props.attachmentSizeLimit && payload.attachment_size_limit) interaction.attachmentSizeLimit = payload.attachment_size_limit;
-  if (props.data && payload.data) bot.transformers.interactionData(bot, payload.data, { partial: true });
+  if (props.data && payload.data) interaction.data = bot.transformers.interactionData(bot, payload.data, { shardId: extra?.shardId, guildId });
 
   return callCustomizer('interaction', bot, payload, interaction, {
     shardId: extra?.shardId,
@@ -304,7 +304,7 @@ export function transformInteractionDataResolved(
     );
   }
 
-  if (props.channels && payload.attachments) {
+  if (props.attachments && payload.attachments) {
     transformed.attachments = new Collection(
       Object.entries(payload.attachments).map(([key, value]) => {
         const id = bot.transformers.snowflake(key);
