@@ -604,7 +604,8 @@ Although we just added the code to respond to the interaction, we have forgot a 
 
 Looking through the code we have written so far we can see that
 
-- We use `interaction.type` and `interaction.data` in the `src/events/interactionCreate.ts` file.
+- We use `interaction.type`, `interaction.data` and `interaction.data.name` in the `src/events/interactionCreate.ts` file.
+- We use `commandOptionsParser` in the same file, which needs some properties of `interactionData`, `interactionDataOption` and `interactionDataResolved` to parse the options.
 - We use `interaction.channelId`, `interaction.id`, `interaction.token`, and `role.id` in our command.
 
 We need to add all of properties that we use to the `desiredProperties` list, and to do so we go back to `src/index.ts` and add a few lines:
@@ -622,7 +623,25 @@ export const bot = createBot({
       type: true,
       token: true,
       channelId: true,
-    }
+    },
+    interactionData: {
+      name: true,
+      options: true,
+      resolved: true,
+    },
+    interactionDataOption: {
+      type: true,
+      name: true,
+      options: true,
+      value: true,
+    },
+    interactionDataResolved: {
+      channels: true,
+      roles: true,
+      users: true,
+      members: true,
+      attachments: true,
+    },
   }
   // insert-end
 })
@@ -749,7 +768,7 @@ In the `onItem` function, we are making sure we are only responding if the messa
 A mis-use of the interaction from the code that uses these interaction by using the ItemCollector can lead to unexpected behavior, so make sure to check the interaction "nature" before using it, like in our example by making sure it is related to our message.
 :::
 
-You might remember from before that we discussed the desired properties, and we now need to update them, we are now using `i.message` and we are using the `.id` of a message (`i.message.id`) so we need to add 2 lines to our list in the `src/index.ts`:
+You might remember from before that we discussed the desired properties, and we now need to update them, we are now using `i.message` and we are using the `.id` of a message (`i.message.id`), and soon we will also use `i.data.customId`, so we need to add a few lines to our list in the `src/index.ts`:
 
 ```ts
 // REST OF YOUR CODE
@@ -765,6 +784,26 @@ export const bot = createBot({
       // insert-next-line
       message: true,
       channelId: true,
+    },
+    interactionData: {
+      name: true,
+      options: true,
+      resolved: true,
+      // insert-next-line
+      customId: true,
+    },
+    interactionDataOption: {
+      type: true,
+      name: true,
+      options: true,
+      value: true,
+    },
+    interactionDataResolved: {
+      channels: true,
+      roles: true,
+      users: true,
+      members: true,
+      attachments: true,
     },
     // insert-start
     message: {
@@ -1383,10 +1422,38 @@ export const bot = createBot({
       guildId: true,
       channelId: true,
     },
+    interactionData: {
+      name: true,
+      options: true,
+      resolved: true,
+      customId: true,
+      // insert-start
+      componentType: true,
+      components: true,
+      values: true,
+      // insert-end
+    },
+    interactionDataOption: {
+      type: true,
+      name: true,
+      options: true,
+      value: true,
+    },
+    interactionDataResolved: {
+      channels: true,
+      roles: true,
+      users: true,
+      members: true,
+      attachments: true,
+    },
     message: {
       id: true,
     },
     // insert-start
+    component: {
+      components: true,
+      value: true,
+    },
     user: {
       id: true,
     },
@@ -1476,8 +1543,34 @@ export const bot = createBot({
       guildId: true,
       channelId: true,
     },
+    interactionData: {
+      name: true,
+      options: true,
+      resolved: true,
+      customId: true,
+      componentType: true,
+      components: true,
+      values: true,
+    },
+    interactionDataOption: {
+      type: true,
+      name: true,
+      options: true,
+      value: true,
+    },
+    interactionDataResolved: {
+      channels: true,
+      roles: true,
+      users: true,
+      members: true,
+      attachments: true,
+    },
     message: {
       id: true,
+    },
+    component: {
+      components: true,
+      value: true,
     },
     user: {
       id: true,
