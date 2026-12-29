@@ -458,6 +458,9 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
     async requestMembers(guildId, options) {
       const shardId = gateway.calculateShardId(guildId);
 
+      // The limit and nonce set below must not end up in the object of the caller, which may be used for further requests.
+      options &&= { ...options };
+
       if (options?.userIds?.length) {
         gateway.logger.debug(`[Gateway] requestMembers guildId: ${guildId} -> setting user limit based on userIds length: ${options.userIds.length}`);
 
