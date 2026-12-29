@@ -158,7 +158,7 @@ jobs:
             attempt=1
             until
               # shellcheck disable=SC2086
-              ./codecov upload-process $CC_TOKEN $CC_FLAGS
+              ./codecov upload-process --fail-on-error $CC_TOKEN $CC_FLAGS
             do
               if [ "$attempt" -ge "$max_attempts" ]; then
                 echo "Codecov upload failed for $package after $max_attempts attempts"
