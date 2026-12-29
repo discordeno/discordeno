@@ -74,10 +74,21 @@ export function displayAvatarUrl(userId: BigString, discriminator: string, avata
   return avatar ? avatarUrl(userId, avatar, options) : defaultAvatarUrl(userId, discriminator);
 }
 
-export function avatarDecorationUrl(avatarDecoration: BigString): string {
-  return `https://cdn.discordapp.com/avatar-decoration-presets/${
-    typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration)
-  }.png`;
+/**
+ * Builds a URL to a user's avatar decoration stored in the Discord CDN.
+ *
+ * @param avatarDecoration - The user's avatar decoration hash.
+ * @param options - The parameters for the building of the URL.
+ * @returns The user avatar decoration as an URL.
+ */
+export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions): string {
+  return formatImageUrl(
+    `https://cdn.discordapp.com/avatar-decoration-presets/${
+      typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration)
+    }`,
+    options?.size ?? 128,
+    options?.format ?? 'png',
+  );
 }
 
 /**
@@ -288,11 +299,7 @@ export function applicationCoverUrl(applicationId: BigString, coverHash: BigStri
  */
 export function applicationAssetUrl(applicationId: BigString, assetId: BigString | undefined, options?: ImageOptions): string | undefined {
   return assetId
-    ? formatImageUrl(
-        `https://cdn.discordapp.com/app-icons/${applicationId}/${typeof assetId === 'string' ? assetId : iconBigintToHash(assetId)}`,
-        options?.size ?? 128,
-        options?.format,
-      )
+    ? formatImageUrl(`https://cdn.discordapp.com/app-assets/${applicationId}/${assetId}`, options?.size ?? 128, options?.format)
     : undefined;
 }
 
@@ -305,13 +312,7 @@ export function applicationAssetUrl(applicationId: BigString, assetId: BigString
  */
 export function stickerPackBannerUrl(bannerAssetId: BigString | undefined, options?: ImageOptions): string | undefined {
   return bannerAssetId
-    ? formatImageUrl(
-        `https://cdn.discordapp.com/app-assets/710982414301790216/store/${
-          typeof bannerAssetId === 'string' ? bannerAssetId : iconBigintToHash(bannerAssetId)
-        }`,
-        options?.size ?? 128,
-        options?.format,
-      )
+    ? formatImageUrl(`https://cdn.discordapp.com/app-assets/710982414301790216/store/${bannerAssetId}`, options?.size ?? 128, options?.format)
     : undefined;
 }
 
@@ -348,7 +349,7 @@ export function stickerUrl(stickerId: BigString | number, options?: ImageOptions
 export function teamIconUrl(teamId: BigString, iconHash: BigString | undefined, options?: ImageOptions): string | undefined {
   return iconHash
     ? formatImageUrl(
-        `https://cdn.discordapp.com/team-icons/${teamId}/store/${typeof iconHash === 'string' ? iconHash : iconBigintToHash(iconHash)}`,
+        `https://cdn.discordapp.com/team-icons/${teamId}/${typeof iconHash === 'string' ? iconHash : iconBigintToHash(iconHash)}`,
         options?.size ?? 128,
         options?.format,
       )

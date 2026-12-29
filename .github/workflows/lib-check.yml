@@ -152,8 +152,22 @@ jobs:
             echo "Uploading $package converage/lcov.info file"
             echo "Running \"./codecov upload-process $CC_LOG_TOKEN $CC_FLAGS\""
 
-            # shellcheck disable=SC2086
-            ./codecov upload-process $CC_TOKEN $CC_FLAGS
+            # Retry on transient Codecov errors (e.g. tokenless fork PR uploads where
+            # create-report can race with create-commit and fail with "branch is protected")
+            max_attempts=3
+            attempt=1
+            until
+              # shellcheck disable=SC2086
+              ./codecov upload-process --fail-on-error $CC_TOKEN $CC_FLAGS
+            do
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                echo "Codecov upload failed for $package after $max_attempts attempts"
+                exit 1
+              fi
+              echo "Codecov upload failed for $package (attempt $attempt/$max_attempts), retrying in 5s..."
+              attempt=$((attempt + 1))
+              sleep 5
+            done
           done
 
   unit-tests-deno:

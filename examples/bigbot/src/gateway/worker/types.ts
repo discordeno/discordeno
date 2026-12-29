@@ -2,13 +2,7 @@ import type { DiscordUpdatePresence, ShardSocketRequest } from '@discordeno/bot'
 
 export type ManagerMessage = ManagerRequestIdentify | ManagerShardIdentified | ManagerShardPrepared | ManagerShardInfo;
 export type WorkerMessage =
-  | WorkerIdentifyShard
-  | WorkerPrepareShard
-  | WorkerSwitchShards
-  | WorkerAllowIdentify
-  | WorkerShardPayload
-  | WorkerPresencesUpdate
-  | WorkerShardInfo;
+  WorkerIdentifyShard | WorkerPrepareShard | WorkerSwitchShards | WorkerAllowIdentify | WorkerShardPayload | WorkerPresencesUpdate | WorkerShardInfo;
 
 export interface WorkerIdentifyShard {
   type: 'IdentifyShard';

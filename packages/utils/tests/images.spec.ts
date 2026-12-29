@@ -2,6 +2,7 @@ import { StickerFormatTypes } from '@discordeno/types';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 import {
+  applicationAssetUrl,
   avatarUrl,
   defaultAvatarUrl,
   displayAvatarUrl,
@@ -12,7 +13,9 @@ import {
   guildIconUrl,
   guildSplashUrl,
   guildTagBadgeUrl,
+  stickerPackBannerUrl,
   stickerUrl,
+  teamIconUrl,
 } from '../src/images.js';
 
 describe('images.ts', () => {
@@ -243,6 +246,48 @@ describe('images.ts', () => {
 
     it('will return undefined without given tag badge', () => {
       expect(guildTagBadgeUrl('785384884197392384', undefined)).to.equal(undefined);
+    });
+  });
+
+  describe('applicationAssetUrl function', () => {
+    it('will return the app-assets url for given asset id', () => {
+      expect(applicationAssetUrl('785384884197392384', '1228092333061443654')).to.equal(
+        'https://cdn.discordapp.com/app-assets/785384884197392384/1228092333061443654.webp?size=128',
+      );
+    });
+
+    it('will return the app-assets url for given asset id as a big int', () => {
+      expect(applicationAssetUrl('785384884197392384', 1228092333061443654n)).to.equal(
+        'https://cdn.discordapp.com/app-assets/785384884197392384/1228092333061443654.webp?size=128',
+      );
+    });
+
+    it('will return undefined without given asset id', () => {
+      expect(applicationAssetUrl('785384884197392384', undefined)).to.equal(undefined);
+    });
+  });
+
+  describe('stickerPackBannerUrl function', () => {
+    it('will return the url for given banner asset id as a big int', () => {
+      expect(stickerPackBannerUrl(761773777976819732n)).to.equal(
+        'https://cdn.discordapp.com/app-assets/710982414301790216/store/761773777976819732.webp?size=128',
+      );
+    });
+
+    it('will return undefined without given banner asset id', () => {
+      expect(stickerPackBannerUrl(undefined)).to.equal(undefined);
+    });
+  });
+
+  describe('teamIconUrl function', () => {
+    it("will return the url for given team's icon hash", () => {
+      expect(teamIconUrl('785384884197392384', 'db26a6fb924c985f66b79364cf5797b7')).to.equal(
+        'https://cdn.discordapp.com/team-icons/785384884197392384/db26a6fb924c985f66b79364cf5797b7.webp?size=128',
+      );
+    });
+
+    it('will return undefined without given icon', () => {
+      expect(teamIconUrl('785384884197392384', undefined)).to.equal(undefined);
     });
   });
 
