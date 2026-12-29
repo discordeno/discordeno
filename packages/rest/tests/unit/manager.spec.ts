@@ -527,6 +527,35 @@ describe('[rest] manager', () => {
     });
   });
 
+  describe('rest.makeRequest with an error response that has an unreadable JSON body', () => {
+    let fetchStub: sinon.SinonStub;
+
+    beforeEach(() => {
+      fetchStub = sinon.stub(globalThis, 'fetch');
+      // Declared as JSON but empty, so reading it as JSON fails
+      fetchStub.callsFake(async () => new Response('', { status: 404, headers: { 'Content-Type': 'application/json' } }));
+    });
+
+    afterEach(() => {
+      fetchStub.restore();
+    });
+
+    it('Will reject with the status of the response', async () => {
+      const rest = createRestManager({ token });
+
+      const error = await expect(rest.makeRequest('GET', '/gateway/bot')).to.eventually.be.rejectedWith(Error);
+      expect(error.message).to.be.equal("[404] The resource at the location specified doesn't exist.");
+    });
+
+    it('Will build the error from the status when the body is null', () => {
+      const rest = createRestManager({ token });
+
+      const error = rest.createRequestError(new Error(), { ok: false, status: 404, body: null });
+
+      expect(error.message).to.be.equal("[404] The resource at the location specified doesn't exist.");
+    });
+  });
+
   describe('rest.sendRequest with a server error', () => {
     let rest: RestManager;
     let fetchStub: sinon.SinonStub;
