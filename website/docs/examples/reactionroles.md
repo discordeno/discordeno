@@ -642,6 +642,9 @@ export const bot = createBot({
       members: true,
       attachments: true,
     },
+    role: {
+      id: true,
+    },
   }
   // insert-end
 })
@@ -768,7 +771,7 @@ In the `onItem` function, we are making sure we are only responding if the messa
 A mis-use of the interaction from the code that uses these interaction by using the ItemCollector can lead to unexpected behavior, so make sure to check the interaction "nature" before using it, like in our example by making sure it is related to our message.
 :::
 
-You might remember from before that we discussed the desired properties, and we now need to update them, we are now using `i.message` and we are using the `.id` of a message (`i.message.id`), and soon we will also use `i.data.customId`, so we need to add a few lines to our list in the `src/index.ts`:
+You might remember from before that we discussed the desired properties, and we now need to update them, we are now using `i.message` and we are using the `.id` of a message (`i.message.id`), and soon we will also use `i.data.customId`, `i.data.values` and `i.data.components`, so we need to add a few lines to our list in the `src/index.ts`:
 
 ```ts
 // REST OF YOUR CODE
@@ -789,8 +792,11 @@ export const bot = createBot({
       name: true,
       options: true,
       resolved: true,
-      // insert-next-line
+      // insert-start
       customId: true,
+      values: true,
+      components: true,
+      // insert-end
     },
     interactionDataOption: {
       type: true,
@@ -805,10 +811,17 @@ export const bot = createBot({
       members: true,
       attachments: true,
     },
+    role: {
+      id: true,
+    },
     // insert-start
     message: {
       id: true,
-    }
+    },
+    component: {
+      components: true,
+      value: true,
+    },
     // insert-end
   }
 })
@@ -1427,11 +1440,10 @@ export const bot = createBot({
       options: true,
       resolved: true,
       customId: true,
-      // insert-start
-      componentType: true,
-      components: true,
       values: true,
-      // insert-end
+      components: true,
+      // insert-next-line
+      componentType: true,
     },
     interactionDataOption: {
       type: true,
@@ -1446,18 +1458,18 @@ export const bot = createBot({
       members: true,
       attachments: true,
     },
+    role: {
+      id: true,
+    },
     message: {
       id: true,
     },
-    // insert-start
     component: {
       components: true,
       value: true,
     },
+    // insert-start
     user: {
-      id: true,
-    },
-    role: {
       id: true,
     },
     // insert-end
@@ -1548,9 +1560,9 @@ export const bot = createBot({
       options: true,
       resolved: true,
       customId: true,
-      componentType: true,
-      components: true,
       values: true,
+      components: true,
+      componentType: true,
     },
     interactionDataOption: {
       type: true,
@@ -1565,6 +1577,9 @@ export const bot = createBot({
       members: true,
       attachments: true,
     },
+    role: {
+      id: true,
+    },
     message: {
       id: true,
     },
@@ -1573,9 +1588,6 @@ export const bot = createBot({
       value: true,
     },
     user: {
-      id: true,
-    },
-    role: {
       id: true,
     },
     // insert-start
