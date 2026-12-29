@@ -351,13 +351,11 @@ export type DiscordAuditLogChangeInvite = DiscordAuditLogChangeObject<DiscordInv
  * While the docs say that 'channel.id' will never exist, we keep it as it is very complex to remove, the user should not use it and use the provided 'channel_id' value instead
  */
 export type DiscordAuditLogChangeInviteMetadata =
-  | DiscordAuditLogChangeObject<DiscordInviteMetadata>
-  | DiscordAuditLogChangeObject<{ channel_id: string }>;
+  DiscordAuditLogChangeObject<DiscordInviteMetadata> | DiscordAuditLogChangeObject<{ channel_id: string }>;
 
 /** Webhook audit log entry change exception */
 export type DiscordAuditLogChangeWebhook =
-  | DiscordAuditLogChangeObject<Omit<DiscordWebhook, 'avatar'>>
-  | DiscordAuditLogChangeObject<{ avatar_hash: DiscordWebhook['avatar'] }>;
+  DiscordAuditLogChangeObject<Omit<DiscordWebhook, 'avatar'>> | DiscordAuditLogChangeObject<{ avatar_hash: DiscordWebhook['avatar'] }>;
 
 // Done manually as it is clearer in this way
 /** Command Permission audit log entry change exception */
