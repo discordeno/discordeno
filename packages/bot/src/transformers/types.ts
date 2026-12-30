@@ -33,6 +33,7 @@ import type {
   DiscordGuildOnboardingPromptType,
   DiscordInteractionContextType,
   DiscordInviteType,
+  DiscordMessageReferenceType,
   DiscordPollLayoutType,
   DiscordScheduledEventRecurrenceRuleFrequency,
   DiscordScheduledEventRecurrenceRuleMonth,
@@ -676,7 +677,7 @@ export interface Component {
   /** the dev-define value of the option, max 100 characters for select or 4000 for input; or boolean for checkbox response; or RGB integer for color picker response. */
   value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
-  emoji?: Pick<Partial<Emoji>, 'id' | 'name' | 'animated'>;
+  emoji?: Partial<Emoji>;
   /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
@@ -872,6 +873,13 @@ export interface EmbedImage {
 }
 
 export interface EmbedVideo {
+  /**
+   * The name of the transformer of this object, used to tell it apart from {@link EmbedImage} as they have the same properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  '~transformer'?: 'embedVideo';
   url?: string;
   proxyUrl?: string;
   height?: number;
@@ -1540,6 +1548,10 @@ export interface MessageReference {
   guildId?: bigint;
   /** id of the originating message */
   messageId?: bigint;
+  /** Type of reference */
+  type?: DiscordMessageReferenceType;
+  /** When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message, default true */
+  failIfNotExists?: boolean;
 }
 
 export interface MessageSnapshot {
@@ -2174,7 +2186,7 @@ export interface Webhook {
   /** The bot/OAuth2 application that created this webhook */
   applicationId?: bigint;
   /** The guild of the channel that this webhook is following (returned for Channel Follower Webhooks) */
-  sourceGuild?: Partial<Guild>;
+  sourceGuild?: Pick<Guild, 'id' | 'name' | 'icon'>;
   /** The channel that this webhook is following (returned for Channel Follower Webhooks) */
   sourceChannel?: Partial<Channel>;
 }
