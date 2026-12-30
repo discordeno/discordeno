@@ -1,7 +1,7 @@
 /**
  * CREDIT: https://gist.github.com/enepomnyaschih/72c423f727d395eeaa09697058238727
  * Encodes a given Uint8Array, ArrayBuffer or string into RFC4648 base64 representation
- * @param data
+ * @param data - The data to encode
  */
 export function encode(data: Uint8Array | ArrayBuffer | string): string {
   const uint8 = typeof data === 'string' ? new TextEncoder().encode(data) : data instanceof Uint8Array ? data : new Uint8Array(data);
@@ -10,7 +10,7 @@ export function encode(data: Uint8Array | ArrayBuffer | string): string {
 
 /**
  * Encodes a given Uint8Array, ArrayBuffer or string into RFC4648 base64url representation
- * @param data The data to encode
+ * @param data - The data to encode
  * @returns The base64url encoded string
  */
 export function encodeBase64Url(data: Uint8Array | ArrayBuffer | string): string {
@@ -48,7 +48,7 @@ function _encode(data: Uint8Array, alpha: string[], skipPadding: boolean): strin
 /**
  * CREDIT: https://gist.github.com/enepomnyaschih/72c423f727d395eeaa09697058238727
  * Decodes RFC4648 base64 string into an Uint8Array
- * @param data
+ * @param data - The data to decode
  */
 export function decode(data: string): Uint8Array {
   if (data.length % 4 !== 0) {
@@ -77,7 +77,7 @@ export function decode(data: string): Uint8Array {
 
 /**
  * CREDIT: https://gist.github.com/enepomnyaschih/72c423f727d395eeaa09697058238727
- * @param charCode
+ * @param charCode - The character code
  */
 function getBase64Code(charCode: number): number {
   if (charCode >= base64codes.length) {

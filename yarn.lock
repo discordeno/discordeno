@@ -12,20 +12,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@biomejs/biome@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/biome@npm:2.6.7"
+"@biomejs/biome@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/biome@npm:2.6.12"
   dependencies:
-    "@biomejs/cli-android-arm64": "npm:2.6.7"
-    "@biomejs/cli-android-x64": "npm:2.6.7"
-    "@biomejs/cli-darwin-arm64": "npm:2.6.7"
-    "@biomejs/cli-darwin-x64": "npm:2.6.7"
-    "@biomejs/cli-linux-arm64": "npm:2.6.7"
-    "@biomejs/cli-linux-arm64-musl": "npm:2.6.7"
-    "@biomejs/cli-linux-x64": "npm:2.6.7"
-    "@biomejs/cli-linux-x64-musl": "npm:2.6.7"
-    "@biomejs/cli-win32-arm64": "npm:2.6.7"
-    "@biomejs/cli-win32-x64": "npm:2.6.7"
+    "@biomejs/cli-android-arm64": "npm:2.6.12"
+    "@biomejs/cli-android-x64": "npm:2.6.12"
+    "@biomejs/cli-darwin-arm64": "npm:2.6.12"
+    "@biomejs/cli-darwin-x64": "npm:2.6.12"
+    "@biomejs/cli-linux-arm64": "npm:2.6.12"
+    "@biomejs/cli-linux-arm64-musl": "npm:2.6.12"
+    "@biomejs/cli-linux-x64": "npm:2.6.12"
+    "@biomejs/cli-linux-x64-musl": "npm:2.6.12"
+    "@biomejs/cli-win32-arm64": "npm:2.6.12"
+    "@biomejs/cli-win32-x64": "npm:2.6.12"
   dependenciesMeta:
     "@biomejs/cli-android-arm64":
       optional: true
@@ -49,76 +49,76 @@ __metadata:
       optional: true
   bin:
     biome: bin/biome
-  checksum: 10c0/2ad0a8076ce352386dd14f6170eb1ddd8e9ef5b21d6b195a0b92e0a0216b541b85d51eb41432767d00f756c20c47960ca50c475369626117c9e4dc4d12174f91
+  checksum: 10c0/e291645f48265ca0d35732cc1a2398caeb32c65d50325936eb9865320319bcd9d57260929cbaa491950e15c5cd49724c92709f88842148831e07286a30fe54c2
   languageName: node
   linkType: hard
 
-"@biomejs/cli-android-arm64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-android-arm64@npm:2.6.7"
+"@biomejs/cli-android-arm64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-android-arm64@npm:2.6.12"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"@biomejs/cli-android-x64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-android-x64@npm:2.6.7"
+"@biomejs/cli-android-x64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-android-x64@npm:2.6.12"
   conditions: os=android & cpu=x64
   languageName: node
   linkType: hard
 
-"@biomejs/cli-darwin-arm64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-darwin-arm64@npm:2.6.7"
+"@biomejs/cli-darwin-arm64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-darwin-arm64@npm:2.6.12"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@biomejs/cli-darwin-x64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-darwin-x64@npm:2.6.7"
+"@biomejs/cli-darwin-x64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-darwin-x64@npm:2.6.12"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@biomejs/cli-linux-arm64-musl@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-linux-arm64-musl@npm:2.6.7"
+"@biomejs/cli-linux-arm64-musl@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-linux-arm64-musl@npm:2.6.12"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@biomejs/cli-linux-arm64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-linux-arm64@npm:2.6.7"
+"@biomejs/cli-linux-arm64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-linux-arm64@npm:2.6.12"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@biomejs/cli-linux-x64-musl@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-linux-x64-musl@npm:2.6.7"
+"@biomejs/cli-linux-x64-musl@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-linux-x64-musl@npm:2.6.12"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@biomejs/cli-linux-x64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-linux-x64@npm:2.6.7"
+"@biomejs/cli-linux-x64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-linux-x64@npm:2.6.12"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@biomejs/cli-win32-arm64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-win32-arm64@npm:2.6.7"
+"@biomejs/cli-win32-arm64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-win32-arm64@npm:2.6.12"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@biomejs/cli-win32-x64@npm:2.6.7":
-  version: 2.6.7
-  resolution: "@biomejs/cli-win32-x64@npm:2.6.7"
+"@biomejs/cli-win32-x64@npm:2.6.12":
+  version: 2.6.12
+  resolution: "@biomejs/cli-win32-x64@npm:2.6.12"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -134,23 +134,23 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@discordeno/bot@workspace:packages/bot"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@discordeno/gateway": "workspace:^"
     "@discordeno/rest": "workspace:^"
     "@discordeno/types": "workspace:^"
     "@discordeno/utils": "workspace:^"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/chai": "npm:^5.2.3"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     "@types/sinon": "npm:^22.0.2"
     c8: "npm:^12.0.0"
     chai: "npm:^6.3.0"
     mocha: "npm:^12.0.3"
     sinon: "npm:^22.1.0"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -159,14 +159,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@discordeno/gateway@workspace:packages/gateway"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@discordeno/types": "workspace:^"
     "@discordeno/utils": "workspace:^"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/chai": "npm:^5.2.3"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     "@types/sinon": "npm:^22.0.2"
     "@types/ws": "npm:^8.18.2"
     c8: "npm:^12.0.0"
@@ -174,9 +174,9 @@ __metadata:
     mocha: "npm:^12.0.3"
     sinon: "npm:^22.1.0"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
-    ws: "npm:^8.22.2"
+    ws: "npm:^8.23.4"
   languageName: unknown
   linkType: soft
 
@@ -184,15 +184,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@discordeno/rest@workspace:packages/rest"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@discordeno/types": "workspace:^"
     "@discordeno/utils": "workspace:^"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/chai": "npm:^5.2.3"
     "@types/chai-as-promised": "npm:^8.0.2"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     "@types/sinon": "npm:^22.0.2"
     c8: "npm:^12.0.0"
     chai: "npm:^6.3.0"
@@ -200,7 +200,7 @@ __metadata:
     mocha: "npm:^12.0.3"
     sinon: "npm:^22.1.0"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -209,15 +209,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@discordeno/types@workspace:packages/types"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     c8: "npm:^12.0.0"
     mocha: "npm:^12.0.3"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -226,20 +226,20 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@discordeno/utils@workspace:packages/utils"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@discordeno/types": "workspace:^"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/chai": "npm:^5.2.3"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     "@types/sinon": "npm:^22.0.2"
     c8: "npm:^12.0.0"
     chai: "npm:^6.3.0"
     mocha: "npm:^12.0.3"
     sinon: "npm:^22.1.0"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -445,6 +445,13 @@ __metadata:
   dependencies:
     minipass: "npm:^7.0.4"
   checksum: 10c0/c25b6dc1598790d5b55c0947a9b7d111cfa92594db5296c3b907e2f533c033666f692a3939eadac17b1c7c40d362d0b0635dc874cbfe3e70db7c2b07cc97a5d2
+  languageName: node
+  linkType: hard
+
+"@isaacs/nonrecursive-glob-match@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
+  checksum: 10c0/89f8535f3d8147649360de992f58fba2b0e97b687e18cdc16c5b34a6c52afff4f474d05c5a0b6411708614f368cf19c41b037d3a1c6c6821e02aee967d888e98
   languageName: node
   linkType: hard
 
@@ -777,106 +784,106 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc/core-darwin-arm64@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-darwin-arm64@npm:1.16.22"
+"@swc/core-darwin-arm64@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-darwin-arm64@npm:1.16.32"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@swc/core-darwin-x64@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-darwin-x64@npm:1.16.22"
+"@swc/core-darwin-x64@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-darwin-x64@npm:1.16.32"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@swc/core-linux-arm-gnueabihf@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-arm-gnueabihf@npm:1.16.22"
+"@swc/core-linux-arm-gnueabihf@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-arm-gnueabihf@npm:1.16.32"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@swc/core-linux-arm64-gnu@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-arm64-gnu@npm:1.16.22"
+"@swc/core-linux-arm64-gnu@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-arm64-gnu@npm:1.16.32"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@swc/core-linux-arm64-musl@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-arm64-musl@npm:1.16.22"
+"@swc/core-linux-arm64-musl@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-arm64-musl@npm:1.16.32"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@swc/core-linux-ppc64-gnu@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-ppc64-gnu@npm:1.16.22"
+"@swc/core-linux-ppc64-gnu@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-ppc64-gnu@npm:1.16.32"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@swc/core-linux-s390x-gnu@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-s390x-gnu@npm:1.16.22"
+"@swc/core-linux-s390x-gnu@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-s390x-gnu@npm:1.16.32"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@swc/core-linux-x64-gnu@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-x64-gnu@npm:1.16.22"
+"@swc/core-linux-x64-gnu@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-x64-gnu@npm:1.16.32"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@swc/core-linux-x64-musl@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-linux-x64-musl@npm:1.16.22"
+"@swc/core-linux-x64-musl@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-linux-x64-musl@npm:1.16.32"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@swc/core-win32-arm64-msvc@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-win32-arm64-msvc@npm:1.16.22"
+"@swc/core-win32-arm64-msvc@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-win32-arm64-msvc@npm:1.16.32"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@swc/core-win32-ia32-msvc@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-win32-ia32-msvc@npm:1.16.22"
+"@swc/core-win32-ia32-msvc@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-win32-ia32-msvc@npm:1.16.32"
   conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
-"@swc/core-win32-x64-msvc@npm:1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core-win32-x64-msvc@npm:1.16.22"
+"@swc/core-win32-x64-msvc@npm:1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core-win32-x64-msvc@npm:1.16.32"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@swc/core@npm:^1.16.22":
-  version: 1.16.22
-  resolution: "@swc/core@npm:1.16.22"
+"@swc/core@npm:^1.16.32":
+  version: 1.16.32
+  resolution: "@swc/core@npm:1.16.32"
   dependencies:
-    "@swc/core-darwin-arm64": "npm:1.16.22"
-    "@swc/core-darwin-x64": "npm:1.16.22"
-    "@swc/core-linux-arm-gnueabihf": "npm:1.16.22"
-    "@swc/core-linux-arm64-gnu": "npm:1.16.22"
-    "@swc/core-linux-arm64-musl": "npm:1.16.22"
-    "@swc/core-linux-ppc64-gnu": "npm:1.16.22"
-    "@swc/core-linux-s390x-gnu": "npm:1.16.22"
-    "@swc/core-linux-x64-gnu": "npm:1.16.22"
-    "@swc/core-linux-x64-musl": "npm:1.16.22"
-    "@swc/core-win32-arm64-msvc": "npm:1.16.22"
-    "@swc/core-win32-ia32-msvc": "npm:1.16.22"
-    "@swc/core-win32-x64-msvc": "npm:1.16.22"
+    "@swc/core-darwin-arm64": "npm:1.16.32"
+    "@swc/core-darwin-x64": "npm:1.16.32"
+    "@swc/core-linux-arm-gnueabihf": "npm:1.16.32"
+    "@swc/core-linux-arm64-gnu": "npm:1.16.32"
+    "@swc/core-linux-arm64-musl": "npm:1.16.32"
+    "@swc/core-linux-ppc64-gnu": "npm:1.16.32"
+    "@swc/core-linux-s390x-gnu": "npm:1.16.32"
+    "@swc/core-linux-x64-gnu": "npm:1.16.32"
+    "@swc/core-linux-x64-musl": "npm:1.16.32"
+    "@swc/core-win32-arm64-msvc": "npm:1.16.32"
+    "@swc/core-win32-ia32-msvc": "npm:1.16.32"
+    "@swc/core-win32-x64-msvc": "npm:1.16.32"
     "@swc/counter": "npm:^0.1.3"
     "@swc/types": "npm:^0.1.28"
   peerDependencies:
@@ -909,7 +916,7 @@ __metadata:
   peerDependenciesMeta:
     "@swc/helpers":
       optional: true
-  checksum: 10c0/1fecb6764b2b9ad3b5e5ce14fcc78ba8eb6226ef23e51df28f485f3ca207d9587732a61a4a4ec3c439e3fe80955128d9d4780f1976757b7d05f40d803f106781
+  checksum: 10c0/101ae72f2fd8aaf06553dfbe7ab79ed6a6f51a545b030f776ab5fd5e9f68fe4feead63a80db936e12e610b7c0ea1bca42fa0f356af82e7039e25500ae897f7ac
   languageName: node
   linkType: hard
 
@@ -946,44 +953,44 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turbo/darwin-64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/darwin-64@npm:2.11.11"
+"@turbo/darwin-64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/darwin-64@npm:2.11.17"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@turbo/darwin-arm64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/darwin-arm64@npm:2.11.11"
+"@turbo/darwin-arm64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/darwin-arm64@npm:2.11.17"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@turbo/linux-64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/linux-64@npm:2.11.11"
+"@turbo/linux-64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/linux-64@npm:2.11.17"
   conditions: (os=android | os=linux) & cpu=x64
   languageName: node
   linkType: hard
 
-"@turbo/linux-arm64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/linux-arm64@npm:2.11.11"
+"@turbo/linux-arm64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/linux-arm64@npm:2.11.17"
   conditions: (os=android | os=linux) & cpu=arm64
   languageName: node
   linkType: hard
 
-"@turbo/windows-64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/windows-64@npm:2.11.11"
+"@turbo/windows-64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/windows-64@npm:2.11.17"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@turbo/windows-arm64@npm:2.11.11":
-  version: 2.11.11
-  resolution: "@turbo/windows-arm64@npm:2.11.11"
+"@turbo/windows-arm64@npm:2.11.17":
+  version: 2.11.17
+  resolution: "@turbo/windows-arm64@npm:2.11.17"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
@@ -1053,12 +1060,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^26.6.6":
-  version: 26.6.6
-  resolution: "@types/node@npm:26.6.6"
+"@types/node@npm:^26.6.12":
+  version: 26.6.12
+  resolution: "@types/node@npm:26.6.12"
   dependencies:
     undici-types: "npm:~8.9.0"
-  checksum: 10c0/5cb63f644f6e85a257a9cd2403cbcbe196760e2a35fd3ec9fb8b5cff663e14cc832b198cc17b53f870a2e30900ed45a1fb3f53e6589aba26b8e8c484aa672053
+  checksum: 10c0/b14bf7f9c70115e5fb5d908e59546ec1573a3f04b3df49d49f35e1f439871361e52f585c7e4cb1c4d49e4246aa06f6909bce2570b63803eee13ccfa555786d31
   languageName: node
   linkType: hard
 
@@ -1264,13 +1271,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"balanced-match@npm:^1.0.0":
-  version: 1.0.2
-  resolution: "balanced-match@npm:1.0.2"
-  checksum: 10c0/9308baf0a7e4838a82bbfd11e01b1cb0f0cf2893bc1676c27c2a8c0e70cbae1c59120c3268517a8ae7fb6376b4639ef81ca22582611dbee4ed28df945134aaee
-  languageName: node
-  linkType: hard
-
 "balanced-match@npm:^4.0.2":
   version: 4.0.4
   resolution: "balanced-match@npm:4.0.4"
@@ -1313,21 +1313,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^2.0.2":
-  version: 2.1.8
-  resolution: "brace-expansion@npm:2.1.8"
-  dependencies:
-    balanced-match: "npm:^1.0.0"
-  checksum: 10c0/72e79fbb273a10ec3d01f45a09a4fb08344f1bac88477a1664401cd1b7730887e755a094b012a2487e3007ad73bef5fa54efb25aef389d7f41268cb137b857d8
-  languageName: node
-  linkType: hard
-
-"brace-expansion@npm:^5.0.5":
-  version: 5.0.5
-  resolution: "brace-expansion@npm:5.0.5"
+"brace-expansion@npm:^5.0.12, brace-expansion@npm:^5.0.8":
+  version: 5.0.13
+  resolution: "brace-expansion@npm:5.0.13"
   dependencies:
     balanced-match: "npm:^4.0.2"
-  checksum: 10c0/4d238e14ed4f5cc9c07285550a41cef23121ca08ba99fa9eb5b55b580dcb6bf868b8210aa10526bdc9f8dc97f33ca2a7259039c4cc131a93042beddb424c48e3
+  checksum: 10c0/80420a1d567db7fa3214e2d49cd28ff8aa89dbb9a889bf3e449372dd72cdcec5267b451a5ff6fcaec1dd8819a88fb3d682e01c63812a8220881e305852b07f60
   languageName: node
   linkType: hard
 
@@ -1491,13 +1482,13 @@ __metadata:
   linkType: hard
 
 "cross-spawn@npm:^7.0.0, cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10c0/053ea8b2135caff68a9e81470e845613e374e7309a47731e81639de3eaeb90c3d01af0e0b44d2ab9d50b43467223b88567dfeb3262db942dc063b9976718ffc1
+  checksum: 10c0/cecdc14aceff68436dd7472d0a64dc26c7e60bdd976089380c0ec2fccb8fe6ac31a9c4832f573f28b4b6e4c8c091baae8ea93ce4254ad26934b590cad26680d1
   languageName: node
   linkType: hard
 
@@ -1540,10 +1531,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "discordeno-monorepo@workspace:."
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     husky: "npm:^9.1.7"
-    lint-staged: "npm:^17.6.0"
-    turbo: "npm:^2.11.11"
+    lint-staged: "npm:^17.7.1"
+    turbo: "npm:^2.11.17"
     typedoc: "npm:^0.28.20"
     typedoc-plugin-markdown: "npm:^4.14.1"
     typescript: "npm:^6.0.3"
@@ -1554,22 +1545,22 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "discordeno@workspace:packages/discordeno"
   dependencies:
-    "@biomejs/biome": "npm:2.6.7"
+    "@biomejs/biome": "npm:2.6.12"
     "@discordeno/bot": "workspace:^"
     "@discordeno/gateway": "workspace:^"
     "@discordeno/rest": "workspace:^"
     "@discordeno/types": "workspace:^"
     "@discordeno/utils": "workspace:^"
     "@swc/cli": "npm:^0.8.2"
-    "@swc/core": "npm:^1.16.22"
+    "@swc/core": "npm:^1.16.32"
     "@types/chai": "npm:^5.2.3"
     "@types/mocha": "npm:^10.0.10"
-    "@types/node": "npm:^26.6.6"
+    "@types/node": "npm:^26.6.12"
     c8: "npm:^12.0.0"
     chai: "npm:^6.3.0"
     mocha: "npm:^12.0.3"
     tsconfig: "npm:*"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -1911,14 +1902,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^13.0.0, glob@npm:^13.0.6":
-  version: 13.0.6
-  resolution: "glob@npm:13.0.6"
+"glob@npm:^14.0.6":
+  version: 14.0.6
+  resolution: "glob@npm:14.0.6"
   dependencies:
-    minimatch: "npm:^10.2.2"
+    minimatch: "npm:^11.0.5"
     minipass: "npm:^7.1.3"
-    path-scurry: "npm:^2.0.2"
-  checksum: 10c0/269c236f11a9b50357fe7a8c6aadac667e01deb5242b19c84975628f05f4438d8ee1354bb62c5d6c10f37fd59911b54d7799730633a2786660d8c69f1d18120a
+    path-scurry: "npm:^3.0.0"
+  checksum: 10c0/5b8621a6a363abc630de0a542f0f8d0a919a0a5e154626b5fdf1e97425e8709783b0b27cc1eb9d65a5ce097db84e904fe50f8f1dc8c0579c49583c0ac30f8ac7
   languageName: node
   linkType: hard
 
@@ -2146,20 +2137,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lint-staged@npm:^17.6.0":
-  version: 17.6.0
-  resolution: "lint-staged@npm:17.6.0"
+"lint-staged@npm:^17.7.1":
+  version: 17.7.1
+  resolution: "lint-staged@npm:17.7.1"
   dependencies:
     picomatch: "npm:^4.0.7"
-    string-argv: "npm:^0.3.2"
-    tinyexec: "npm:^1.3.1"
+    string-argv: "npm:^0.4.0"
+    tinyexec: "npm:^1.4.0"
     yaml: "npm:^2.9.1"
   dependenciesMeta:
     yaml:
       optional: true
   bin:
     lint-staged: bin/lint-staged.js
-  checksum: 10c0/016905cebb46de70ff8de63db8527592d595709b31982f274677f252ac2037f2e446c92e0662ef6ba6a0dbf42e36324ae30df4d8b4cbc5032d219343cc306512
+  checksum: 10c0/a4bfb09642cdd77e2e3938fefc2664a94bb326887b158426fbc00dd5ec482257bd448e838ef5682c294b3aa40af021be90fdaa362df3053d85ef5e5c5944f377
   languageName: node
   linkType: hard
 
@@ -2264,21 +2255,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.2.2, minimatch@npm:^10.2.5":
-  version: 10.2.5
-  resolution: "minimatch@npm:10.2.5"
+"minimatch@npm:^10.2.5":
+  version: 10.2.6
+  resolution: "minimatch@npm:10.2.6"
   dependencies:
-    brace-expansion: "npm:^5.0.5"
-  checksum: 10c0/6bb058bd6324104b9ec2f763476a35386d05079c1f5fe4fbf1f324a25237cd4534d6813ecd71f48208f4e635c1221899bef94c3c89f7df55698fe373aaae20fd
+    brace-expansion: "npm:^5.0.8"
+  checksum: 10c0/4559a836243b98bd4d17ea9f7edae698717c76399eea7be374f3737f33164e4907f19e9726891ddeb122f750a5a7fa80d2ac43e851d6e5984dc4ff42ec127d3a
   languageName: node
   linkType: hard
 
-"minimatch@npm:^9.0.3":
-  version: 9.0.9
-  resolution: "minimatch@npm:9.0.9"
+"minimatch@npm:^11.0.5, minimatch@npm:^11.0.9":
+  version: 11.0.9
+  resolution: "minimatch@npm:11.0.9"
   dependencies:
-    brace-expansion: "npm:^2.0.2"
-  checksum: 10c0/0b6a58530dbb00361745aa6c8cffaba4c90f551afe7c734830bd95fd88ebf469dd7355a027824ea1d09e37181cfeb0a797fb17df60c15ac174303ac110eb7e86
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10c0/17c8b5caebaa8c1ecc1c6d58028d192f0e94ebe03976bb9f348920c107cde3185614f74543fe40dfc79ecf0bd74158b816633fc9a8f66da32c0d5327ecbb91e9
   languageName: node
   linkType: hard
 
@@ -2466,13 +2458,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "path-scurry@npm:2.0.2"
+"path-scurry@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "path-scurry@npm:3.0.0"
   dependencies:
     lru-cache: "npm:^11.0.0"
     minipass: "npm:^7.1.2"
-  checksum: 10c0/b35ad37cf6557a87fd057121ce2be7695380c9138d93e87ae928609da259ea0a170fac6f3ef1eb3ece8a068e8b7f2f3adf5bb2374cf4d4a57fe484954fcc9482
+  checksum: 10c0/3256223b51952732bc5460f574143d7d9904cd6d68fac3072906162c90e9f27fdf6f3fe812287e65a876f92d73c12a58368b28749ed07a58bdb04dc76f60a938
   languageName: node
   linkType: hard
 
@@ -2605,11 +2597,11 @@ __metadata:
   linkType: hard
 
 "semver@npm:^7.3.5, semver@npm:^7.3.8, semver@npm:^7.5.3, semver@npm:^7.6.0":
-  version: 7.7.4
-  resolution: "semver@npm:7.7.4"
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
   bin:
     semver: bin/semver.js
-  checksum: 10c0/5215ad0234e2845d4ea5bb9d836d42b03499546ddafb12075566899fc617f68794bb6f146076b6881d755de17d6c6cc73372555879ec7dce2c2feee947866ad2
+  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
   languageName: node
   linkType: hard
 
@@ -2702,10 +2694,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"string-argv@npm:^0.3.2":
-  version: 0.3.2
-  resolution: "string-argv@npm:0.3.2"
-  checksum: 10c0/75c02a83759ad1722e040b86823909d9a2fc75d15dd71ec4b537c3560746e33b5f5a07f7332d1e3f88319909f82190843aa2f0a0d8c8d591ec08e93d5b8dec82
+"string-argv@npm:^0.4.0":
+  version: 0.4.0
+  resolution: "string-argv@npm:0.4.0"
+  checksum: 10c0/73bd6f146bb2054e020f00863c37c53ac2c0f575910d69114f9ba15cc18f7d46912e0fa5bd08a178a7f624fdfdcb7c62b46af0b65df579efece9085307aaed19
   languageName: node
   linkType: hard
 
@@ -2856,10 +2848,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tinyexec@npm:^1.3.1":
-  version: 1.3.1
-  resolution: "tinyexec@npm:1.3.1"
-  checksum: 10c0/c590369cb3fa73cc18a3998caec8a00f9712d91309c881be3ac52b160fb2f80c7b1fbf3591858ab6abab47ad55385b0c86ec19982e32441a01f55298dab9ccd2
+"tinyexec@npm:^1.4.0":
+  version: 1.6.0
+  resolution: "tinyexec@npm:1.6.0"
+  checksum: 10c0/cd9b07f8a620e7bca73baf5afb4bbddb3e8c8472de52d80340f7e2fd2f52d63b1f8e0d2960e9756f246692bbcbb2afae5ab094192c527f8b6e9129ba9a65125c
   languageName: node
   linkType: hard
 
@@ -2890,9 +2882,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"tsx@npm:^4.23.15":
-  version: 4.23.15
-  resolution: "tsx@npm:4.23.15"
+"tsx@npm:^4.23.16":
+  version: 4.23.16
+  resolution: "tsx@npm:4.23.16"
   dependencies:
     esbuild: "npm:~0.28.0"
     fsevents: "npm:~2.3.3"
@@ -2901,20 +2893,20 @@ __metadata:
       optional: true
   bin:
     tsx: dist/cli.mjs
-  checksum: 10c0/3c5fc53e578da87d3a63565286b1ecbb0e01b9bb646daec1957294ef890d14f22cc67bb4b09b5daffab0e7ce0217b1e7645393feb0f524b1ddf26ae9595d7e75
+  checksum: 10c0/6ed1322e3ddcf7bbed66c8a70ae80fb7408a70611ac2b92211b6de0e23fc1c4baed1c82af5aac8b88541faa0a4961bd51c6b57582d6dac65e9c40cfe5a8fdfad
   languageName: node
   linkType: hard
 
-"turbo@npm:^2.11.11":
-  version: 2.11.11
-  resolution: "turbo@npm:2.11.11"
+"turbo@npm:^2.11.17":
+  version: 2.11.17
+  resolution: "turbo@npm:2.11.17"
   dependencies:
-    "@turbo/darwin-64": "npm:2.11.11"
-    "@turbo/darwin-arm64": "npm:2.11.11"
-    "@turbo/linux-64": "npm:2.11.11"
-    "@turbo/linux-arm64": "npm:2.11.11"
-    "@turbo/windows-64": "npm:2.11.11"
-    "@turbo/windows-arm64": "npm:2.11.11"
+    "@turbo/darwin-64": "npm:2.11.17"
+    "@turbo/darwin-arm64": "npm:2.11.17"
+    "@turbo/linux-64": "npm:2.11.17"
+    "@turbo/linux-arm64": "npm:2.11.17"
+    "@turbo/windows-64": "npm:2.11.17"
+    "@turbo/windows-arm64": "npm:2.11.17"
   dependenciesMeta:
     "@turbo/darwin-64":
       optional: true
@@ -2930,7 +2922,7 @@ __metadata:
       optional: true
   bin:
     turbo: bin/turbo
-  checksum: 10c0/f1dca8a1814c8f2df01cb774055549feaea66281606e69a6cf7ad216c8ac2f02e08a3ca7eeefe03c1b9c5be3f99b0608012b7299c779cd5ec930bf825804255c
+  checksum: 10c0/6f9204f8ca26645e6f08ad5a270c1cde73f90b226d4c45cdfc547bd304199d55017a9801d6d3f49f93ddf66a4241c79136e45e94bf855437e612cfeab96d5489
   languageName: node
   linkType: hard
 
@@ -3120,9 +3112,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^8.22.2":
-  version: 8.22.2
-  resolution: "ws@npm:8.22.2"
+"ws@npm:^8.23.4":
+  version: 8.23.4
+  resolution: "ws@npm:8.23.4"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -3131,7 +3123,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 10c0/77e7f9b2a4b790419bbc799b519a74e856ad0adb46ba0b22445f96d493ca6d4c8758643dc07f1de1f0609ed318bc329571d09a3e6b5327677b5ec31aca730a45
+  checksum: 10c0/81233c045521475503b5d7a36d60103bdafbdbb9640ef2c6413e1f11002cc0c88271ddfe0a0df1370e4d8d2021cffeaf25bab16c01eb4b7946f1b1ab0f31b836
   languageName: node
   linkType: hard
 

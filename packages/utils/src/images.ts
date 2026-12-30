@@ -11,22 +11,24 @@ export function formatImageUrl(url: string, size: ImageSize = 128, format?: Imag
   const animated = url.includes('/a_');
   format ??= animated ? 'gif' : 'webp';
 
-  return `${url}.${format}?size=${size}${animated && format === 'webp' ? '&animated=true' : ''}`;
+  return `${url}.${format}?size=${size}${animated && (format === 'webp' || format === 'avif') ? '&animated=true' : ''}`;
 }
 
 /**
  * Get the url for an emoji.
  *
- * @param emojiId The id of the emoji
- * @param animated Whether or not the emoji is animated
- * @param format The format of the image, defaults to png
+ * @param emojiId - The id of the emoji
+ * @param animated - Whether or not the emoji is animated
+ * @param format - The format of the image, defaults to png
  * @returns string
  *
  * @remarks
- * The animated parameter is used to specify the animated query parameter valid for webp images or to force the gif if the format is not set to webp.
+ * The animated parameter is used to specify the animated query parameter valid for webp and avif images or to force the gif if the format is not set to webp or avif.
  */
 export function emojiUrl(emojiId: BigString, animated = false, format: ImageFormat = 'png'): string {
-  return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? (format === 'webp' ? 'webp' : 'gif') : format}${animated && format === 'webp' ? '?animated=true' : ''}`;
+  const isAnimatedFormat = format === 'webp' || format === 'avif';
+
+  return `https://cdn.discordapp.com/emojis/${emojiId}.${animated ? (isAnimatedFormat ? format : 'gif') : format}${animated && isAnimatedFormat ? '?animated=true' : ''}`;
 }
 
 /**
@@ -72,10 +74,21 @@ export function displayAvatarUrl(userId: BigString, discriminator: string, avata
   return avatar ? avatarUrl(userId, avatar, options) : defaultAvatarUrl(userId, discriminator);
 }
 
-export function avatarDecorationUrl(avatarDecoration: BigString): string {
-  return `https://cdn.discordapp.com/avatar-decoration-presets/${
-    typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration)
-  }.png`;
+/**
+ * Builds a URL to a user's avatar decoration stored in the Discord CDN.
+ *
+ * @param avatarDecoration - The user's avatar decoration hash.
+ * @param options - The parameters for the building of the URL.
+ * @returns The user avatar decoration as an URL.
+ */
+export function avatarDecorationUrl(avatarDecoration: BigString, options?: ImageOptions): string {
+  return formatImageUrl(
+    `https://cdn.discordapp.com/avatar-decoration-presets/${
+      typeof avatarDecoration === 'string' ? avatarDecoration : iconBigintToHash(avatarDecoration)
+    }`,
+    options?.size ?? 128,
+    options?.format ?? 'png',
+  );
 }
 
 /**
@@ -286,11 +299,7 @@ export function applicationCoverUrl(applicationId: BigString, coverHash: BigStri
  */
 export function applicationAssetUrl(applicationId: BigString, assetId: BigString | undefined, options?: ImageOptions): string | undefined {
   return assetId
-    ? formatImageUrl(
-        `https://cdn.discordapp.com/app-icons/${applicationId}/${typeof assetId === 'string' ? assetId : iconBigintToHash(assetId)}`,
-        options?.size ?? 128,
-        options?.format,
-      )
+    ? formatImageUrl(`https://cdn.discordapp.com/app-assets/${applicationId}/${assetId}`, options?.size ?? 128, options?.format)
     : undefined;
 }
 
@@ -303,13 +312,7 @@ export function applicationAssetUrl(applicationId: BigString, assetId: BigString
  */
 export function stickerPackBannerUrl(bannerAssetId: BigString | undefined, options?: ImageOptions): string | undefined {
   return bannerAssetId
-    ? formatImageUrl(
-        `https://cdn.discordapp.com/app-assets/710982414301790216/store/${
-          typeof bannerAssetId === 'string' ? bannerAssetId : iconBigintToHash(bannerAssetId)
-        }`,
-        options?.size ?? 128,
-        options?.format,
-      )
+    ? formatImageUrl(`https://cdn.discordapp.com/app-assets/710982414301790216/store/${bannerAssetId}`, options?.size ?? 128, options?.format)
     : undefined;
 }
 
@@ -346,7 +349,7 @@ export function stickerUrl(stickerId: BigString | number, options?: ImageOptions
 export function teamIconUrl(teamId: BigString, iconHash: BigString | undefined, options?: ImageOptions): string | undefined {
   return iconHash
     ? formatImageUrl(
-        `https://cdn.discordapp.com/team-icons/${teamId}/store/${typeof iconHash === 'string' ? iconHash : iconBigintToHash(iconHash)}`,
+        `https://cdn.discordapp.com/team-icons/${teamId}/${typeof iconHash === 'string' ? iconHash : iconBigintToHash(iconHash)}`,
         options?.size ?? 128,
         options?.format,
       )

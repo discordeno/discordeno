@@ -56,6 +56,14 @@ export function transformEmbedToDiscordEmbed(bot: Bot, payload: Embed): DiscordE
           flags: payload.video.flags?.bitfield,
         }
       : undefined,
+    audio: payload.audio
+      ? {
+          url: payload.audio.url,
+          proxy_url: payload.audio.proxyUrl,
+          content_type: payload.audio.contentType,
+          description: payload.audio.description,
+        }
+      : undefined,
     provider: payload.provider,
     author: payload.author
       ? {

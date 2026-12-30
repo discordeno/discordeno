@@ -33,6 +33,7 @@ import type {
   DiscordGuildOnboardingPromptType,
   DiscordInteractionContextType,
   DiscordInviteType,
+  DiscordMessageReferenceType,
   DiscordPollLayoutType,
   DiscordScheduledEventRecurrenceRuleFrequency,
   DiscordScheduledEventRecurrenceRuleMonth,
@@ -55,8 +56,10 @@ import type {
   InteractionResponseTypes,
   InteractionTypes,
   Localization,
+  MenuActionItemStyles,
   MessageActivityTypes,
   MessageComponentTypes,
+  MessageFlags,
   MessageTypes,
   MfaLevels,
   OAuth2Scope,
@@ -79,6 +82,7 @@ import type {
   TargetTypes,
   TeamMembershipStates,
   TextStyles,
+  ThumbnailSizes,
   VerificationLevels,
   VideoQualityModes,
   WebhookTypes,
@@ -658,6 +662,17 @@ export interface Channel {
   }[];
 }
 
+export interface ChannelMention {
+  /** Id of the channel */
+  id: bigint;
+  /** Id of the guild containing the channel */
+  guildId: bigint;
+  /** The type of channel */
+  type: ChannelTypes;
+  /** The name of the channel */
+  name: string;
+}
+
 export interface ForumTag {
   /** The id of the tag */
   id: bigint;
@@ -731,8 +746,8 @@ export interface Component {
    * @default false
    */
   disabled?: boolean;
-  /** For different styles/colors of the buttons */
-  style?: ButtonStyles | TextStyles;
+  /** For different styles/colors of the buttons, text inputs and menu action items */
+  style?: ButtonStyles | TextStyles | MenuActionItemStyles;
   /**
    * Text that appears on the button
    *
@@ -741,15 +756,15 @@ export interface Component {
    */
   label?: string;
   /**
-   * The dev-define value of the option; or boolean for checkbox response.
+   * The dev-define value of the option; or boolean for checkbox response; or RGB integer for color picker response.
    *
    * @remarks
    * Maximum 100 characters for select or 4000 for input.
    */
-  value?: string | boolean;
+  value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
-  emoji?: Pick<Partial<Emoji>, 'id' | 'name' | 'animated'>;
-  /** optional url for link-style buttons that can navigate a user to the web. Only type 5 Link buttons can have a url */
+  emoji?: Partial<Emoji>;
+  /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
   channelTypes?: ChannelTypes[];
@@ -812,9 +827,14 @@ export interface Component {
   skuId?: bigint;
   /** Optional identifier for component */
   id?: number;
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
   accessory?: Component;
-  /** Text that will be displayed similar to a message */
+  /**
+   * Text that will be displayed similar to a message
+   *
+   * @remarks
+   * Up to 4000 characters
+   */
   content?: string;
   /** Alt text for the media */
   description?: string;
@@ -824,8 +844,8 @@ export interface Component {
    * @default false
    */
   spoiler?: boolean;
-  /** 1 to 10 media gallery items */
-  items?: MediaGalleryItem[];
+  /** 1 to 10 media gallery items or collapsible items */
+  items?: MediaGalleryItem[] | CollapsibleItem[];
   /**
    * Whether a visual divider should be displayed in the component.
    *
@@ -846,14 +866,19 @@ export interface Component {
   accentColor?: number;
   /** The name of the file. This field is ignored and provided by the API as part of the response */
   name?: string;
-  /** The size of the file in bytes. This field is ignored and provided by the API as part of the response */
-  size?: number;
+  /**
+   * The size of the file in bytes, or the {@link ThumbnailSizes | size} of the thumbnail
+   *
+   * @remarks
+   * For files, this field is ignored and provided by the API as part of the response.
+   */
+  size?: number | ThumbnailSizes;
   /** The component within the label */
   component?: Component;
   /** The text of the selected options */
   values?: string[];
-  /** Whether the checkbox is selected by default (Checkbox component). */
-  default?: boolean;
+  /** Whether the checkbox is selected by default (Checkbox component), or the color that is pre-selected when the modal opens (Color Picker component). */
+  default?: boolean | number;
   /** Resolved entities from selected options */
   resolved?: InteractionDataResolved;
   /**
@@ -874,6 +899,8 @@ export interface Component {
    * You are still responsible for validating the actual contents of the file.
    */
   fileTypes?: string[];
+  /** 1 to 8 overflow menu groups */
+  groups?: OverflowMenuGroup[];
 }
 
 export interface UnfurledMediaItem {
@@ -919,6 +946,28 @@ export interface MediaGalleryItem {
   spoiler?: boolean;
 }
 
+export interface CollapsibleItem {
+  /** Text displayed for the item */
+  label: string;
+  /** Text displayed below the label */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /** Components shown when the item is expanded */
+  components: Component[];
+}
+
+export interface OverflowMenuGroup {
+  /** Header text displayed above the group */
+  label?: string;
+  /** Menu Action Items */
+  components: Component[];
+}
+
 export interface ComponentDefaultValue {
   /** ID of a user, role, or channel */
   id: bigint;
@@ -932,6 +981,7 @@ export interface Embed {
   url?: string;
   image?: EmbedImage;
   video?: EmbedVideo;
+  audio?: EmbedAudio;
   title?: string;
   timestamp?: number;
   color?: number;
@@ -963,6 +1013,13 @@ export interface EmbedImage {
 }
 
 export interface EmbedVideo {
+  /**
+   * The name of the transformer of this object, used to tell it apart from {@link EmbedImage} as they have the same properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  '~transformer'?: 'embedVideo';
   url?: string;
   proxyUrl?: string;
   height?: number;
@@ -977,6 +1034,13 @@ export interface EmbedVideo {
    * @see {@link DiscordEmbedMediaFlags}
    */
   flags?: ToggleBitfield;
+}
+
+export interface EmbedAudio {
+  url?: string;
+  proxyUrl?: string;
+  contentType?: string;
+  description?: string;
 }
 
 export interface EmbedFooter {
@@ -1231,7 +1295,7 @@ export interface IntegrationApplication {
 }
 
 export interface IntegrationAccount {
-  id: bigint;
+  id: string;
   name: string;
 }
 
@@ -1529,15 +1593,27 @@ export interface Message {
   mentions?: User[];
   /** The type of channel the message was sent in. Only present when received from the gateway MESSAGE_CREATE event */
   channelType?: ChannelTypes;
-  /** Channels specifically mentioned in this message Note: Not all channel mentions in a message will appear in mention_channels. Only textual channels that are visible to everyone in a discoverable guild will ever be included. Only crossposted messages (via Channel Following) currently include mention_channels at all. If no mentions in the message meet these requirements, this field will not be sent. */
-  mentionedChannelIds?: bigint[];
+  /**
+   * Channels specifically mentioned in this message
+   *
+   * @remarks
+   * Note: Not all channel mentions in a message will appear in `mentionChannels`.
+   *
+   * Only textual channels that are visible to everyone in a discoverable guild will ever be included.
+   * Only crossposted messages (via Channel Following) currently include `mentionChannels` at all.
+   *
+   * If no mentions in the message meet these requirements, this field will not be sent.
+   */
+  mentionChannels?: ChannelMention[];
   /** Roles specifically mentioned in this message */
   mentionedRoleIds?: bigint[];
   /** Data showing the source of a crossposted channel follow add, pin or reply message */
   messageReference?: MessageReference;
   /**
    * The message associated with the `message_reference`
-   * Note: This field is only returned for messages with a `type` of `19` (REPLY). If the message is a reply but the `referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted.
+   *
+   * @remarks
+   * This field is only returned for messages with a `type` of `19` (REPLY), `21` (THREAD_STARTER_MESSAGE), or `23` (CONTEXT_MENU_COMMAND). If the message is one of these but the `referenced_message` field is not present, the backend did not attempt to fetch the message that was being replied to, so its state is unknown. If the field exists but is null, the referenced message was deleted or, for a `THREAD_STARTER_MESSAGE`, is unavailable to the requester.
    */
   referencedMessage?: Message;
   /** The message associated with the `message_reference`. This is a minimal subset of fields in a message (e.g. `author` is excluded.)  */
@@ -1559,6 +1635,8 @@ export interface Message {
   call?: MessageCall;
   /** The custom client-side theme shared via the message */
   sharedClientTheme?: SharedClientTheme;
+  /** The user who triggered this message if not the `author`, e.g. the user who added the bot for a bot join message */
+  actor?: User;
   /** Holds all the boolean values on this message. */
   bitfield?: ToggleBitfield;
   /** Whether this message has been published to subscribed channels (via Channel Following) */
@@ -1624,6 +1702,10 @@ export interface MessageReference {
   guildId?: bigint;
   /** id of the originating message */
   messageId?: bigint;
+  /** Type of reference */
+  type?: DiscordMessageReferenceType;
+  /** When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message, default true */
+  failIfNotExists?: boolean;
 }
 
 export interface MessageSnapshot {
@@ -2214,13 +2296,13 @@ export interface User {
   defaultAvatarUrl: string;
   /**
    * Get user's avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's avatar in formatted url
    */
   avatarUrl: (options?: ImageOptions) => string | undefined;
   /**
    * Get user's display avatar in formatted url
-   * @param options Image format options
+   * @param options - Image format options
    * @returns User's display avatar in formatted url
    */
   displayAvatarUrl: (options?: ImageOptions) => string;
@@ -2303,7 +2385,7 @@ export interface Webhook {
   /** The bot/OAuth2 application that created this webhook */
   applicationId?: bigint;
   /** The guild of the channel that this webhook is following (returned for Channel Follower Webhooks) */
-  sourceGuild?: Partial<Guild>;
+  sourceGuild?: Pick<Guild, 'id' | 'name' | 'icon'>;
   /** The channel that this webhook is following (returned for Channel Follower Webhooks) */
   sourceChannel?: Partial<Channel>;
 }

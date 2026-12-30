@@ -23,9 +23,12 @@ import type {
   DiscordChannel,
   DiscordChannelInfo,
   DiscordChannelInfoData,
+  DiscordChannelMention,
+  DiscordCollapsibleItem,
   DiscordCollectibles,
   DiscordDefaultReactionEmoji,
   DiscordEmbed,
+  DiscordEmbedAudio,
   DiscordEmbedAuthor,
   DiscordEmbedFooter,
   DiscordEmbedImage,
@@ -48,6 +51,7 @@ import type {
   DiscordInteraction,
   DiscordInteractionCallback,
   DiscordInteractionCallbackResponse,
+  DiscordInteractionData,
   DiscordInteractionDataOption,
   DiscordInteractionDataResolved,
   DiscordInteractionResource,
@@ -61,16 +65,23 @@ import type {
   DiscordMediaGalleryItem,
   DiscordMember,
   DiscordMessage,
+  DiscordMessageActivity,
   DiscordMessageCall,
   DiscordMessageComponent,
   DiscordMessageComponentFromModalInteractionResponse,
+  DiscordMessageInteraction,
   DiscordMessageInteractionMetadata,
   DiscordMessagePin,
+  DiscordMessageReference,
   DiscordMessageSnapshot,
   DiscordNameplate,
   DiscordOptionalAuditEntryInfo,
+  DiscordOverflowMenuGroup,
   DiscordPoll,
+  DiscordPollAnswer,
+  DiscordPollAnswerCount,
   DiscordPollMedia,
+  DiscordPollResult,
   DiscordPresenceUpdate,
   DiscordRole,
   DiscordRoleColors,
@@ -128,14 +139,29 @@ import {
 } from './transformers/automodActionExecution.js';
 import { transformAutoModerationRule, transformAutoModerationRuleTriggerMetadata } from './transformers/automodRule.js';
 import { transformAvatarDecorationData } from './transformers/avatarDecorationData.js';
-import { transformChannel, transformChannelInfo, transformChannelInfoData, transformForumTag } from './transformers/channel.js';
+import {
+  transformChannel,
+  transformChannelInfo,
+  transformChannelInfoData,
+  transformChannelMention,
+  transformForumTag,
+} from './transformers/channel.js';
 import {
   type ComponentTransformerExtra,
+  transformCollapsibleItem,
   transformComponent,
   transformMediaGalleryItem,
+  transformOverflowMenuGroup,
   transformUnfurledMediaItem,
 } from './transformers/component.js';
-import { transformEmbed, transformEmbedAuthor, transformEmbedFooter, transformEmbedImage, transformEmbedVideo } from './transformers/embed.js';
+import {
+  transformEmbed,
+  transformEmbedAudio,
+  transformEmbedAuthor,
+  transformEmbedFooter,
+  transformEmbedImage,
+  transformEmbedVideo,
+} from './transformers/embed.js';
 import { transformDefaultReactionEmoji, transformEmoji } from './transformers/emoji.js';
 import { transformEntitlement } from './transformers/entitlement.js';
 import { transformGatewayBot, transformSessionStartLimit } from './transformers/gatewayBot.js';
@@ -146,6 +172,7 @@ import {
   transformInteraction,
   transformInteractionCallback,
   transformInteractionCallbackResponse,
+  transformInteractionData,
   transformInteractionDataOption,
   transformInteractionDataResolved,
   transformInteractionResource,
@@ -161,14 +188,17 @@ import {
 import { transformMember } from './transformers/member.js';
 import {
   transformMessage,
+  transformMessageActivity,
   transformMessageCall,
+  transformMessageInteraction,
   transformMessageInteractionMetadata,
   transformMessagePin,
+  transformMessageReference,
   transformMessageSnapshot,
   transformSharedClientTheme,
 } from './transformers/message.js';
 import { transformGuildOnboarding, transformGuildOnboardingPrompt, transformGuildOnboardingPromptOption } from './transformers/onboarding.js';
-import { transformPoll, transformPollMedia } from './transformers/poll.js';
+import { transformPoll, transformPollAnswer, transformPollAnswerCount, transformPollMedia, transformPollResult } from './transformers/poll.js';
 import { transformPresence } from './transformers/presence.js';
 import { transformActivityAssetsToDiscordActivityAssets, transformActivityToDiscordActivity } from './transformers/reverse/activity.js';
 import { transformAllowedMentionsToDiscordAllowedMentions } from './transformers/reverse/allowedMentions.js';
@@ -178,8 +208,10 @@ import { transformApplicationCommandOptionToDiscordApplicationCommandOption } fr
 import { transformApplicationCommandOptionChoiceToDiscordApplicationCommandOptionChoice } from './transformers/reverse/applicationCommandOptionChoice.js';
 import { transformAttachmentToDiscordAttachment } from './transformers/reverse/attachment.js';
 import {
+  transformCollapsibleItemToDiscordCollapsibleItem,
   transformComponentToDiscordComponent,
   transformMediaGalleryItemToDiscordMediaGalleryItem,
+  transformOverflowMenuGroupToDiscordOverflowMenuGroup,
   transformUnfurledMediaItemToDiscordUnfurledMediaItem,
 } from './transformers/reverse/component.js';
 import { transformEmbedToDiscordEmbed } from './transformers/reverse/embed.js';
@@ -219,10 +251,13 @@ import type {
   Channel,
   ChannelInfo,
   ChannelInfoData,
+  ChannelMention,
+  CollapsibleItem,
   Collectibles,
   Component,
   DefaultReactionEmoji,
   Embed,
+  EmbedAudio,
   EmbedAuthor,
   EmbedFooter,
   EmbedImage,
@@ -245,6 +280,7 @@ import type {
   Interaction,
   InteractionCallback,
   InteractionCallbackResponse,
+  InteractionData,
   InteractionDataOption,
   InteractionDataResolved,
   InteractionResource,
@@ -258,14 +294,21 @@ import type {
   MediaGalleryItem,
   Member,
   Message,
+  MessageActivity,
   MessageCall,
+  MessageInteraction,
   MessageInteractionMetadata,
   MessagePin,
+  MessageReference,
   MessageSnapshot,
   Nameplate,
   OptionalAuditEntryInfo,
+  OverflowMenuGroup,
   Poll,
+  PollAnswer,
+  PollAnswerCount,
   PollMedia,
+  PollResult,
   PresenceUpdate,
   Role,
   RoleColors,
@@ -323,6 +366,8 @@ export type TransformerInformations = {
   channel: TransformerInformation<DiscordChannel, Channel, { guildId?: BigString }>;
   channelInfo: TransformerInformation<DiscordChannelInfo, ChannelInfo>;
   channelInfoData: TransformerInformation<DiscordChannelInfoData, ChannelInfoData>;
+  channelMention: TransformerInformation<DiscordChannelMention, ChannelMention>;
+  collapsibleItem: TransformerInformation<DiscordCollapsibleItem, CollapsibleItem, ComponentTransformerExtra>;
   collectibles: TransformerInformation<DiscordCollectibles, Collectibles>;
   component: TransformerInformation<
     DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse,
@@ -331,6 +376,7 @@ export type TransformerInformations = {
   >;
   defaultReactionEmoji: TransformerInformation<DiscordDefaultReactionEmoji, DefaultReactionEmoji>;
   embed: TransformerInformation<DiscordEmbed, Embed>;
+  embedAudio: TransformerInformation<DiscordEmbedAudio, EmbedAudio>;
   embedAuthor: TransformerInformation<DiscordEmbedAuthor, EmbedAuthor>;
   embedFooter: TransformerInformation<DiscordEmbedFooter, EmbedFooter>;
   embedImage: TransformerInformation<DiscordEmbedImage, EmbedImage>;
@@ -353,6 +399,7 @@ export type TransformerInformations = {
   interaction: TransformerInformation<DiscordInteraction, Interaction, { shardId?: number }>;
   interactionCallback: TransformerInformation<DiscordInteractionCallback, InteractionCallback>;
   interactionCallbackResponse: TransformerInformation<DiscordInteractionCallbackResponse, InteractionCallbackResponse, { shardId?: number }>;
+  interactionData: TransformerInformation<DiscordInteractionData, InteractionData, { shardId?: number; guildId?: BigString }>;
   interactionDataOption: TransformerInformation<DiscordInteractionDataOption, InteractionDataOption>;
   interactionDataResolved: TransformerInformation<DiscordInteractionDataResolved, InteractionDataResolved, { shardId?: number; guildId?: BigString }>;
   interactionResource: TransformerInformation<DiscordInteractionResource, InteractionResource, { shardId?: number }>;
@@ -366,13 +413,20 @@ export type TransformerInformations = {
   mediaGalleryItem: TransformerInformation<DiscordMediaGalleryItem, MediaGalleryItem>;
   member: TransformerInformation<DiscordMember, Member, { guildId?: BigString; userId?: BigString }>;
   message: TransformerInformation<DiscordMessage, Message, { shardId?: number }>;
+  messageActivity: TransformerInformation<DiscordMessageActivity, MessageActivity>;
   messageCall: TransformerInformation<DiscordMessageCall, MessageCall>;
+  messageInteraction: TransformerInformation<DiscordMessageInteraction, MessageInteraction, { guildId?: BigString; userId?: BigString }>;
   messageInteractionMetadata: TransformerInformation<DiscordMessageInteractionMetadata, MessageInteractionMetadata>;
   messagePin: TransformerInformation<DiscordMessagePin, MessagePin, { shardId?: number }>;
+  messageReference: TransformerInformation<DiscordMessageReference, MessageReference>;
   messageSnapshot: TransformerInformation<DiscordMessageSnapshot, MessageSnapshot, { shardId?: number }>;
   nameplate: TransformerInformation<DiscordNameplate, Nameplate>;
   optionalAuditEntryInfo: TransformerInformation<DiscordOptionalAuditEntryInfo, OptionalAuditEntryInfo>;
+  overflowMenuGroup: TransformerInformation<DiscordOverflowMenuGroup, OverflowMenuGroup, ComponentTransformerExtra>;
   poll: TransformerInformation<DiscordPoll, Poll>;
+  pollAnswer: TransformerInformation<DiscordPollAnswer, PollAnswer>;
+  pollResult: TransformerInformation<DiscordPollResult, PollResult>;
+  pollAnswerCount: TransformerInformation<DiscordPollAnswerCount, PollAnswerCount>;
   pollMedia: TransformerInformation<DiscordPollMedia, PollMedia>;
   presence: TransformerInformation<DiscordPresenceUpdate, PresenceUpdate>;
   role: TransformerInformation<DiscordRole, Role, { guildId?: BigString }>;
@@ -417,12 +471,14 @@ export type Transformers<TProps extends TransformersDesiredProperties, TBehavior
     applicationCommandOption: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOption) => DiscordApplicationCommandOption;
     applicationCommandOptionChoice: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOptionChoice) => DiscordApplicationCommandOptionChoice;
     attachment: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Attachment, TProps, TBehavior>) => DiscordAttachment;
+    collapsibleItem: (bot: Bot<TProps, TBehavior>, payload: CollapsibleItem) => DiscordCollapsibleItem;
     collectibles: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Collectibles, TProps, TBehavior>) => DiscordCollectibles;
     component: (bot: Bot<TProps, TBehavior>, payload: Component) => DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse;
     embed: (bot: Bot<TProps, TBehavior>, payload: Embed) => DiscordEmbed;
     mediaGalleryItem: (bot: Bot<TProps, TBehavior>, payload: MediaGalleryItem) => DiscordMediaGalleryItem;
     member: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Member, TProps, TBehavior>) => DiscordMember;
     nameplate: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Nameplate, TProps, TBehavior>) => DiscordNameplate;
+    overflowMenuGroup: (bot: Bot<TProps, TBehavior>, payload: OverflowMenuGroup) => DiscordOverflowMenuGroup;
     snowflake: (snowflake: BigString) => string;
     team: (bot: Bot<TProps, TBehavior>, payload: Team) => DiscordTeam;
     unfurledMediaItem: (bot: Bot<TProps, TBehavior>, payload: UnfurledMediaItem) => DiscordUnfurledMediaItem;
@@ -438,125 +494,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
 ): Transformers<TProps, TBehavior> {
   const _options = options as RecursivePartial<Transformers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>>;
 
-  return {
-    customizers: {
-      activity: _options.customizers?.activity ?? defaultCustomizer,
-      activityAssets: _options.customizers?.activityAssets ?? defaultCustomizer,
-      activityEmoji: _options.customizers?.activityEmoji ?? defaultCustomizer,
-      activityInstance: _options.customizers?.activityInstance ?? defaultCustomizer,
-      activityLocation: _options.customizers?.activityLocation ?? defaultCustomizer,
-      application: _options.customizers?.application ?? defaultCustomizer,
-      applicationCommand: _options.customizers?.applicationCommand ?? defaultCustomizer,
-      applicationCommandOption: _options.customizers?.applicationCommandOption ?? defaultCustomizer,
-      applicationCommandOptionChoice: _options.customizers?.applicationCommandOptionChoice ?? defaultCustomizer,
-      applicationCommandPermissions: _options.customizers?.applicationCommandPermissions ?? defaultCustomizer,
-      attachment: _options.customizers?.attachment ?? defaultCustomizer,
-      auditLogEntry: _options.customizers?.auditLogEntry ?? defaultCustomizer,
-      autoModerationAction: _options.customizers?.autoModerationAction ?? defaultCustomizer,
-      autoModerationActionExecution: _options.customizers?.autoModerationActionExecution ?? defaultCustomizer,
-      autoModerationActionMetadata: _options.customizers?.autoModerationActionMetadata ?? defaultCustomizer,
-      autoModerationRule: _options.customizers?.autoModerationRule ?? defaultCustomizer,
-      autoModerationRuleTriggerMetadata: _options.customizers?.autoModerationRuleTriggerMetadata ?? defaultCustomizer,
-      avatarDecorationData: _options.customizers?.avatarDecorationData ?? defaultCustomizer,
-      channel: _options.customizers?.channel ?? defaultCustomizer,
-      channelInfo: _options.customizers?.channelInfo ?? defaultCustomizer,
-      channelInfoData: _options.customizers?.channelInfoData ?? defaultCustomizer,
-      collectibles: _options.customizers?.collectibles ?? defaultCustomizer,
-      component: _options.customizers?.component ?? defaultCustomizer,
-      defaultReactionEmoji: _options.customizers?.defaultReactionEmoji ?? defaultCustomizer,
-      embed: _options.customizers?.embed ?? defaultCustomizer,
-      embedAuthor: _options.customizers?.embedAuthor ?? defaultCustomizer,
-      embedFooter: _options.customizers?.embedFooter ?? defaultCustomizer,
-      embedImage: _options.customizers?.embedImage ?? defaultCustomizer,
-      embedVideo: _options.customizers?.embedVideo ?? defaultCustomizer,
-      emoji: _options.customizers?.emoji ?? defaultCustomizer,
-      entitlement: _options.customizers?.entitlement ?? defaultCustomizer,
-      forumTag: _options.customizers?.forumTag ?? defaultCustomizer,
-      gatewayBot: _options.customizers?.gatewayBot ?? defaultCustomizer,
-      guild: _options.customizers?.guild ?? defaultCustomizer,
-      guildApplicationCommandPermissions: _options.customizers?.guildApplicationCommandPermissions ?? defaultCustomizer,
-      guildOnboarding: _options.customizers?.guildOnboarding ?? defaultCustomizer,
-      guildOnboardingPrompt: _options.customizers?.guildOnboardingPrompt ?? defaultCustomizer,
-      guildOnboardingPromptOption: _options.customizers?.guildOnboardingPromptOption ?? defaultCustomizer,
-      incidentsData: _options.customizers?.incidentsData ?? defaultCustomizer,
-      integration: _options.customizers?.integration ?? defaultCustomizer,
-      integrationAccount: _options.customizers?.integrationAccount ?? defaultCustomizer,
-      integrationApplication: _options.customizers?.integrationApplication ?? defaultCustomizer,
-      interaction: _options.customizers?.interaction ?? defaultCustomizer,
-      interactionCallback: _options.customizers?.interactionCallback ?? defaultCustomizer,
-      interactionCallbackResponse: _options.customizers?.interactionCallbackResponse ?? defaultCustomizer,
-      interactionDataOption: _options.customizers?.interactionDataOption ?? defaultCustomizer,
-      interactionDataResolved: _options.customizers?.interactionDataResolved ?? defaultCustomizer,
-      interactionResource: _options.customizers?.interactionResource ?? defaultCustomizer,
-      invite: _options.customizers?.invite ?? defaultCustomizer,
-      inviteStageInstance: _options.customizers?.inviteStageInstance ?? defaultCustomizer,
-      lobby: _options.customizers?.lobby ?? defaultCustomizer,
-      lobbyMember: _options.customizers?.lobbyMember ?? defaultCustomizer,
-      lobbyMessage: _options.customizers?.lobbyMessage ?? defaultCustomizer,
-      lobbyMessageLobbyMember: _options.customizers?.lobbyMessageLobbyMember ?? defaultCustomizer,
-      lobbyInvite: _options.customizers?.lobbyInvite ?? defaultCustomizer,
-      mediaGalleryItem: _options.customizers?.mediaGalleryItem ?? defaultCustomizer,
-      member: _options.customizers?.member ?? defaultCustomizer,
-      message: _options.customizers?.message ?? defaultCustomizer,
-      messageCall: _options.customizers?.messageCall ?? defaultCustomizer,
-      messageInteractionMetadata: _options.customizers?.messageInteractionMetadata ?? defaultCustomizer,
-      messagePin: _options.customizers?.messagePin ?? defaultCustomizer,
-      messageSnapshot: _options.customizers?.messageSnapshot ?? defaultCustomizer,
-      nameplate: _options.customizers?.nameplate ?? defaultCustomizer,
-      optionalAuditEntryInfo: _options.customizers?.optionalAuditEntryInfo ?? defaultCustomizer,
-      poll: _options.customizers?.poll ?? defaultCustomizer,
-      pollMedia: _options.customizers?.pollMedia ?? defaultCustomizer,
-      presence: _options.customizers?.presence ?? defaultCustomizer,
-      role: _options.customizers?.role ?? defaultCustomizer,
-      roleColors: _options.customizers?.roleColors ?? defaultCustomizer,
-      scheduledEvent: _options.customizers?.scheduledEvent ?? defaultCustomizer,
-      scheduledEventRecurrenceRule: _options.customizers?.scheduledEventRecurrenceRule ?? defaultCustomizer,
-      sessionStartLimit: _options.customizers?.sessionStartLimit ?? defaultCustomizer,
-      sharedClientTheme: _options.customizers?.sharedClientTheme ?? defaultCustomizer,
-      sku: _options.customizers?.sku ?? defaultCustomizer,
-      soundboardSound: _options.customizers?.soundboardSound ?? defaultCustomizer,
-      stageInstance: _options.customizers?.stageInstance ?? defaultCustomizer,
-      sticker: _options.customizers?.sticker ?? defaultCustomizer,
-      stickerPack: _options.customizers?.stickerPack ?? defaultCustomizer,
-      subscription: _options.customizers?.subscription ?? defaultCustomizer,
-      team: _options.customizers?.team ?? defaultCustomizer,
-      teamMember: _options.customizers?.teamMember ?? defaultCustomizer,
-      template: _options.customizers?.template ?? defaultCustomizer,
-      threadMember: _options.customizers?.threadMember ?? defaultCustomizer,
-      threadMemberGuildCreate: _options.customizers?.threadMemberGuildCreate ?? defaultCustomizer,
-      unfurledMediaItem: _options.customizers?.unfurledMediaItem ?? defaultCustomizer,
-      user: _options.customizers?.user ?? defaultCustomizer,
-      userPrimaryGuild: _options.customizers?.userPrimaryGuild ?? defaultCustomizer,
-      voiceRegion: _options.customizers?.voiceRegion ?? defaultCustomizer,
-      voiceState: _options.customizers?.voiceState ?? defaultCustomizer,
-      webhook: _options.customizers?.webhook ?? defaultCustomizer,
-      welcomeScreen: _options.customizers?.welcomeScreen ?? defaultCustomizer,
-      welcomeScreenChannel: _options.customizers?.welcomeScreenChannel ?? defaultCustomizer,
-      guildWidget: _options.customizers?.guildWidget ?? defaultCustomizer,
-      guildWidgetSettings: _options.customizers?.guildWidgetSettings ?? defaultCustomizer,
-    },
-    desiredProperties: createDesiredPropertiesObject(_options.desiredProperties ?? {}),
-    reverse: {
-      activity: _options.reverse?.activity ?? transformActivityToDiscordActivity,
-      activityAssets: _options.reverse?.activityAssets ?? transformActivityAssetsToDiscordActivityAssets,
-      allowedMentions: _options.reverse?.allowedMentions ?? transformAllowedMentionsToDiscordAllowedMentions,
-      application: _options.reverse?.application ?? transformApplicationToDiscordApplication,
-      applicationCommand: _options.reverse?.applicationCommand ?? transformApplicationCommandToDiscordApplicationCommand,
-      applicationCommandOption: _options.reverse?.applicationCommandOption ?? transformApplicationCommandOptionToDiscordApplicationCommandOption,
-      applicationCommandOptionChoice:
-        _options.reverse?.applicationCommandOptionChoice ?? transformApplicationCommandOptionChoiceToDiscordApplicationCommandOptionChoice,
-      attachment: _options.reverse?.attachment ?? transformAttachmentToDiscordAttachment,
-      collectibles: _options.reverse?.collectibles ?? transformCollectiblesToDiscordCollectibles,
-      component: _options.reverse?.component ?? transformComponentToDiscordComponent,
-      embed: _options.reverse?.embed ?? transformEmbedToDiscordEmbed,
-      mediaGalleryItem: _options.reverse?.mediaGalleryItem ?? transformMediaGalleryItemToDiscordMediaGalleryItem,
-      member: _options.reverse?.member ?? transformMemberToDiscordMember,
-      nameplate: _options.reverse?.nameplate ?? transformNameplateToDiscordNameplate,
-      snowflake: _options.reverse?.snowflake ?? bigintToSnowflake,
-      team: _options.reverse?.team ?? transformTeamToDiscordTeam,
-      unfurledMediaItem: _options.reverse?.unfurledMediaItem ?? transformUnfurledMediaItemToDiscordUnfurledMediaItem,
-      user: _options.reverse?.user ?? transformUserToDiscordUser,
-    },
+  const transformers = {
     activity: _options.activity ?? transformActivity,
     activityAssets: _options.activityAssets ?? transformActivityAssets,
     activityEmoji: _options.activityEmoji ?? transformActivityEmoji,
@@ -578,10 +516,13 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     channel: _options.channel ?? transformChannel,
     channelInfo: _options.channelInfo ?? transformChannelInfo,
     channelInfoData: _options.channelInfoData ?? transformChannelInfoData,
+    channelMention: _options.channelMention ?? transformChannelMention,
+    collapsibleItem: _options.collapsibleItem ?? transformCollapsibleItem,
     collectibles: _options.collectibles ?? transformCollectibles,
     component: _options.component ?? transformComponent,
     defaultReactionEmoji: _options.defaultReactionEmoji ?? transformDefaultReactionEmoji,
     embed: _options.embed ?? transformEmbed,
+    embedAudio: _options.embedAudio ?? transformEmbedAudio,
     embedAuthor: _options.embedAuthor ?? transformEmbedAuthor,
     embedFooter: _options.embedFooter ?? transformEmbedFooter,
     embedImage: _options.embedImage ?? transformEmbedImage,
@@ -595,6 +536,8 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     guildOnboarding: _options.guildOnboarding ?? transformGuildOnboarding,
     guildOnboardingPrompt: _options.guildOnboardingPrompt ?? transformGuildOnboardingPrompt,
     guildOnboardingPromptOption: _options.guildOnboardingPromptOption ?? transformGuildOnboardingPromptOption,
+    guildWidget: _options.guildWidget ?? transformGuildWidget,
+    guildWidgetSettings: _options.guildWidgetSettings ?? transformGuildWidgetSettings,
     incidentsData: _options.incidentsData ?? transformIncidentsData,
     integration: _options.integration ?? transformIntegration,
     integrationAccount: _options.integrationAccount ?? transformIntegrationAccount,
@@ -602,27 +545,35 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     interaction: _options.interaction ?? transformInteraction,
     interactionCallback: _options.interactionCallback ?? transformInteractionCallback,
     interactionCallbackResponse: _options.interactionCallbackResponse ?? transformInteractionCallbackResponse,
+    interactionData: _options.interactionData ?? transformInteractionData,
     interactionDataOption: _options.interactionDataOption ?? transformInteractionDataOption,
     interactionDataResolved: _options.interactionDataResolved ?? transformInteractionDataResolved,
     interactionResource: _options.interactionResource ?? transformInteractionResource,
     invite: _options.invite ?? transformInvite,
     inviteStageInstance: _options.inviteStageInstance ?? transformInviteStageInstance,
     lobby: _options.lobby ?? transformLobby,
+    lobbyInvite: _options.lobbyInvite ?? transformLobbyInvite,
     lobbyMember: _options.lobbyMember ?? transformLobbyMember,
     lobbyMessage: _options.lobbyMessage ?? transformLobbyMessage,
     lobbyMessageLobbyMember: _options.lobbyMessageLobbyMember ?? transformLobbyMessageLobbyMember,
-    lobbyInvite: _options.lobbyInvite ?? transformLobbyInvite,
     mediaGalleryItem: _options.mediaGalleryItem ?? transformMediaGalleryItem,
     member: _options.member ?? transformMember,
     message: _options.message ?? transformMessage,
+    messageActivity: _options.messageActivity ?? transformMessageActivity,
     messageCall: _options.messageCall ?? transformMessageCall,
+    messageInteraction: _options.messageInteraction ?? transformMessageInteraction,
     messageInteractionMetadata: _options.messageInteractionMetadata ?? transformMessageInteractionMetadata,
     messagePin: _options.messagePin ?? transformMessagePin,
+    messageReference: _options.messageReference ?? transformMessageReference,
     messageSnapshot: _options.messageSnapshot ?? transformMessageSnapshot,
     nameplate: _options.nameplate ?? transformNameplate,
     optionalAuditEntryInfo: _options.optionalAuditEntryInfo ?? transformOptionalAuditEntryInfo,
+    overflowMenuGroup: _options.overflowMenuGroup ?? transformOverflowMenuGroup,
     poll: _options.poll ?? transformPoll,
+    pollAnswer: _options.pollAnswer ?? transformPollAnswer,
+    pollAnswerCount: _options.pollAnswerCount ?? transformPollAnswerCount,
     pollMedia: _options.pollMedia ?? transformPollMedia,
+    pollResult: _options.pollResult ?? transformPollResult,
     presence: _options.presence ?? transformPresence,
     role: _options.role ?? transformRole,
     roleColors: _options.roleColors ?? transformRoleColors,
@@ -632,7 +583,6 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     sharedClientTheme: _options.sharedClientTheme ?? transformSharedClientTheme,
     sku: _options.sku ?? transformSku,
     soundboardSound: _options.soundboardSound ?? transformSoundboardSound,
-    snowflake: _options.snowflake ?? snowflakeToBigint,
     stageInstance: _options.stageInstance ?? transformStageInstance,
     sticker: _options.sticker ?? transformSticker,
     stickerPack: _options.stickerPack ?? transformStickerPack,
@@ -650,17 +600,49 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     webhook: _options.webhook ?? transformWebhook,
     welcomeScreen: _options.welcomeScreen ?? transformWelcomeScreen,
     welcomeScreenChannel: _options.welcomeScreenChannel ?? transformWelcomeScreenChannel,
-    guildWidget: _options.guildWidget ?? transformGuildWidget,
-    guildWidgetSettings: _options.guildWidgetSettings ?? transformGuildWidgetSettings,
+  } satisfies TransformerFunctions<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>;
+
+  const customizers = Object.fromEntries(
+    Object.keys(transformers).map((key) => [key, _options.customizers?.[key as keyof TransformerInformations] ?? defaultCustomizer]),
+  ) as TransformerCustomizers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>;
+
+  return {
+    customizers,
+    desiredProperties: createDesiredPropertiesObject(_options.desiredProperties ?? {}),
+    reverse: {
+      activity: _options.reverse?.activity ?? transformActivityToDiscordActivity,
+      activityAssets: _options.reverse?.activityAssets ?? transformActivityAssetsToDiscordActivityAssets,
+      allowedMentions: _options.reverse?.allowedMentions ?? transformAllowedMentionsToDiscordAllowedMentions,
+      application: _options.reverse?.application ?? transformApplicationToDiscordApplication,
+      applicationCommand: _options.reverse?.applicationCommand ?? transformApplicationCommandToDiscordApplicationCommand,
+      applicationCommandOption: _options.reverse?.applicationCommandOption ?? transformApplicationCommandOptionToDiscordApplicationCommandOption,
+      applicationCommandOptionChoice:
+        _options.reverse?.applicationCommandOptionChoice ?? transformApplicationCommandOptionChoiceToDiscordApplicationCommandOptionChoice,
+      attachment: _options.reverse?.attachment ?? transformAttachmentToDiscordAttachment,
+      collapsibleItem: _options.reverse?.collapsibleItem ?? transformCollapsibleItemToDiscordCollapsibleItem,
+      collectibles: _options.reverse?.collectibles ?? transformCollectiblesToDiscordCollectibles,
+      component: _options.reverse?.component ?? transformComponentToDiscordComponent,
+      embed: _options.reverse?.embed ?? transformEmbedToDiscordEmbed,
+      mediaGalleryItem: _options.reverse?.mediaGalleryItem ?? transformMediaGalleryItemToDiscordMediaGalleryItem,
+      member: _options.reverse?.member ?? transformMemberToDiscordMember,
+      nameplate: _options.reverse?.nameplate ?? transformNameplateToDiscordNameplate,
+      overflowMenuGroup: _options.reverse?.overflowMenuGroup ?? transformOverflowMenuGroupToDiscordOverflowMenuGroup,
+      snowflake: _options.reverse?.snowflake ?? bigintToSnowflake,
+      team: _options.reverse?.team ?? transformTeamToDiscordTeam,
+      unfurledMediaItem: _options.reverse?.unfurledMediaItem ?? transformUnfurledMediaItemToDiscordUnfurledMediaItem,
+      user: _options.reverse?.user ?? transformUserToDiscordUser,
+    },
+    snowflake: _options.snowflake ?? snowflakeToBigint,
+    ...transformers,
   } satisfies Transformers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey> as unknown as Transformers<TProps, TBehavior>;
 }
 
 /**
  * Information about a transformer including its payload and transformed types.
  *
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
   payload: TPayload;
@@ -671,11 +653,11 @@ export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
 /**
  * A function that transforms a payload from Discord into a desired format.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for transformation.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
 export type TransformerFunction<
   TProps extends TransformersDesiredProperties,
@@ -697,8 +679,8 @@ export type TransformerFunction<
 /**
  * A collection of transformer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerFunctions<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerFunction<
@@ -713,11 +695,11 @@ export type TransformerFunctions<TProps extends TransformersDesiredProperties, T
 /**
  * A function that customizes the transformed object after the initial transformation.
  *
- * @template TProps - The desired properties for the transformer.
- * @template TBehavior - The behavior for handling desired properties.
- * @template TPayload - The type of the payload received from Discord.
- * @template TTransformed - The type of the transformed object returned by the transformer.
- * @template TExtra - Additional extra information that might be needed for customization.
+ * @typeParam TProps - The desired properties for the transformer.
+ * @typeParam TBehavior - The behavior for handling desired properties.
+ * @typeParam TPayload - The type of the payload received from Discord.
+ * @typeParam TTransformed - The type of the transformed object returned by the transformer.
+ * @typeParam TExtra - Additional extra information that might be needed for customization.
  */
 export type TransformerCustomizerFunction<
   TProps extends TransformersDesiredProperties,
@@ -745,8 +727,8 @@ export type TransformerCustomizerFunction<
 /**
  * A collection of transformer customizer functions for various Discord entities.
  *
- * @template TProps - The desired properties for the transformers.
- * @template TBehavior - The behavior for handling desired properties.
+ * @typeParam TProps - The desired properties for the transformers.
+ * @typeParam TBehavior - The behavior for handling desired properties.
  */
 export type TransformerCustomizers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
   [K in keyof TransformerInformations]: TransformerCustomizerFunction<
@@ -761,7 +743,7 @@ export type TransformerCustomizers<TProps extends TransformersDesiredProperties,
 /**
  * Converting BigString properties in T to bigint, leaving other properties unchanged.
  *
- * @template T - The object type to transform.
+ * @typeParam T - The object type to transform.
  */
 export type BigStringsToBigints<T> = {
   [K in keyof T]: BigString extends T[K] ? bigint : T[K];
@@ -770,7 +752,7 @@ export type BigStringsToBigints<T> = {
 /**
  * Calls a transformer customizer function with the provided parameters.
  *
- * @template TInfo - The key of the transformer information to use.
+ * @typeParam TInfo - The key of the transformer information to use.
  * @param customizer - The key of the transformer information to use.
  * @param bot - The bot instance.
  * @param payload - The original payload from Discord.

@@ -44,6 +44,8 @@ export interface ExecuteWebhook {
    * @remarks
    * When `false` a message that is not saved does not return an error.
    *
+   * Treated as `true` when the request includes file attachments or uses an interaction token.
+   *
    * @default false
    */
   wait?: boolean;

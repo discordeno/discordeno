@@ -13,7 +13,7 @@ import { createTransformers, type TransformerInformations, type Transformers } f
 /**
  * Create a bot object that will maintain the rest and gateway connection.
  *
- * @param options Configurations options used to manage this bot.
+ * @param options - Configurations options used to manage this bot.
  * @returns Bot
  */
 

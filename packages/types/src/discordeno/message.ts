@@ -123,7 +123,7 @@ export interface DiscordenoSharedClientTheme {
   baseTheme?: DiscordBaseTheme | null;
 }
 
-/** https://docs.discord.com/developers/resources/channel#get-channel-messages-query-string-params */
+/** https://docs.discord.com/developers/resources/message#get-channel-messages-query-string-params */
 export interface GetMessagesLimit {
   /**
    * Max number of messages to return
@@ -136,25 +136,25 @@ export interface GetMessagesLimit {
   limit?: number;
 }
 
-/** https://docs.discord.com/developers/resources/channel#get-channel-messages-query-string-params */
+/** https://docs.discord.com/developers/resources/message#get-channel-messages-query-string-params */
 export interface GetMessagesAround extends GetMessagesLimit {
   /** Get messages around this message id */
   around?: BigString;
 }
 
-/** https://docs.discord.com/developers/resources/channel#get-channel-messages-query-string-params */
+/** https://docs.discord.com/developers/resources/message#get-channel-messages-query-string-params */
 export interface GetMessagesBefore extends GetMessagesLimit {
   /** Get messages before this message id */
   before?: BigString;
 }
 
-/** https://docs.discord.com/developers/resources/channel#get-channel-messages-query-string-params */
+/** https://docs.discord.com/developers/resources/message#get-channel-messages-query-string-params */
 export interface GetMessagesAfter extends GetMessagesLimit {
   /** Get messages after this message id */
   after?: BigString;
 }
 
-/** https://docs.discord.com/developers/resources/channel#get-channel-messages-query-string-params */
+/** https://docs.discord.com/developers/resources/message#get-channel-messages-query-string-params */
 export type GetMessagesOptions = GetMessagesAfter | GetMessagesBefore | GetMessagesAround | GetMessagesLimit;
 
 /** https://docs.discord.com/developers/resources/message#search-guild-messages-query-string-params */
@@ -303,7 +303,7 @@ export interface SearchGuildMessagesOptions {
    * Maximum 100.
    */
   mentionsRoleId?: BigString[];
-  /** Filter messages by whether they do or do not mention @everyone */
+  /** Filter messages by whether they do or do not mention \@everyone */
   mentionEveryone?: boolean;
   /**
    * Filter messages that reply to these users
@@ -443,7 +443,7 @@ export interface GetReactions {
   limit?: number;
 }
 
-/** https://docs.discord.com/developers/resources/channel#edit-message-json/form-params */
+/** https://docs.discord.com/developers/resources/message#edit-message-json/form-params */
 export interface EditMessage {
   /**
    * The new message contents

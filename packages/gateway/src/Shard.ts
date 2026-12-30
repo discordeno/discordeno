@@ -1,18 +1,13 @@
 import { createInflate, createZstdDecompress, type Inflate, inflateSync, type ZstdDecompress, constants as zlibConstants } from 'node:zlib';
-import type { DiscordGatewayPayload, DiscordHello, DiscordReady, DiscordUpdatePresence } from '@discordeno/types';
-import { GatewayCloseEventCodes, GatewayOpcodes } from '@discordeno/types';
+import type { DiscordGatewayPayload, DiscordHello, DiscordIdentify, DiscordReady, DiscordResume, DiscordUpdatePresence } from '@discordeno/types';
+import { GatewayCloseEventCodes, GatewayOpcodes, TransportCompression } from '@discordeno/types';
 import { delay, LeakyBucket, logger } from '@discordeno/utils';
-import {
-  type ShardEvents,
-  type ShardGatewayConfig,
-  type ShardHeart,
-  ShardSocketCloseCodes,
-  type ShardSocketRequest,
-  ShardState,
-  TransportCompression,
-} from './types.js';
+import { type ShardEvents, type ShardGatewayConfig, type ShardHeart, ShardSocketCloseCodes, type ShardSocketRequest, ShardState } from './types.js';
 
 const ZLIB_SYNC_FLUSH = new Uint8Array([0x0, 0x0, 0xff, 0xff]);
+
+/** The opening handshake of a socket failed, the connection can be attempted again. */
+class HandshakeError extends Error {}
 
 export class DiscordenoShard {
   /** The id of the shard. */
@@ -45,16 +40,6 @@ export class DiscordenoShard {
   bucket: LeakyBucket;
   /** Logger for the bucket. */
   logger: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
-  /**
-   * Is the shard going offline?
-   *
-   * @remarks
-   * This will be true if the close method has been called with either 1000 or 1001
-   *
-   * @private
-   * This is for internal purposes only, and subject to breaking changes.
-   */
-  goingOffline = false;
   /** Text decoder used for compressed payloads. */
   textDecoder = new TextDecoder();
   /** zlib Inflate or zstd decompress instance for transport payloads. */
@@ -62,12 +47,26 @@ export class DiscordenoShard {
   /** zlib inflate/zstd buffer. */
   inflateBuffer: Uint8Array | null = null;
   /**
-   * A function that will be called once the socket is closed and handleClose() has finished updating internal states.
+   * A function that will be called once the socket is closed and the internal states have been updated.
    *
    * @private
    * This is for internal purposes only, and subject to breaking changes.
    */
-  resolveAfterClose?: (close: CloseEvent) => void;
+  resolveAfterClose?: () => void;
+  /**
+   * The code {@link close} has asked the socket to close with, until the socket is closed.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  requestedCloseCode?: number;
+  /**
+   * A function that stops the connection attempts {@link connectWithRetries} is making, if there are any.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  cancelConnectRetries?: () => void;
 
   constructor(options: ShardCreateOptions) {
     this.id = options.id;
@@ -124,19 +123,31 @@ export class DiscordenoShard {
   async close(code: number, reason: string): Promise<void> {
     this.logger.debug(`[Shard] Request for Shard #${this.id} to close the socket with code ${code}.`);
 
-    if (this.socket?.readyState !== WebSocket.OPEN) {
+    // The shard may not keep trying to connect after it has been asked to close, including while it waits for its next attempt and has no socket.
+    this.cancelConnectRetries?.();
+
+    // A socket which is still connecting has to be closed as well, otherwise the shard finishes the handshake and identifies itself after it has
+    // been asked to close.
+    if (this.socket?.readyState !== WebSocket.OPEN && this.socket?.readyState !== WebSocket.CONNECTING) {
       this.logger.debug(`[Shard] Shard #${this.id}'s ready state is ${this.socket?.readyState}, Unable to close.`);
       return;
     }
 
-    this.goingOffline = code === GatewayCloseEventCodes.NormalClosure || code === GatewayCloseEventCodes.GoingAway;
-
     // This has to be created before the actual call to socket.close as for example Bun calls socket.onclose immediately on the .close() call instead of waiting for the connection to end
-    const promise = new Promise((resolve) => {
+    const promise = new Promise<void>((resolve) => {
       this.resolveAfterClose = resolve;
     });
 
-    this.socket.close(code, reason);
+    this.requestedCloseCode = code;
+
+    try {
+      this.socket.close(code, reason);
+    } catch (error) {
+      this.requestedCloseCode = undefined;
+      this.resolveAfterClose = undefined;
+
+      throw error;
+    }
 
     this.logger.debug(`[Shard] Waiting for Shard #${this.id} to close the socket with code ${code}.`);
 
@@ -147,6 +158,7 @@ export class DiscordenoShard {
 
     // Reset the resolveAfterClose function after it has been resolved.
     this.resolveAfterClose = undefined;
+    this.requestedCloseCode = undefined;
   }
 
   /** Connect the shard with the gateway and start heartbeating. This will not identify the shard to the gateway. */
@@ -214,12 +226,50 @@ export class DiscordenoShard {
     // By default WebSocket will give us a Blob, this changes it so that it gives us an ArrayBuffer
     socket.binaryType = 'arraybuffer';
 
-    socket.onerror = (event) => this.handleError(event);
-    socket.onclose = (closeEvent) => this.handleClose(closeEvent);
-    socket.onmessage = (messageEvent) => this.handleMessage(messageEvent);
+    socket.onmessage = (messageEvent) => this.handleMessage(messageEvent, socket);
 
-    return await new Promise((resolve) => {
+    return await new Promise((resolve, reject) => {
+      // Whether the socket reached the open state, and whether the shard has already been torn down for it. A handshake which never completes is
+      // not reported the same way everywhere: it can be an error followed by a close event, more than one close event when the handshake is
+      // aborted, or only an error, so both handlers below go through the same guard.
+      let opened = false;
+      let closed = false;
+
+      socket.onerror = (event) => {
+        this.handleError(event);
+
+        // An error on a socket which is open is followed by a close event which takes care of the rest.
+        if (opened) return;
+
+        // onopen is never called for a handshake which failed, so the connection request is settled here. Doing so a second time is a no-op,
+        // which is what happens when the runtime reports the failure as an error and a close event both.
+        reject(new HandshakeError(`[Shard] Shard #${this.id} could not connect, the socket errored before the handshake completed.`));
+
+        // Not every runtime fires a close event for a handshake which never completed, so the shard is put offline here when the close handler
+        // has not already done it.
+        if (closed) return;
+        closed = true;
+
+        this.handleFailedHandshake();
+      };
+
+      socket.onclose = (closeEvent) => {
+        if (closed) return;
+        closed = true;
+
+        // A socket which never opened has no session to resume, and its close code is chosen by the runtime, for example when close() aborts the
+        // handshake, so it is put offline the same way as in the error handler instead of going through handleClose().
+        if (!opened) {
+          this.handleFailedHandshake();
+          return;
+        }
+
+        void this.handleClose(closeEvent);
+      };
+
       socket.onopen = () => {
+        opened = true;
+
         // Only set the shard to `Unidentified` state if the connection request does not come from an identify or resume action.
         if (![ShardState.Identifying, ShardState.Resuming].includes(this.state)) {
           this.state = ShardState.Unidentified;
@@ -246,19 +296,16 @@ export class DiscordenoShard {
       await this.close(ShardSocketCloseCodes.ReIdentifying, 'Re-identifying closure of old connection.');
     }
 
-    if (!bypassRequest) {
-      await this.requestIdentify();
-    }
+    const connected = await this.connectWithRetries({
+      waitForTurn: bypassRequest ? undefined : async () => await this.requestIdentify(),
+      beforeAttempt: () => {
+        this.state = ShardState.Identifying;
+        this.events.identifying?.(this);
+      },
+    });
 
-    this.state = ShardState.Identifying;
-    this.events.identifying?.(this);
-
-    // It is possible that the shard is in Heartbeating state but not identified,
-    // so check whether there is already a gateway connection existing.
-    // If not we need to create one before we identify.
-    if (!this.isOpen()) {
-      await this.connect();
-    }
+    // The shard has been asked to close before it could connect.
+    if (!connected) return;
 
     this.logger.debug(`[Shard] Sending Identify payload for Shard #${this.id}.`);
 
@@ -273,7 +320,7 @@ export class DiscordenoShard {
           shard: [this.id, this.gatewayConfig.totalShards],
           presence: await this.makePresence(),
           capabilities: this.gatewayConfig.capabilities,
-        },
+        } satisfies DiscordIdentify,
       },
       true,
     );
@@ -289,6 +336,76 @@ export class DiscordenoShard {
         resolve();
       });
     });
+  }
+
+  /**
+   * Connect the shard with the gateway, trying again with an exponential backoff for as long as the opening handshake fails.
+   *
+   * @param options.waitForTurn - Awaited before every attempt, for example to wait until the shard is allowed to identify.
+   * @param options.beforeAttempt - Called right before every attempt, unless the shard has been asked to close while waiting for its turn.
+   * @returns Whether the shard is connected. `false` when the shard has been asked to close before an attempt succeeded.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  async connectWithRetries(options: { waitForTurn?: () => Promise<void>; beforeAttempt: () => void }): Promise<boolean> {
+    // Only one connection may be attempted at a time, and close() can only reach the latest one, so an older one is stopped here.
+    this.cancelConnectRetries?.();
+
+    let cancelled = false;
+    let stopWaiting: (() => void) | undefined;
+
+    const cancel = () => {
+      cancelled = true;
+      stopWaiting?.();
+    };
+
+    this.cancelConnectRetries = cancel;
+
+    try {
+      for (let attempt = 1; ; ++attempt) {
+        await options.waitForTurn?.();
+
+        // The shard may have been asked to close while it was waiting, its state may not be changed afterwards.
+        if (cancelled) return false;
+
+        options.beforeAttempt();
+
+        // It is possible that the shard is in Heartbeating state but not identified,
+        // so check whether there is already a gateway connection existing.
+        // If not we need to create one.
+        if (this.isOpen()) return true;
+
+        try {
+          await this.connect();
+
+          return true;
+        } catch (error) {
+          // Anything other than a failed handshake, such as an invalid configuration, does not go away by trying again.
+          if (!(error instanceof HandshakeError)) throw error;
+          if (cancelled) return false;
+        }
+
+        const wait = Math.min(1000 * 2 ** (attempt - 1), 60000);
+        this.logger.warn(`[Shard] Shard #${this.id} could not connect (attempt ${attempt}), trying again in ${wait}ms.`);
+
+        await new Promise<void>((resolve) => {
+          const timeoutId = setTimeout(resolve, wait);
+
+          stopWaiting = () => {
+            clearTimeout(timeoutId);
+            resolve();
+          };
+        });
+
+        stopWaiting = undefined;
+
+        if (cancelled) return false;
+      }
+    } finally {
+      // Another call may have taken over in the meantime, its cancel function may not be removed.
+      if (this.cancelConnectRetries === cancel) this.cancelConnectRetries = undefined;
+    }
   }
 
   /** Check whether the connection to Discord is currently open. */
@@ -315,10 +432,15 @@ export class DiscordenoShard {
       return;
     }
 
-    this.state = ShardState.Resuming;
-
     // Before we can resume, we need to create a new connection with Discord's gateway.
-    await this.connect();
+    const connected = await this.connectWithRetries({
+      beforeAttempt: () => {
+        this.state = ShardState.Resuming;
+      },
+    });
+
+    // The shard has been asked to close before it could connect.
+    if (!connected) return;
 
     this.logger.debug(`[Shard] Resuming Shard #${this.id} connected. Session id: ${this.sessionId} | Sequence: ${this.previousSequenceNumber}`);
 
@@ -329,7 +451,7 @@ export class DiscordenoShard {
           token: `Bot ${this.gatewayConfig.token}`,
           session_id: this.sessionId,
           seq: this.previousSequenceNumber ?? 0,
-        },
+        } satisfies DiscordResume,
       },
       true,
     );
@@ -369,6 +491,29 @@ export class DiscordenoShard {
     this.state = ShardState.Offline;
   }
 
+  /**
+   * Put the shard offline after its opening handshake failed or was aborted.
+   *
+   * @remarks
+   * Runtimes report a socket which never opened differently: Node 22 fires only an error, and a handshake aborted by {@link close} reports a close
+   * event first on Node 24. This is therefore called from whichever of the two arrives first, instead of {@link handleClose}. There is no session
+   * and no heartbeat to clean up at this point, and no reconnect is attempted here: {@link connect} rejects, and {@link identify} and
+   * {@link resume} try again through {@link connectWithRetries}.
+   *
+   * @private
+   * This is for internal purposes only, and subject to breaking changes.
+   */
+  handleFailedHandshake(): void {
+    this.socket = undefined;
+    this.inflate = undefined;
+    this.inflateBuffer = null;
+
+    this.state = ShardState.Disconnected;
+
+    this.resolveAfterClose?.();
+    this.events.disconnected?.(this);
+  }
+
   /** Handle a gateway connection error */
   handleError(error: Event): void {
     this.logger.error(`[Shard] There was an error connecting Shard #${this.id}.`, error);
@@ -386,9 +531,25 @@ export class DiscordenoShard {
     this.logger.debug(`[Shard] Shard #${this.id} closed with code ${close.code}${close.reason ? `, and reason: ${close.reason}` : ''}.`);
 
     // Resolve the close promise if it exists
-    this.resolveAfterClose?.(close);
+    this.resolveAfterClose?.();
 
-    switch (close.code) {
+    // A closure requested by close() to go offline or to reconnect manually is handled with the code it was requested with. The close event carries
+    // the code of the first close frame the socket received, so when the other end closed the socket before it got our close frame, it carries
+    // theirs instead. Discord does that right after it sends a Reconnect: the resume started by the Reconnect is already closing the socket, and
+    // handling Discord's code would start a second reconnect next to it, which leaves the shard with two connections. Any other closure, such as a
+    // zombied connection, is handled with the code in the event, since Discord's code may require a new identify or may not be resumed at all.
+    const requestedCode = this.requestedCloseCode;
+
+    const useRequestedCode =
+      requestedCode === GatewayCloseEventCodes.NormalClosure ||
+      requestedCode === GatewayCloseEventCodes.GoingAway ||
+      requestedCode === ShardSocketCloseCodes.Shutdown ||
+      requestedCode === ShardSocketCloseCodes.TestingFinished ||
+      requestedCode === ShardSocketCloseCodes.ReIdentifying ||
+      requestedCode === ShardSocketCloseCodes.Resharded ||
+      requestedCode === ShardSocketCloseCodes.ResumeClosingOldConnection;
+
+    switch (useRequestedCode ? requestedCode : close.code) {
       case ShardSocketCloseCodes.TestingFinished: {
         this.state = ShardState.Offline;
         this.events.disconnected?.(this);
@@ -432,12 +593,10 @@ export class DiscordenoShard {
       // NOTE: This case must always be right above the cases that runs with default case because of how switch works when you don't break / return, more info below.
       case GatewayCloseEventCodes.NormalClosure:
       case GatewayCloseEventCodes.GoingAway: {
-        // If the shard is marked as goingOffline, it stays disconnected.
-        if (this.goingOffline) {
+        // If the shard has been asked to close with one of these codes, it stays disconnected.
+        if (useRequestedCode) {
           this.state = ShardState.Disconnected;
           this.events.disconnected?.(this);
-
-          this.goingOffline = false;
 
           return;
         }
@@ -466,14 +625,24 @@ export class DiscordenoShard {
     }
   }
 
-  /** Handle an incoming gateway message. */
-  async handleMessage(message: MessageEvent<ArrayBuffer | string>): Promise<void> {
+  /**
+   * Handle an incoming gateway message.
+   *
+   * @param socket - The socket the message was received on.
+   */
+  async handleMessage(message: MessageEvent<ArrayBuffer | string>, socket?: WebSocket): Promise<void> {
     const data = message.data instanceof ArrayBuffer ? await this.decompressPacket(message.data) : message.data;
 
     // Check if the decompression was not successful
     if (!data) return;
 
-    await this.handleDiscordPacket(JSON.parse(data));
+    const packet: DiscordGatewayPayload = JSON.parse(data);
+
+    // A compressed Reconnect is only handled once it is decompressed, by then its socket may already be closing or replaced. The close handler of
+    // that socket then takes care of reconnecting, and a second reconnect here would leave the shard with two connections.
+    if (packet.op === GatewayOpcodes.Reconnect && socket && (socket !== this.socket || socket.readyState !== WebSocket.OPEN)) return;
+
+    await this.handleDiscordPacket(packet);
   }
 
   /**
@@ -697,7 +866,7 @@ export class DiscordenoShard {
     // The first heartbeat needs to be send with a random delay between `0` and `interval`
     // Using a `setTimeout(_, jitter)` here to accomplish that.
     // `Math.random()` can be `0` so we use `0.5` if this happens
-    // Reference: https://docs.discord.com/developers/events/gateway#heartbeating
+    // Reference: https://docs.discord.com/developers/events/gateway#sending-heartbeats
     const jitter = Math.ceil(this.heart.interval * (Math.random() || 0.5));
 
     this.heart.timeoutId = setTimeout(() => {
@@ -728,7 +897,7 @@ export class DiscordenoShard {
         // The Shard did not receive a heartbeat ACK from Discord in time,
         // therefore we have to assume that the connection has failed or got "zombied".
         // The Shard needs to start a re-identify action accordingly.
-        // Reference: https://docs.discord.com/developers/events/gateway#heartbeating-example-gateway-heartbeat-ack
+        // Reference: https://docs.discord.com/developers/events/gateway#heartbeat-interval-example-heartbeat-ack
         if (!this.heart.acknowledged) {
           this.logger.debug(`[Shard] Heartbeat not acknowledged for Shard #${this.id}. Assuming zombied connection.`);
           await this.close(ShardSocketCloseCodes.ZombiedConnection, 'Zombied connection, did not receive an heartbeat ACK in time.');
