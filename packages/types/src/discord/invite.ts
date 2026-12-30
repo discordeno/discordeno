@@ -89,7 +89,12 @@ export interface DiscordInviteStageInstance {
   participant_count: number;
   /** The number of users speaking in the Stage */
   speaker_count: number;
-  /** The topic of the Stage instance (1-120 characters) */
+  /**
+   * The topic of the Stage instance
+   *
+   * @remarks
+   * Between 1-120 characters.
+   */
   topic: string;
 }
 
@@ -97,7 +102,7 @@ export interface DiscordInviteStageInstance {
  * https://docs.discord.com/developers/resources/invite#get-target-users-job-status-example-response
  *
  * @remarks
- * Discord does not seem to actually document the type for this response, so this is based on the example provided
+ * Discord does not seem to actually document the type for this response, so this is based on the example provided.
  */
 export interface DiscordTargetUsersJobStatus {
   status: DiscordGetTargetUsersJobStatusErrorCodes;

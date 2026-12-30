@@ -37,13 +37,28 @@ export interface DiscordenoDefaultReactionEmoji {
 export interface DiscordenoForumTag {
   /** The id of the tag */
   id: string;
-  /** The name of the tag (0-20 characters) */
+  /**
+   * The name of the tag
+   *
+   * @remarks
+   * Between 0-20 characters.
+   */
   name: string;
   /** Whether this tag can only be added to or removed from threads by a member with the MANAGE_THREADS permission */
   moderated: boolean;
-  /** The id of a guild's custom emoji. At most one of emoji_id and emoji_name may be set. */
+  /**
+   * The id of a guild's custom emoji
+   *
+   * @remarks
+   * At most one of `emoji_id` and `emoji_name` may be set.
+   */
   emoji_id: BigString | null;
-  /** The unicode character of the emoji. At most one of emoji_id and emoji_name may be set. */
+  /**
+   * The unicode character of the emoji
+   *
+   * @remarks
+   * At most one of `emoji_id` and `emoji_name` may be set.
+   */
   emoji_name: string | null;
 }
 
@@ -56,17 +71,19 @@ export interface DiscordenoForumTag {
 export interface ModifyChannel {
   // Group DM
   /**
-   * 1-100 character channel name
+   * Channel name
    *
    * @remarks
-   * This is valid only when editing group dms, any guild channel type, or a thread
+   * Between 1-100 characters.
+   *
+   * This is valid only when editing group dms, any guild channel type, or a thread.
    */
   name?: string;
   /**
    * Base64 encoded icon
    *
    * @remarks
-   * This is valid only when editing group dms
+   * This is valid only when editing group dms.
    */
   icon?: string;
 
@@ -75,7 +92,7 @@ export interface ModifyChannel {
    * The type of channel
    *
    * @remarks
-   * You can only convert between {@link ChannelTypes.GuildText} channels and {@link ChannelTypes.GuildAnnouncement} channels when the guild has the `NEWS` feature
+   * You can only convert between {@link ChannelTypes.GuildText} channels and {@link ChannelTypes.GuildAnnouncement} channels when the guild has the `NEWS` feature.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText} or {@link ChannelTypes.GuildAnnouncement}.
    */
@@ -84,14 +101,14 @@ export interface ModifyChannel {
    * The position of the channel in the left-hand listing (channels with the same position are sorted by id)
    *
    * @remarks
-   * This is only valid when editing a guild channel of any type
+   * This is only valid when editing a guild channel of any type.
    */
   position?: number | null;
   /**
    * Channel topic
    *
    * @remarks
-   * 0-1024 character channel topic, or for {@link ChannelTypes.GuildForum} and {@link ChannelTypes.GuildMedia} 0-4096
+   * Between 0-1024 characters, or 0-4096 characters for {@link ChannelTypes.GuildForum} and {@link ChannelTypes.GuildMedia} channels.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText}, {@link ChannelTypes.GuildAnnouncement}, {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}.
    */
@@ -104,10 +121,12 @@ export interface ModifyChannel {
    */
   nsfw?: boolean | null;
   /**
-   * Amount of seconds a user has to wait before sending another message in seconds (0-21600)
+   * Amount of seconds a user has to wait before sending another message in seconds
    *
    * @remarks
-   * Bots and users with the permission `BYPASS_SLOWMODE`, are unaffected
+   * Between 0-21600.
+   *
+   * Bots and users with the permission `BYPASS_SLOWMODE`, are unaffected.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText}, {@link ChannelTypes.GuildVoice}, {@link ChannelTypes.GuildStageVoice} {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}, or a thread.
    */
@@ -116,13 +135,13 @@ export interface ModifyChannel {
    * The bitrate (in bits per second) of the voice or stage channel
    *
    * @remarks
-   * Minimum of 8000 bits
+   * Minimum 8000 bits.
    *
    * For voice channels:
-   * - normal servers can set bitrate up to 96000
-   * - servers with Boost level 1 can set up to 128000
-   * - servers with Boost level 2 can set up to 256000
-   * - servers with Boost level 3 or the `VIP_REGIONS` guild feature can set up to 384000.
+   * - Normal servers can set bitrate up to 96000.
+   * - Servers with Boost level 1 can set up to 128000.
+   * - Servers with Boost level 2 can set up to 256000.
+   * - Servers with Boost level 3 or the `VIP_REGIONS` guild feature can set up to 384000.
    *
    * For stage channels, bitrate can be set up to 64000.
    *
@@ -133,8 +152,8 @@ export interface ModifyChannel {
    * The user limit of the voice or stage channel (0 refers to no limit)
    *
    * @remarks
-   * - For voice channels, the max is set to 99
-   * - For stage channels, the max is set to 10,000
+   * - Maximum 99 for voice channels.
+   * - Maximum 10,000 for stage channels.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildVoice}, {@link ChannelTypes.GuildStageVoice}.
    */
@@ -143,7 +162,7 @@ export interface ModifyChannel {
    * Channel or category-specific permissions
    *
    * @remarks
-   * This is valid when editing a guild channel of any type
+   * This is valid when editing a guild channel of any type.
    */
   permissionOverwrites?: Overwrite[] | null;
   /**
@@ -187,7 +206,7 @@ export interface ModifyChannel {
    * The set of tags that can be used in a {@link ChannelTypes.GuildForum} or a {@link ChannelTypes.GuildMedia} channel
    *
    * @remarks
-   * Limited to 20 tags
+   * Maximum 20 tags.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}.
    */
@@ -228,39 +247,39 @@ export interface ModifyChannel {
    * Whether the thread is archived
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   archived?: boolean;
   /**
    * The thread will stop showing in the channel list after `auto_archive_duration` minutes of inactivity
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   autoArchiveDuration?: 60 | 1440 | 4320 | 10080;
   /**
    * Whether the thread is locked. When a thread is locked, only users with `MANAGE_THREADS` can unarchive it
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   locked?: boolean;
   /**
    * Whether non-moderators can add other non-moderators to a thread
    *
    * @remarks
-   * Only available on private threads
+   * Only available on private threads.
    *
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   invitable?: boolean;
   /**
    * The IDs of the set of tags that have been applied to a thread in a {@link ChannelTypes.GuildForum} or a {@link ChannelTypes.GuildMedia} channel
    *
    * @remarks
-   * Limited to 5
+   * Maximum 5 tags.
    *
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   appliedTags?: BigString[];
 }
@@ -271,7 +290,7 @@ export interface SetVoiceChannelStatus {
    * New voice channel status
    *
    * @remarks
-   * up to 500 characters
+   * Maximum 500 characters.
    */
   status: string | null;
 }
@@ -293,13 +312,35 @@ export interface EditChannelPermissionOverridesOptions {
 
 /** https://docs.discord.com/developers/resources/channel#create-channel-invite-jsonform-params */
 export interface CreateChannelInvite {
-  /** Duration of invite in seconds before expiry, or 0 for never. Between 0 and 604800 (7 days). Default: 86400 (24 hours) */
+  /**
+   * Duration of invite in seconds before expiry, or 0 for never.
+   *
+   * @remarks
+   * Between 0-604800 (7 days).
+   *
+   * @default 86400 (24 hours)
+   */
   maxAge?: number;
-  /** Max number of users or 0 for unlimited. Between 0 and 100. Default: 0 */
+  /**
+   * Max number of uses or 0 for unlimited.
+   *
+   * @remarks
+   * Between 0-100.
+   *
+   * @default 0
+   */
   maxUses?: number;
-  /** Whether this invite only grants temporary membership. Default: false */
+  /**
+   * Whether this invite only grants temporary membership.
+   *
+   * @default false
+   */
   temporary?: boolean;
-  /** If true, don't try to reuse similar invite (useful for creating many unique one time use invites). Default: false */
+  /**
+   * If true, don't try to reuse similar invite (useful for creating many unique one time use invites).
+   *
+   * @default false
+   */
   unique?: boolean;
   /** The type of target for this voice channel invite */
   targetType?: TargetTypes;
@@ -315,9 +356,11 @@ export interface CreateChannelInvite {
    */
   targetUsersFile?: Blob;
   /**
-   * An array of IDs of all users able to see and accept this invite. Max of 1000 IDs
+   * An array of IDs of all users able to see and accept this invite.
    *
    * @remarks
+   * Maximum 1000 IDs.
+   *
    * `targetUserIds` and `targetUsersFile` are mutually exclusive, only one can be sent at a time.
    */
   targetUserIds?: BigString[];
@@ -340,35 +383,69 @@ export interface AddDmRecipientOptions {
 
 /** https://docs.discord.com/developers/resources/channel#start-thread-from-message-json-params */
 export interface StartThreadWithMessage {
-  /** 1-100 character thread name */
+  /**
+   * Thread name
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   name: string;
   /** Duration in minutes to automatically archive the thread after recent activity */
   autoArchiveDuration?: 60 | 1440 | 4320 | 10080;
-  /** Amount of seconds a user has to wait before sending another message (0-21600) */
+  /**
+   * Amount of seconds a user has to wait before sending another message
+   *
+   * @remarks
+   * Between 0-21600.
+   */
   rateLimitPerUser?: number | null;
 }
 
 /** https://docs.discord.com/developers/resources/channel#start-thread-without-message-json-params */
 export interface StartThreadWithoutMessage {
-  /** 1-100 character thread name */
+  /**
+   * Thread name
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   name: string;
   /** Duration in minutes to automatically archive the thread after recent activity */
   autoArchiveDuration?: 60 | 1440 | 4320 | 10080;
-  /** The type of thread to create. Defaults to PrivateThread */
+  /**
+   * The type of thread to create.
+   *
+   * @default ChannelTypes.PrivateThread
+   */
   type?: ChannelTypes.AnnouncementThread | ChannelTypes.PublicThread | ChannelTypes.PrivateThread;
   /** Whether non-moderators can add other non-moderators to a thread; only available when creating a private thread */
   invitable?: boolean;
-  /** Amount of seconds a user has to wait before sending another message (0-21600) */
+  /**
+   * Amount of seconds a user has to wait before sending another message
+   *
+   * @remarks
+   * Between 0-21600.
+   */
   rateLimitPerUser?: number | null;
 }
 
 /** https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel-jsonform-params*/
 export interface CreateForumPostWithMessage {
-  /** 1-100 character thread name */
+  /**
+   * Thread name
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   name: string;
   /** Duration in minutes to automatically archive the thread after recent activity */
   autoArchiveDuration?: 60 | 1440 | 4320 | 10080;
-  /** Amount of seconds a user has to wait before sending another message (0-21600) */
+  /**
+   * Amount of seconds a user has to wait before sending another message
+   *
+   * @remarks
+   * Between 0-21600.
+   */
   rateLimitPerUser?: number | null;
   /** contents of the first message in the forum/media thread */
   message: ForumAndMediaThreadMessage;
@@ -380,15 +457,30 @@ export interface CreateForumPostWithMessage {
 
 /** https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel-forum-and-media-thread-message-params-object */
 export interface ForumAndMediaThreadMessage {
-  /** The message contents (up to 2000 characters) */
+  /**
+   * The message contents
+   *
+   * @remarks
+   * Maximum 2000 characters.
+   */
   content?: string;
-  /** Embedded `rich` content (up to 6000 characters) */
+  /**
+   * Embedded `rich` content
+   *
+   * @remarks
+   * Maximum 6000 characters.
+   */
   embeds?: Camelize<DiscordEmbed>[];
   /** Allowed mentions for the message */
   allowedMentions?: AllowedMentions;
   /** The components you would like to have sent in this message */
   components?: MessageComponents;
-  /** IDs of up to 3 stickers in the server to send in the message */
+  /**
+   * IDs of stickers in the server to send in the message
+   *
+   * @remarks
+   * Maximum 3.
+   */
   stickerIds?: BigString[];
   /** Metadata for the attachments */
   attachments?: Partial<AttachmentRequest>[];
@@ -412,7 +504,14 @@ export interface ListThreadMembers {
   withMember?: boolean;
   /** Get thread members after this user ID */
   after?: BigString;
-  /** Max number of thread members to return (1-100). Defaults to 100. */
+  /**
+   * Max number of thread members to return
+   *
+   * @remarks
+   * Between 1-100.
+   *
+   * @default 100
+   */
   limit?: BigString;
 }
 

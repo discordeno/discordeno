@@ -13,7 +13,12 @@ import type { DiscordAvatarDecorationData, DiscordCollectibles, DiscordUser } fr
 export interface DiscordGuild extends Partial<DiscordGuildCreateExtra> {
   /** Guild id */
   id: string;
-  /** Guild name (2-100 characters, excluding trailing and leading whitespace) */
+  /**
+   * Guild name
+   *
+   * @remarks
+   * Between 2-100 characters, excluding trailing and leading whitespace.
+   */
   name: string;
   /** Icon hash */
   icon: string | null;
@@ -27,7 +32,7 @@ export interface DiscordGuild extends Partial<DiscordGuildCreateExtra> {
    * True if the user is the owner of the guild
    *
    * @remarks
-   * This field is only sent when using the `Get Guilds` endpoint
+   * This field is only sent when using the `Get Guilds` endpoint.
    */
   owner?: boolean;
   /** Id of the owner */
@@ -36,7 +41,7 @@ export interface DiscordGuild extends Partial<DiscordGuildCreateExtra> {
    * Total permissions for the user in the guild (excludes overwrites and implicit permissions)
    *
    * @remarks
-   * This field is only sent when using the `Get Guilds` endpoint
+   * This field is only sent when using the `Get Guilds` endpoint.
    */
   permissions?: string;
   /**
@@ -76,7 +81,12 @@ export interface DiscordGuild extends Partial<DiscordGuildCreateExtra> {
   system_channel_flags: SystemChannelFlags;
   /** The id of the channel where community guilds can display rules and/or guidelines */
   rules_channel_id: string | null;
-  /** The maximum number of presences for the guild (the default value, currently 25000, is in effect when null is returned) */
+  /**
+   * The maximum number of presences for the guild
+   *
+   * @remarks
+   * `null` is always returned, apart from the largest of guilds.
+   */
   max_presences?: number | null;
   /** The maximum number of members for the guild */
   max_members?: number;
@@ -90,7 +100,11 @@ export interface DiscordGuild extends Partial<DiscordGuildCreateExtra> {
   premium_tier: PremiumTiers;
   /** The number of boosts this guild currently has */
   premium_subscription_count?: number;
-  /** The preferred locale of a Community guild; used in server discovery and notices from Discord; defaults to "en-US" */
+  /**
+   * The preferred locale of a Community guild; used in server discovery and notices from Discord
+   *
+   * @default "en-US"
+   */
   preferred_locale: string;
   /** The id of the channel where admins and moderators of Community guilds receive notices from Discord */
   public_updates_channel_id: string | null;
@@ -208,8 +222,8 @@ export enum GuildFeatures {
    * Guild can enable welcome screen, Membership Screening, stage channels and discovery, and receives community updates
    *
    * @remarks
-   * This value is mutable
-   * */
+   * This value is mutable.
+   */
   Community = 'COMMUNITY',
   /** Guild has enabled monetization. */
   CreatorMonetizableProvisional = 'CREATOR_MONETIZABLE_PROVISIONAL',
@@ -221,7 +235,7 @@ export enum GuildFeatures {
    * Guild is able to be discovered in the directory
    *
    * @remarks
-   * This value is mutable
+   * This value is mutable.
    */
   Discoverable = 'DISCOVERABLE',
   /** Guild is able to set gradient colors to roles */
@@ -236,7 +250,7 @@ export enum GuildFeatures {
    * Guild has paused invites, preventing new users from joining
    *
    * @remarks
-   * This value is mutable
+   * This value is mutable.
    */
   InvitesDisabled = 'INVITES_DISABLED',
   /** Guild has access to set an invite splash background */
@@ -259,7 +273,7 @@ export enum GuildFeatures {
    * Guild has disabled alerts for join raids in the configured safety alerts channel
    *
    * @remarks
-   * This value is mutable
+   * This value is mutable.
    */
   RaidAlertsDisabled = 'RAID_ALERTS_DISABLED',
   /** Guild is able to set role icons */
@@ -289,7 +303,12 @@ export interface DiscordUnavailableGuild extends Pick<DiscordGuild, 'id' | 'unav
 export interface DiscordGuildPreview {
   /** Guild id */
   id: string;
-  /** Guild name (2-100 characters) */
+  /**
+   * Guild name
+   *
+   * @remarks
+   * Between 2-100 characters.
+   */
   name: string;
   /** Icon hash */
   icon: string | null;
@@ -344,7 +363,8 @@ export interface DiscordMember {
   /**
    * When the user joined the guild
    *
-   * @remarks Member objects retrieved from `VOICE_STATE_UPDATE` events will have `joined_at` set as `null` if the member was invited as a guest.
+   * @remarks
+   * Member objects retrieved from `VOICE_STATE_UPDATE` events will have `joined_at` set as `null` if the member was invited as a guest.
    */
   joined_at: string | null;
   /** When the user started boosting the guild */
@@ -379,14 +399,14 @@ export enum MemberFlags {
    * Member has left and rejoined the guild
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   DidRejoin = 1 << 0,
   /**
    * Member has completed onboarding
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   CompletedOnboarding = 1 << 1,
   /** Member is exempt from guild verification requirements */
@@ -395,49 +415,49 @@ export enum MemberFlags {
    * Member has started onboarding
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   StartedOnboarding = 1 << 3,
   /**
    * Member is a guest and can only access the voice channel they were invited to
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   IsGuest = 1 << 4,
   /**
    * Member has started Server Guide new member actions
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   StartedHomeActions = 1 << 5,
   /**
    * Member has completed Server Guide new member actions
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   CompletedHomeActions = 1 << 6,
   /**
    * Member's username, display name, or nickname is blocked by AutoMod
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   AutomodQuarantinedUsername = 1 << 7,
   /**
    * Member has dismissed the DM settings upsell
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   DmSettingsUpsellAcknowledged = 1 << 9,
   /**
    * Member's guild tag is blocked by AutoMod
    *
    * @remarks
-   * This value is not editable
+   * This value is not editable.
    */
   AutomodQuarantinedGuildTag = 1 << 10,
 }
@@ -518,7 +538,12 @@ export interface DiscordBan {
 export interface DiscordWelcomeScreen {
   /** The server description shown in the welcome screen */
   description: string | null;
-  /** The channels shown in the welcome screen, up to 5 */
+  /**
+   * The channels shown in the welcome screen
+   *
+   * @remarks
+   * Maximum 5.
+   */
   welcome_channels: DiscordWelcomeScreenChannel[];
 }
 

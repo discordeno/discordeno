@@ -3,6 +3,7 @@ export interface PlaceHolderBot {}
 export class Collection<K, V> extends Map<K, V> {
   /**
    * The maximum amount of items allowed in this collection. To disable cache, set it 0, set to undefined to make it infinite.
+   *
    * @default undefined
    */
   maxSize: number | undefined;

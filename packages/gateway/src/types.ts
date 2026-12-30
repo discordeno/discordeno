@@ -72,6 +72,7 @@ export interface ShardGatewayConfig {
   version: number;
   /**
    * The total number of shards to connect to across the entire bot.
+   *
    * @default 1
    */
   totalShards: number;

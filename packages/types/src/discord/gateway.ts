@@ -332,7 +332,10 @@ export interface DiscordIdentify {
    */
   compress?: boolean;
   /**
-   * Value between 50 and 250, total number of members where the gateway will stop sending offline members in the guild member list
+   * Total number of members where the gateway will stop sending offline members in the guild member list
+   *
+   * @remarks
+   * Between 50-250.
    *
    * @default 50
    */
@@ -608,7 +611,7 @@ export interface DiscordGuildCreateExtra {
    * States of members currently in voice channels
    *
    * @remarks
-   * Lacks the `guild_id` key
+   * Lacks the `guild_id` key.
    */
   voice_states: Omit<DiscordVoiceState, 'guild_id'>[];
   /** Users in the guild */
@@ -1056,7 +1059,12 @@ export interface DiscordActivity {
   instance?: boolean;
   /** Activity flags `OR`d together, describes what the payload includes */
   flags?: number;
-  /** The custom buttons shown in the Rich Presence (max 2) */
+  /**
+   * The custom buttons shown in the Rich Presence
+   *
+   * @remarks
+   * Maximum 2.
+   */
   buttons?: DiscordActivityButton[];
 }
 
@@ -1152,9 +1160,19 @@ export enum ActivityFlags {
 
 /** https://docs.discord.com/developers/events/gateway-events#activity-object-activity-buttons */
 export interface DiscordActivityButton {
-  /** The text shown on the button (1-32 characters) */
+  /**
+   * The text shown on the button
+   *
+   * @remarks
+   * Between 1-32 characters.
+   */
   label: string;
-  /** The url opened when clicking the button (1-512 characters) */
+  /**
+   * The url opened when clicking the button
+   *
+   * @remarks
+   * Between 1-512 characters.
+   */
   url: string;
 }
 
@@ -1256,7 +1274,7 @@ export interface DiscordRateLimited {
    * Metadata for the event that was rate limited
    *
    * @remarks
-   * This is dependent on the {@link opcode} field in this object
+   * This is dependent on the {@link opcode} field in this object.
    *
    * @see https://docs.discord.com/developers/events/gateway-events#rate-limited-rate-limit-metadata-for-opcode-structure
    */

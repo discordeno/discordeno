@@ -9,7 +9,12 @@ import type { FileContent } from './reference.js';
 
 /** https://docs.discord.com/developers/resources/webhook#create-webhook-json-params */
 export interface CreateWebhook {
-  /** Name of the webhook (1-80 characters) */
+  /**
+   * Name of the webhook
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
   name: string;
   /**
    * Image data for the default webhook avatar
@@ -56,7 +61,12 @@ export interface ExecuteWebhook {
 
   // JSON Parameters
 
-  /** The message contents (up to 2000 characters) */
+  /**
+   * The message contents
+   *
+   * @remarks
+   * Maximum 2000 characters.
+   */
   content?: string;
   /** Override the default username of the webhook */
   username?: string;
@@ -115,7 +125,12 @@ export interface EditWebhookMessageOptions {
 
   // JSON parameters
 
-  /** The message contents (up to 2000 characters) */
+  /**
+   * The message contents
+   *
+   * @remarks
+   * Maximum 2000 characters.
+   */
   content?: string;
   /** Embedded `rich` content */
   embeds?: Camelize<DiscordEmbed>[];

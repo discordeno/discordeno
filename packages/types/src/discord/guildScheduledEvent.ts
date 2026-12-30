@@ -96,7 +96,12 @@ export interface DiscordScheduledEventRecurrenceRule {
   by_month: DiscordScheduledEventRecurrenceRuleMonth[] | null;
   /** Set of specific dates within a month to recur on */
   by_month_day: number[] | null;
-  /** Set of days within a year to recur on (1-364) */
+  /**
+   * Set of days within a year to recur on
+   *
+   * @remarks
+   * Between 1-364.
+   */
   by_year_day: number[] | null;
   /** The total amount of times that the event is allowed to recur before stopping */
   count: number | null;
@@ -123,7 +128,12 @@ export enum DiscordScheduledEventRecurrenceRuleWeekday {
 
 /** https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-recurrence-rule-object-guild-scheduled-event-recurrence-rule-nweekday-structure */
 export interface DiscordScheduledEventRecurrenceRuleNWeekday {
-  /** The week to reoccur on. 1 - 5 */
+  /**
+   * The week to reoccur on.
+   *
+   * @remarks
+   * Between 1-5.
+   */
   n: number;
   /** The day within the week to reoccur on */
   day: DiscordScheduledEventRecurrenceRuleWeekday;

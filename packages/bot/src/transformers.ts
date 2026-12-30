@@ -763,7 +763,7 @@ export type BigStringsToBigints<T> = {
  * @remarks
  * This function is used because it is hard to deal with the customizer overloads directly in the transformers.
  *
- * Since the overloads are present only with partial transformers, this function requires the partial extra, for non-partial transformers the normal function call can be used
+ * Since the overloads are present only with partial transformers, this function requires the partial extra, for non-partial transformers the normal function call can be used.
  */
 export function callCustomizer<TInfo extends keyof TransformerInformations>(
   customizer: TInfo,
