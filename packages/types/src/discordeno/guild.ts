@@ -393,41 +393,25 @@ export interface EditGuildRole {
    *
    * @remarks
    * Maximum 100 characters.
-   *
-   * @default "new role"
    */
   name?: string | null;
-  /**
-   * Bitwise value of the enabled/disabled permissions
-   *
-   * @default everyone permissions in guild
-   */
+  /** Bitwise value of the enabled/disabled permissions */
   permissions?: string | null;
   /**
    * RGB color value
-   *
-   * @default 0
    *
    * @deprecated the {@link colors} field is recommended for use instead of this field
    */
   color?: number | null;
   /** The role's color */
   colors?: GuildRoleColors | null;
-  /**
-   * Whether the role should be displayed separately in the sidebar
-   *
-   * @default false
-   */
+  /** Whether the role should be displayed separately in the sidebar */
   hoist?: boolean | null;
   /** the role's icon image (if the guild has the `ROLE_ICONS` feature) */
   icon?: string | null;
   /** The role's unicode emoji (if the guild has the `ROLE_ICONS` feature) */
   unicodeEmoji?: string | null;
-  /**
-   * Whether the role should be mentionable
-   *
-   * @default false
-   */
+  /** Whether the role should be mentionable */
   mentionable?: boolean | null;
 }
 
@@ -437,7 +421,7 @@ export interface GetGuildPruneCountQuery {
    * Number of days to count prune for
    *
    * @remarks
-   * Minimum 1.
+   * Between 1-30.
    *
    * @default 7
    */
@@ -456,7 +440,7 @@ export interface BeginGuildPrune {
    * Number of days to prune
    *
    * @remarks
-   * Minimum 1.
+   * Between 1-30.
    *
    * @default 7
    */
@@ -486,7 +470,7 @@ export interface GetGuildWidgetImageQuery {
    * Banner3: Large image with guild icon, name and online count. In the footer, Discord logo on the left and "Chat Now" on the right
    * Banner4: Large Discord logo at the top of the widget. Guild icon, name and online count in the middle portion of the widget and a "JOIN MY SERVER" button at the bottom
    *
-   * @default shield
+   * @default "shield"
    */
   style?: 'shield' | 'banner1' | 'banner2' | 'banner3' | 'banner4';
 }
@@ -509,20 +493,20 @@ export interface ModifyGuildIncidentActions {
    * When invites will be enabled again
    *
    * @remarks
-   * The value should either be an ISO8601 string or null
+   * The value should either be an ISO8601 string or null.
    *
    * Can be enabled for a maximal timespan of 24 hours in the future.
-   * Supplying null disables the action
+   * Supplying null disables the action.
    */
   invitesDisabledUntil?: string | null;
   /**
    * When direct messages will be enabled again
    *
    * @remarks
-   * The value should either be an ISO8601 string or null
+   * The value should either be an ISO8601 string or null.
    *
    * Can be enabled for a maximal timespan of 24 hours in the future.
-   * Supplying null disables the action
+   * Supplying null disables the action.
    */
   dmsDisabledUntil?: string | null;
 }

@@ -59,7 +59,7 @@ export interface ActionRow extends BaseComponent {
    * Maximum 5 button and overflow menu components, a single select component or a single text input component.
    *
    * Using a {@link TextInputComponent} inside the Action Row is deprecated,
-   * use a {@link LabelComponent} for modals
+   * use a {@link LabelComponent} for modals.
    */
   components: (
     | ButtonComponent
@@ -166,7 +166,7 @@ export interface StringSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -175,7 +175,7 @@ export interface StringSelectComponent extends BaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -188,7 +188,7 @@ export interface SelectOption {
    * The user-facing name of the option.
    *
    * @remarks
-   * Maximum 25 characters.
+   * Maximum 100 characters.
    */
   label: string;
   /**
@@ -202,7 +202,7 @@ export interface SelectOption {
    * An additional description of the option.
    *
    * @remarks
-   * Maximum 50 characters.
+   * Maximum 100 characters.
    */
   description?: string;
   /** The id, name, and animated properties of an emoji. */
@@ -294,7 +294,7 @@ export interface UserSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -303,7 +303,7 @@ export interface UserSelectComponent extends BaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -365,7 +365,7 @@ export interface RoleSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -374,7 +374,7 @@ export interface RoleSelectComponent extends BaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -428,7 +428,7 @@ export interface MentionableSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -437,7 +437,7 @@ export interface MentionableSelectComponent extends BaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -493,7 +493,7 @@ export interface ChannelSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -502,7 +502,7 @@ export interface ChannelSelectComponent extends BaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -740,7 +740,7 @@ export interface FileUploadComponent extends BaseComponent {
    * @remarks
    * Maximum 10 file types.
    *
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *

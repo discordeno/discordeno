@@ -324,14 +324,14 @@ export enum DiscordMessageReferenceType {
    * A standard reference used by replies.
    *
    * @remarks
-   * When the type is set to this value, the field referenced_message on the message will be present
+   * When the type is set to this value, the field referenced_message on the message will be present.
    */
   Default,
   /**
    * Reference used to point to a message at a point in time.
    *
    * @remarks
-   * When the type is set to this value, the field message_snapshot on the message will be present
+   * When the type is set to this value, the field message_snapshot on the message will be present.
    *
    * This value can only be used for basic messages;
    * i.e. messages which do not have strong bindings to a non global entity.
@@ -417,7 +417,8 @@ export interface DiscordEmbed {
   /**
    * Components that make up the embed
    *
-   * @remarks Only present on `components` type embeds.
+   * @remarks
+   * Only present on `components` type embeds.
    */
   components?: DiscordMessageComponents;
   /**

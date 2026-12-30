@@ -42,7 +42,7 @@ export interface CreateOrJoinLobby {
    * Seconds to wait before shutting down a lobby after it becomes idle.
    *
    * @remarks
-   * Value can be between 5 and 604800 (7 days).
+   * Between 5-604800 (7 days).
    */
   idleTimeoutSeconds?: number;
   /**

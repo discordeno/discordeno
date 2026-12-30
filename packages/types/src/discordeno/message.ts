@@ -54,14 +54,14 @@ export interface AttachmentRequest {
    * The duration of the audio or video file
    *
    * @remarks
-   * Required for voice messages
+   * Required for voice messages.
    */
   durationSecs?: number;
   /**
    * Base64 encoded bytearray representing a sampled waveform
    *
    * @remarks
-   * Required for voice messages
+   * Required for voice messages.
    */
   waveform?: string;
   /**
@@ -358,7 +358,7 @@ export interface SearchGuildMessagesOptions {
   /**
    * The direction to sort; ignored when sorting by relevance
    *
-   * @default desc
+   * @default "desc"
    */
   sortOrder?: 'asc' | 'desc';
   /**
@@ -463,7 +463,7 @@ export interface EditMessage {
    * Edit the flags of the message
    *
    * @remarks
-   * Only `SUPPRESS_EMBEDS` and `IS_COMPONENT_V2`, only `SUPPRESS_EMBEDS` can be unset, both can be set
+   * Only `SUPPRESS_EMBEDS` and `IS_COMPONENT_V2`, only `SUPPRESS_EMBEDS` can be unset, both can be set.
    *
    * @see {@link MessageFlags}
    */

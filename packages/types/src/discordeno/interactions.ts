@@ -144,7 +144,7 @@ export interface CreateApplicationCommand {
    * Parameters for the command
    *
    * @remarks
-   * This is only valid in commands of type {@link ApplicationCommandTypes.ChatInput | ChatInput}
+   * This is only valid in commands of type {@link ApplicationCommandTypes.ChatInput | ChatInput}.
    */
   options?: Camelize<DiscordApplicationCommandOption[]>;
   /** Set of permissions represented as a bit set */
@@ -167,8 +167,9 @@ export interface CreateApplicationCommand {
    * Integration types where the command is available
    *
    * @remarks
-   * This value is available only for globally-scoped commands
-   * Defaults to the application configured contexts
+   * This value is available only for globally-scoped commands.
+   *
+   * @default the application configured contexts
    */
   integrationTypes?: DiscordApplicationIntegrationType[];
   /**
@@ -194,9 +195,9 @@ export interface CreateApplicationCommand {
    * Determines whether the interaction is handled by the app's interactions handler or by Discord
    *
    * @remarks
-   * Only for `PRIMARY_ENTRY_POINT` commands
+   * Only for `PRIMARY_ENTRY_POINT` commands.
    *
-   * This is only available for globally-scoped commands and is not available for guild-scoped commands
+   * This is only available for globally-scoped commands and is not available for guild-scoped commands.
    */
   handler?: DiscordInteractionEntryPointCommandHandlerType;
 }

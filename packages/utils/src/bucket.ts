@@ -124,22 +124,26 @@ export class LeakyBucket implements LeakyBucketOptions {
 export interface LeakyBucketOptions {
   /**
    * Max requests allowed at once.
+   *
    * @default 1
    */
   max?: number;
   /**
    * Interval in milliseconds between refills.
+   *
    * @default 5000
    */
   refillInterval?: number;
   /**
    * Amount of requests to refill at each interval.
+   *
    * @default 1
    */
   refillAmount?: number;
   /**
    * The logger that the leaky bucket will use
-   * @default logger // The logger exported by `@discordeno/utils`
+   *
+   * @default logger (the logger exported by `@discordeno/utils`)
    */
   logger?: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
 }

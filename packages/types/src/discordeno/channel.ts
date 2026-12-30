@@ -83,7 +83,7 @@ export interface ModifyChannel {
    * Base64 encoded icon
    *
    * @remarks
-   * This is valid only when editing group dms
+   * This is valid only when editing group dms.
    */
   icon?: string;
 
@@ -101,7 +101,7 @@ export interface ModifyChannel {
    * The position of the channel in the left-hand listing (channels with the same position are sorted by id)
    *
    * @remarks
-   * This is only valid when editing a guild channel of any type
+   * This is only valid when editing a guild channel of any type.
    */
   position?: number | null;
   /**
@@ -126,7 +126,7 @@ export interface ModifyChannel {
    * @remarks
    * Between 0-21600.
    *
-   * Bots and users with the permission `BYPASS_SLOWMODE`, are unaffected
+   * Bots and users with the permission `BYPASS_SLOWMODE`, are unaffected.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText}, {@link ChannelTypes.GuildVoice}, {@link ChannelTypes.GuildStageVoice} {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}, or a thread.
    */
@@ -162,7 +162,7 @@ export interface ModifyChannel {
    * Channel or category-specific permissions
    *
    * @remarks
-   * This is valid when editing a guild channel of any type
+   * This is valid when editing a guild channel of any type.
    */
   permissionOverwrites?: Overwrite[] | null;
   /**
@@ -206,7 +206,7 @@ export interface ModifyChannel {
    * The set of tags that can be used in a {@link ChannelTypes.GuildForum} or a {@link ChannelTypes.GuildMedia} channel
    *
    * @remarks
-   * Limited to 20 tags
+   * Maximum 20 tags.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}.
    */
@@ -247,39 +247,39 @@ export interface ModifyChannel {
    * Whether the thread is archived
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   archived?: boolean;
   /**
    * The thread will stop showing in the channel list after `auto_archive_duration` minutes of inactivity
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   autoArchiveDuration?: 60 | 1440 | 4320 | 10080;
   /**
    * Whether the thread is locked. When a thread is locked, only users with `MANAGE_THREADS` can unarchive it
    *
    * @remarks
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   locked?: boolean;
   /**
    * Whether non-moderators can add other non-moderators to a thread
    *
    * @remarks
-   * Only available on private threads
+   * Only available on private threads.
    *
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   invitable?: boolean;
   /**
    * The IDs of the set of tags that have been applied to a thread in a {@link ChannelTypes.GuildForum} or a {@link ChannelTypes.GuildMedia} channel
    *
    * @remarks
-   * Limited to 5
+   * Maximum 5 tags.
    *
-   * This is only valid when editing a thread
+   * This is only valid when editing a thread.
    */
   appliedTags?: BigString[];
 }
@@ -415,7 +415,7 @@ export interface StartThreadWithoutMessage {
   /**
    * The type of thread to create.
    *
-   * @default PrivateThread
+   * @default ChannelTypes.PrivateThread
    */
   type?: ChannelTypes.AnnouncementThread | ChannelTypes.PublicThread | ChannelTypes.PrivateThread;
   /** Whether non-moderators can add other non-moderators to a thread; only available when creating a private thread */

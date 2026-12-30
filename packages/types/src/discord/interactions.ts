@@ -233,7 +233,7 @@ export enum InteractionResponseTypes {
    * Launch the Activity associated with the app.
    *
    * @remarks
-   * Only available for apps with Activities enabled
+   * Only available for apps with Activities enabled.
    */
   LaunchActivity = 12,
 }
@@ -346,7 +346,7 @@ export interface DiscordApplicationCommand {
    * Indicates whether the command is enabled by default when the app is added to a guild
    *
    * @remarks
-   * Not recommended for use as field will soon be deprecated
+   * Not recommended for use as field will soon be deprecated.
    *
    * @default true
    */
@@ -361,8 +361,9 @@ export interface DiscordApplicationCommand {
    * Installation contexts where the command is available
    *
    * @remarks
-   * This value is available only for globally-scoped commands
-   * Defaults to the application configured contexts
+   * This value is available only for globally-scoped commands.
+   *
+   * @default the application configured contexts
    */
   integration_types?: DiscordApplicationIntegrationType[];
   /**
@@ -405,7 +406,7 @@ export interface DiscordApplicationCommandOption {
    * @remarks
    * Between 1-32 characters.
    *
-   * This value should be unique within an array of {@link DiscordApplicationCommandOption}
+   * This value should be unique within an array of {@link DiscordApplicationCommandOption}.
    *
    * {@link ApplicationCommandTypes.ChatInput | ChatInput} command names must match the following regex `^[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` with the unicode flag set.
    * If there is a lowercase variant of any letters used, you must use those.
@@ -429,7 +430,7 @@ export interface DiscordApplicationCommandOption {
    * If the parameter is required or optional.
    *
    * @remarks
-   * Valid in all option types except {@link ApplicationCommandOptionTypes.SubCommand | SubCommand} and {@link ApplicationCommandOptionTypes.SubCommandGroup | SubCommandGroup}
+   * Valid in all option types except {@link ApplicationCommandOptionTypes.SubCommand | SubCommand} and {@link ApplicationCommandOptionTypes.SubCommandGroup | SubCommandGroup}.
    *
    * @default false
    */
@@ -440,37 +441,37 @@ export interface DiscordApplicationCommandOption {
    * @remarks
    * Maximum 25.
    *
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}, {@link ApplicationCommandOptionTypes.Integer | Integer}, or {@link ApplicationCommandOptionTypes.Number | Number}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}, {@link ApplicationCommandOptionTypes.Integer | Integer}, or {@link ApplicationCommandOptionTypes.Number | Number}.
    *
-   * If you provide an array of choices, they will be the ONLY accepted values for this option
+   * If you provide an array of choices, they will be the ONLY accepted values for this option.
    */
   choices?: DiscordApplicationCommandOptionChoice[];
   /**
    * If the option is a subcommand or subcommand group type, these nested options will be the parameters
    *
    * @remarks
-   * Only valid in option of type {@link ApplicationCommandOptionTypes.SubCommand | SubCommand} or {@link ApplicationCommandOptionTypes.SubCommandGroup | SubCommandGroup}
+   * Only valid in option of type {@link ApplicationCommandOptionTypes.SubCommand | SubCommand} or {@link ApplicationCommandOptionTypes.SubCommandGroup | SubCommandGroup}.
    */
   options?: DiscordApplicationCommandOption[];
   /**
    * The channels shown will be restricted to these types
    *
    * @remarks
-   * Only valid in option of type {@link ApplicationCommandOptionTypes.Channel | Channel}
+   * Only valid in option of type {@link ApplicationCommandOptionTypes.Channel | Channel}.
    */
   channel_types?: ChannelTypes[];
   /**
    * The minimum permitted value
    *
    * @remarks
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.Integer | Integer} or {@link ApplicationCommandOptionTypes.Number | Number}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.Integer | Integer} or {@link ApplicationCommandOptionTypes.Number | Number}.
    */
   min_value?: number;
   /**
    * The maximum permitted value
    *
    * @remarks
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.Integer | Integer} or {@link ApplicationCommandOptionTypes.Number | Number}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.Integer | Integer} or {@link ApplicationCommandOptionTypes.Number | Number}.
    */
   max_value?: number;
   /**
@@ -479,7 +480,7 @@ export interface DiscordApplicationCommandOption {
    * @remarks
    * Between 0-6000.
    *
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}.
    */
   min_length?: number;
   /**
@@ -488,16 +489,16 @@ export interface DiscordApplicationCommandOption {
    * @remarks
    * Between 1-6000.
    *
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}.
    */
   max_length?: number;
   /**
    * If autocomplete interactions are enabled for this option.
    *
    * @remarks
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}, {@link ApplicationCommandOptionTypes.Integer | Integer}, or {@link ApplicationCommandOptionTypes.Number | Number}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.String | String}, {@link ApplicationCommandOptionTypes.Integer | Integer}, or {@link ApplicationCommandOptionTypes.Number | Number}.
    *
-   * When {@link DiscordApplicationCommandOption.choices | choices} are provided, this may not be set to true
+   * When {@link DiscordApplicationCommandOption.choices | choices} are provided, this may not be set to true.
    */
   autocomplete?: boolean;
   /**
@@ -506,7 +507,7 @@ export interface DiscordApplicationCommandOption {
    * @remarks
    * Maximum 10 file types.
    *
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -517,7 +518,7 @@ export interface DiscordApplicationCommandOption {
    * This feature only checks the file extension against the filename and does not inspect the file contents.
    * You are still responsible for validating the actual contents of the file.
    *
-   * Only valid in options of type {@link ApplicationCommandOptionTypes.Attachment | Attachment}
+   * Only valid in options of type {@link ApplicationCommandOptionTypes.Attachment | Attachment}.
    */
   file_types?: string[];
 }

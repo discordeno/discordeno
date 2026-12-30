@@ -309,7 +309,7 @@ export interface ApplicationCommandOption {
    * @remarks
    * Maximum 10 file types.
    *
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -549,7 +549,7 @@ export interface Channel {
    * The channel topic
    *
    * @remarks
-   * Between 0-4096 characters for `GUILD_FORUM` channels and 0-1024 characters for all others.
+   * Between 0-4096 characters for `GUILD_FORUM` and `GUILD_MEDIA` channels, 0-1024 characters for all others.
    */
   topic?: string;
   /** The id of the last message sent in this channel (may not point to an existing or valid message) */
@@ -594,7 +594,12 @@ export interface Channel {
    */
   internalThreadMetadata?: InternalChannelThreadMetadata;
   member?: ThreadMember;
-  /** Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity, can be set to: 60, 1440, 4320, 10080 */
+  /**
+   * Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity.
+   *
+   * @remarks
+   * Can be set to: 60, 1440, 4320, 10080.
+   */
   defaultAutoArchiveDuration?: number;
   /** computed permissions for the invoking user in the channel, including overwrites, only included when part of the resolved data received on an interaction. This does not include implicit permissions, which may need to be checked separately. */
   permissions?: Permissions;
@@ -892,7 +897,7 @@ export interface Component {
    * @remarks
    * Maximum 10 file types.
    *
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -932,7 +937,7 @@ export interface UnfurledMediaItem {
    * Unfurled media item flags combined as a bitfield
    *
    * @remarks
-   * This field is ignored and provided by the API as part of the response
+   * This field is ignored and provided by the API as part of the response.
    *
    * @see {@link DiscordUnfurledMediaItemFlags}
    */
@@ -1176,7 +1181,7 @@ export interface Guild {
    * The maximum number of presences for the guild
    *
    * @remarks
-   * The default value, currently 25000, is in effect when `null` is returned.
+   * `null` is always returned, apart from the largest of guilds.
    */
   maxPresences?: number;
   /** The maximum number of members for the guild */
@@ -1755,28 +1760,28 @@ export interface MessageInteractionMetadata {
    * The user the command was run on, present only on user command interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about an application command
+   * Only present when the interaction metadata is about an application command.
    */
   targetUser?: User;
   /**
    * The ID of the message the command was run on, present only on message command interactions. The original response message will also have message_reference and referenced_message pointing to this message.
    *
    * @remarks
-   * Only present when the interaction metadata is about an application command
+   * Only present when the interaction metadata is about an application command.
    */
   targetMessageId?: bigint;
   /**
    * ID of the message that contained interactive component, present only on messages created from component interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about a message component
+   * Only present when the interaction metadata is about a message component.
    */
   interactedMessageId?: bigint;
   /**
    * Metadata for the interaction that was used to open the modal, present only on modal submit interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about a modal submit
+   * Only present when the interaction metadata is about a modal submit.
    */
   triggeringInteractionMetadata?: MessageInteractionMetadata;
 }
@@ -1912,8 +1917,8 @@ export interface Poll {
    * The results of the poll
    *
    * @remarks
-   * This value will not be sent by discord under specific conditions where they don't fetch them on their backend. When this value is missing it should be interpreted as "Unknown results" and not as "No results"
-   * The results may not be totally accurate while the poll has not ended. When it ends discord will re-calculate all the results and set is_finalized to true
+   * This value will not be sent by discord under specific conditions where they don't fetch them on their backend. When this value is missing it should be interpreted as "Unknown results" and not as "No results".
+   * The results may not be totally accurate while the poll has not ended. When it ends discord will re-calculate all the results and set is_finalized to true.
    */
   results?: PollResult;
 }
@@ -2107,12 +2112,7 @@ export interface ScheduledEventRecurrenceRule {
   interval: number;
   /** Set of specific days within a week for the event to recur on */
   byWeekday: DiscordScheduledEventRecurrenceRuleWeekday[] | null;
-  /**
-   * List of specific days within a specific week to recur on
-   *
-   * @remarks
-   * Between 1-5.
-   */
+  /** List of specific days within a specific week (1-5) to recur on */
   byNWeekday: DiscordScheduledEventRecurrenceRuleNWeekday[] | null;
   /** Set of specific months to recur on */
   byMonth: DiscordScheduledEventRecurrenceRuleMonth[] | null;

@@ -4,7 +4,7 @@
  * https://docs.discord.com/developers/reference#image-formatting
  *
  * @remarks
- * json is only for stickers
+ * json is only for stickers.
  */
 export type ImageFormat = 'jpg' | 'jpeg' | 'png' | 'webp' | 'avif' | 'gif' | 'json';
 

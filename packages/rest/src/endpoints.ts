@@ -2470,7 +2470,8 @@ export const restEndpoints = {
    * @param stickerId - The ID of the sticker to get
    * @returns A {@link DiscordSticker}
    *
-   * @remarks Includes the user field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   * @remarks
+   * Includes the user field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#get-guild-sticker}
    */
@@ -2483,7 +2484,8 @@ export const restEndpoints = {
    * @param guildId - The ID of the guild to get
    * @returns A collection of {@link DiscordSticker} objects assorted by sticker ID.
    *
-   * @remarks Includes user fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   * @remarks
+   * Includes user fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#list-guild-stickers}
    */

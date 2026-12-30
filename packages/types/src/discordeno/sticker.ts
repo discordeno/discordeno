@@ -29,9 +29,9 @@ export interface CreateGuildStickerOptions {
    * The sticker file to upload
    *
    * @remarks
-   * Maximum 512 KB.
+   * Maximum 512 KiB.
    *
-   * Must be a PNG, APNG, or Lottie JSON file.
+   * Must be a PNG, APNG, GIF, or Lottie JSON file.
    */
   file: FileContent;
 }
@@ -49,7 +49,7 @@ export interface EditGuildStickerOptions {
    * Description of the sticker
    *
    * @remarks
-   * Empty or 2-100 characters.
+   * Between 2-100 characters.
    */
   description?: string | null;
   /**

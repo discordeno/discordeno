@@ -50,8 +50,6 @@ export interface ModifyGuildSoundboardSound {
    *
    * @remarks
    * Between 0-1.
-   *
-   * @default 1
    */
   volume?: number | null;
   /** The id of the custom emoji for the soundboard sound */

@@ -14,14 +14,14 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * The id of the guild
    *
    * @remarks
-   * May be missing for some channel object received over gateway guild dispatches
+   * May be missing for some channel object received over gateway guild dispatches.
    */
   guild_id?: string;
   /**
    * Sorting position of the channel
    *
    * @remarks
-   * Channels with the same position are sorted by id
+   * Channels with the same position are sorted by id.
    */
   position?: number;
   /** Explicit permission overwrites for members and roles */
@@ -37,7 +37,7 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * The channel topic
    *
    * @remarks
-   * The limit is max of 4096 characters for GUILD_FORUM channels and a max of 1024 characters for all others channel types.
+   * Between 0-4096 characters for `GUILD_FORUM` and `GUILD_MEDIA` channels, 0-1024 characters for all others.
    */
   topic?: string | null;
   /** Whether the channel is age-restricted */
@@ -107,14 +107,14 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity.
    *
    * @remarks
-   * Can be set to: 60, 1440, 4320, 10080
+   * Can be set to: 60, 1440, 4320, 10080.
    */
   default_auto_archive_duration?: number;
   /**
    * Computed permissions for the invoking user in the channel.
    *
    * @remarks
-   * This does not include implicit permissions, which may need to be checked separately
+   * This does not include implicit permissions, which may need to be checked separately.
    *
    * Only presented when part of `resolved` data received on an interaction.
    */
@@ -123,7 +123,7 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * computed permissions for the bot user in the channel, including overwrites.
    *
    * @remarks
-   * This does not include implicit permissions, which may need to be checked separately
+   * This does not include implicit permissions, which may need to be checked separately.
    *
    * Only included when part of the `resolved` data received on an interaction.
    */
@@ -146,7 +146,7 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    */
   default_thread_rate_limit_per_user?: number;
   /**
-   * The default sort order type used to order posts in GUILD_FORUM channels.
+   * The default sort order type used to order posts in `GUILD_FORUM` and `GUILD_MEDIA` channels.
    *
    * @remarks
    * A `null` value indicates a preferred sort order hasn't been set by a channel admin.
@@ -229,7 +229,7 @@ export enum ChannelFlags {
    *
    * @remarks
    * Can be set on all textual guild channels and voice channels (not `GUILD_STAGE`).
-   * Can only be set if channel's `nsfw` is false
+   * Can only be set if channel's `nsfw` is false.
    */
   IsSpoilerChannel = 1 << 21,
 }
@@ -300,14 +300,14 @@ export interface DiscordThreadMember {
    * The id of the thread
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    */
   id: string;
   /**
    * The id of the user
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    */
   user_id: string;
   /** The time the current user last joined the thread */
@@ -318,9 +318,9 @@ export interface DiscordThreadMember {
    * The member object of the user
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    *
-   * Only present when `with_member` is true when calling the List Thread Members and Get Thread Member endpoints,
+   * Only present when `with_member` is true when calling the List Thread Members and Get Thread Member endpoints.
    */
   member?: DiscordMember;
 }

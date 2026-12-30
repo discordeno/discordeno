@@ -596,31 +596,37 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
 export interface CreateGatewayManagerOptions {
   /**
    * Id of the first Shard which should get controlled by this manager.
+   *
    * @default 0
    */
   firstShardId?: number;
   /**
    * Id of the last Shard which should get controlled by this manager.
+   *
    * @default 0
    */
   lastShardId?: number;
   /**
    * Delay in milliseconds to wait before spawning next shard. OPTIMAL IS ABOVE 5100. YOU DON'T WANT TO HIT THE RATE LIMIT!!!
+   *
    * @default 5300
    */
   spawnShardDelay?: number;
   /**
    * Total amount of shards your bot uses. Useful for zero-downtime updates or resharding.
+   *
    * @default 1
    */
   totalShards?: number;
   /**
    * The amount of shards to load per worker.
+   *
    * @default 25
    */
   shardsPerWorker?: number;
   /**
    * The total amount of workers to use for your bot.
+   *
    * @default 4
    */
   totalWorkers?: number;
@@ -688,6 +694,7 @@ export interface CreateGatewayManagerOptions {
     requestMembers?: {
       /**
        * Whether or not request member requests should be cached.
+       *
        * @default false
        */
       enabled?: boolean;
@@ -695,7 +702,8 @@ export interface CreateGatewayManagerOptions {
   };
   /**
    * The logger that the gateway manager will use.
-   * @default logger // The logger exported by `@discordeno/utils`
+   *
+   * @default logger (the logger exported by `@discordeno/utils`)
    */
   logger?: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
   /**
@@ -709,6 +717,7 @@ export interface CreateGatewayManagerOptions {
   resharding?: {
     /**
      * Whether or not automated resharding should be enabled.
+     *
      * @default true
      */
     enabled: boolean;
@@ -724,6 +733,7 @@ export interface CreateGatewayManagerOptions {
     shardsFullPercentage: number;
     /**
      * The interval in milliseconds, of how often to check whether resharding is needed and reshard automatically. Set to -1 to disable auto resharding.
+     *
      * @default 28800000 (8 hours)
      */
     checkInterval: number;
@@ -914,6 +924,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
     requestMembers: {
       /**
        * Whether or not request member requests should be cached.
+       *
        * @default false
        */
       enabled: boolean;

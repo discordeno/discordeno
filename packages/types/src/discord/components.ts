@@ -124,7 +124,7 @@ export interface DiscordActionRow extends DiscordBaseComponent {
    * Maximum 5 button and overflow menu components, a single select component or a single text input component.
    *
    * Using a {@link DiscordTextInputComponent} inside the Action Row is deprecated,
-   * use a {@link DiscordLabelComponent} for modals
+   * use a {@link DiscordLabelComponent} for modals.
    */
   components: (
     | DiscordButtonComponent
@@ -148,15 +148,16 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * Text that appears on the button
    *
    * @remarks
-   * A label can have a max of 80 characters
-   * A button of style {@link ButtonStyles.Premium | Premium} cannot have a label
+   * Maximum 80 characters.
+   *
+   * A button of style {@link ButtonStyles.Premium | Premium} cannot have a label.
    */
   label?: string;
   /**
    * Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis.
    *
    * @remarks
-   * A button of style {@link ButtonStyles.Premium | Premium} cannot have an emoji
+   * A button of style {@link ButtonStyles.Premium | Premium} cannot have an emoji.
    */
   emoji?: Partial<Pick<DiscordEmoji, 'id' | 'name' | 'animated'>>;
   /**
@@ -165,7 +166,7 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * @remarks
    * Maximum 100 characters.
    *
-   * A button of style {@link ButtonStyles.Link | Link} or {@link ButtonStyles.Premium | Premium} cannot have a custom_id
+   * A button of style {@link ButtonStyles.Link | Link} or {@link ButtonStyles.Premium | Premium} cannot have a custom_id.
    */
   custom_id?: string;
   /**
@@ -253,7 +254,7 @@ export interface DiscordStringSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -262,7 +263,7 @@ export interface DiscordStringSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -275,7 +276,7 @@ export interface DiscordSelectOption {
    * The user-facing name of the option.
    *
    * @remarks
-   * Maximum 25 characters.
+   * Maximum 100 characters.
    */
   label: string;
   /**
@@ -289,7 +290,7 @@ export interface DiscordSelectOption {
    * An additional description of the option.
    *
    * @remarks
-   * Maximum 50 characters.
+   * Maximum 100 characters.
    */
   description?: string;
   /** The id, name, and animated properties of an emoji. */
@@ -302,12 +303,12 @@ export interface DiscordSelectOption {
 export interface DiscordStringSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.StringSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.StringSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -427,7 +428,7 @@ export interface DiscordUserSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -436,7 +437,7 @@ export interface DiscordUserSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -455,12 +456,12 @@ export interface DiscordSelectMenuDefaultValue {
 export interface DiscordUserSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.UserSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.UserSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -527,7 +528,7 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -536,7 +537,7 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -547,12 +548,12 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
 export interface DiscordRoleSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.RoleSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.RoleSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -619,7 +620,7 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -628,7 +629,7 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -639,12 +640,12 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
 export interface DiscordMentionableSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.MentionableSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.MentionableSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -719,7 +720,7 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -728,7 +729,7 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -739,12 +740,12 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
 export interface DiscordChannelSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.ChannelSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.ChannelSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -1060,6 +1061,8 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    * @remarks
    * Between 0-10.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   min_values?: number;
@@ -1068,8 +1071,6 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    *
    * @remarks
    * Between 1-10.
-   *
-   * Must be either omitted or at least `1` if `required` is omitted or `true`.
    *
    * @default 1
    */
@@ -1086,7 +1087,7 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    * @remarks
    * Maximum 10 file types.
    *
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -1196,7 +1197,7 @@ export interface DiscordCheckboxGroupComponent extends DiscordBaseComponent {
    * Minimum number of items that must be chosen.
    *
    * @remarks
-   * Between 0-25.
+   * Between 0-10.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
    *
@@ -1441,7 +1442,7 @@ export interface DiscordUnfurledMediaItem {
    * Unfurled media item flags combined as a bitfield
    *
    * @remarks
-   * This field is ignored and provided by the API as part of the response
+   * This field is ignored and provided by the API as part of the response.
    *
    * @see {@link DiscordUnfurledMediaItemFlags}
    */

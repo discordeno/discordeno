@@ -90,12 +90,7 @@ export interface DiscordScheduledEventRecurrenceRule {
   interval: number;
   /** Set of specific days within a week for the event to recur on */
   by_weekday: DiscordScheduledEventRecurrenceRuleWeekday[] | null;
-  /**
-   * List of specific days within a specific week to recur on
-   *
-   * @remarks
-   * Between 1-5.
-   */
+  /** List of specific days within a specific week (1-5) to recur on */
   by_n_weekday: DiscordScheduledEventRecurrenceRuleNWeekday[] | null;
   /** Set of specific months to recur on */
   by_month: DiscordScheduledEventRecurrenceRuleMonth[] | null;

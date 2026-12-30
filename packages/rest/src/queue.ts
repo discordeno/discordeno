@@ -51,7 +51,7 @@ export class Queue {
    * The identifier for this request, may be the request authorization or fallback to the bot auth
    *
    * @remarks
-   * This is used to get the identify this queue from the queue mapping of the rest manager
+   * This is used to get the identify this queue from the queue mapping of the rest manager.
    */
   identifier: string;
 

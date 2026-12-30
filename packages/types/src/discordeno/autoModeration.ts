@@ -69,7 +69,7 @@ export interface CreateAutoModerationRuleOptions {
   /**
    * Whether the rule should be enabled
    *
-   * @default true
+   * @default false
    */
   enabled?: boolean;
   /** The role ids that should not be effected by the rule */
