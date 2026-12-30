@@ -37,7 +37,7 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * The channel topic
    *
    * @remarks
-   * The limit is max of 4096 characters for GUILD_FORUM channels and a max of 1024 characters for all others channel types
+   * The limit is max of 4096 characters for GUILD_FORUM channels and a max of 1024 characters for all others channel types.
    */
   topic?: string | null;
   /** Whether the channel is age-restricted */

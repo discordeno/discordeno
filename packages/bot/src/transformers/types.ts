@@ -833,7 +833,7 @@ export interface Component {
    * Text that will be displayed similar to a message
    *
    * @remarks
-   * Up to 4000 characters
+   * Maximum 4000 characters.
    */
   content?: string;
   /** Alt text for the media */
@@ -844,7 +844,12 @@ export interface Component {
    * @default false
    */
   spoiler?: boolean;
-  /** 1 to 10 media gallery items or collapsible items */
+  /**
+   * Media gallery items or collapsible items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
   items?: MediaGalleryItem[] | CollapsibleItem[];
   /**
    * Whether a visual divider should be displayed in the component.
@@ -899,7 +904,12 @@ export interface Component {
    * You are still responsible for validating the actual contents of the file.
    */
   fileTypes?: string[];
-  /** 1 to 8 overflow menu groups */
+  /**
+   * Overflow menu groups
+   *
+   * @remarks
+   * Between 1-8 groups.
+   */
   groups?: OverflowMenuGroup[];
 }
 
@@ -1704,7 +1714,11 @@ export interface MessageReference {
   messageId?: bigint;
   /** Type of reference */
   type?: DiscordMessageReferenceType;
-  /** When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message, default true */
+  /**
+   * When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message
+   *
+   * @default true
+   */
   failIfNotExists?: boolean;
 }
 

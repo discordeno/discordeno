@@ -172,7 +172,7 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * Identifier for a purchasable SKU
    *
    * @remarks
-   * Buttons of style {@link ButtonStyles.Premium | Premium} must have a sku_id, any other button with a different style can not have a a sku_id
+   * Buttons of style {@link ButtonStyles.Premium | Premium} must have a sku_id, any other button with a different style can not have a sku_id.
    */
   sku_id?: string;
   /**
@@ -181,7 +181,7 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * @remarks
    * Maximum 512 characters.
    *
-   * Buttons of style {@link ButtonStyles.Link | Link} must have an url, any other button with a different style can not have an url
+   * Buttons of style {@link ButtonStyles.Link | Link} must have an url, any other button with a different style can not have an url.
    */
   url?: string;
   /** Whether or not this button is disabled */
@@ -338,7 +338,7 @@ export interface DiscordTextInputComponent extends DiscordBaseComponent {
    * The label of the InputText.
    *
    * @remarks
-   * Maximum 45 characters
+   * Maximum 45 characters.
    *
    * @deprecated Use the `label` and `description` from the {@link DiscordLabelComponent}
    */
@@ -788,7 +788,7 @@ export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
    * Text that will be displayed similar to a message
    *
    * @remarks
-   * Up to 4000 characters
+   * Maximum 4000 characters.
    */
   content: string;
 }
@@ -844,7 +844,12 @@ export enum ThumbnailSizes {
 export interface DiscordMediaGalleryComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.MediaGallery;
 
-  /** 1 to 10 media gallery items */
+  /**
+   * Media gallery items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
   items: DiscordMediaGalleryItem[];
 }
 
@@ -1053,15 +1058,16 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    * The minimum number of files that must be uploaded
    *
    * @remarks
-   * Between 0-10
+   * Between 0-10.
    *
    * @default 1
    */
   min_values?: number;
-  /** The maximum number of files that can be uploaded
+  /**
+   * The maximum number of files that can be uploaded
    *
    * @remarks
-   * Between 1-10
+   * Between 1-10.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
    *

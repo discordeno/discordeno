@@ -184,7 +184,7 @@ export interface SendLobbyMessage {
    * Message content
    *
    * @remarks
-   * Must be non-empty
+   * Must be non-empty.
    */
   content: string;
   /**
@@ -209,7 +209,7 @@ export interface GetLobbyMessages {
    * Max number of messages to return
    *
    * @remarks
-   * Must be between 1 and 200
+   * Between 1-200.
    *
    * @default 50
    */

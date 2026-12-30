@@ -230,7 +230,7 @@ export interface TextInputComponent extends BaseComponent {
    * The label of the InputText.
    *
    * @remarks
-   * Maximum 45 characters
+   * Maximum 45 characters.
    *
    * @deprecated Use the `label` and `description` from the {@link LabelComponent}
    */
@@ -532,7 +532,7 @@ export interface TextDisplayComponent extends BaseComponent {
    * Text that will be displayed similar to a message
    *
    * @remarks
-   * Up to 4000 characters
+   * Maximum 4000 characters.
    */
   content: string;
 }
@@ -563,7 +563,12 @@ export interface ThumbnailComponent extends BaseComponent {
 export interface MediaGalleryComponent extends BaseComponent {
   type: MessageComponentTypes.MediaGallery;
 
-  /** 1 to 10 media gallery items */
+  /**
+   * Media gallery items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
   items: DiscordMediaGalleryItem[];
 }
 
@@ -713,13 +718,14 @@ export interface FileUploadComponent extends BaseComponent {
    * The minimum number of files that must be uploaded
    *
    * @remarks
-   * Between 0-10
+   * Between 0-10.
    */
   minValues?: number;
-  /** The maximum number of files that can be uploaded
+  /**
+   * The maximum number of files that can be uploaded
    *
    * @remarks
-   * Between 1-10
+   * Between 1-10.
    */
   maxValues?: number;
   /**

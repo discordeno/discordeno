@@ -133,7 +133,12 @@ export enum DiscordScheduledEventRecurrenceRuleWeekday {
 
 /** https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-recurrence-rule-object-guild-scheduled-event-recurrence-rule-nweekday-structure */
 export interface DiscordScheduledEventRecurrenceRuleNWeekday {
-  /** The week to reoccur on. 1 - 5 */
+  /**
+   * The week to reoccur on.
+   *
+   * @remarks
+   * Between 1-5.
+   */
   n: number;
   /** The day within the week to reoccur on */
   day: DiscordScheduledEventRecurrenceRuleWeekday;

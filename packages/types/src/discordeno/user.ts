@@ -20,7 +20,8 @@ export interface GetUserGuilds {
   /**
    * Only return guilds in this shard (`0` to `max_concurrency - 1`)
    *
-   * @remarks Only required when using large bot sharding.
+   * @remarks
+   * Only required when using large bot sharding.
    */
   shard?: number;
   /**

@@ -38,7 +38,7 @@ export interface EditApplication {
    * Interactions endpoint URL for the app
    *
    * @remarks
-   * To update an Interactions endpoint URL via the API, the URL must be valid
+   * To update an Interactions endpoint URL via the API, the URL must be valid.
    */
   interactionsEndpointUrl?: string;
   /**

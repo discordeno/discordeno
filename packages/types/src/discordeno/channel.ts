@@ -92,7 +92,7 @@ export interface ModifyChannel {
    * The type of channel
    *
    * @remarks
-   * You can only convert between {@link ChannelTypes.GuildText} channels and {@link ChannelTypes.GuildAnnouncement} channels when the guild has the `NEWS` feature
+   * You can only convert between {@link ChannelTypes.GuildText} channels and {@link ChannelTypes.GuildAnnouncement} channels when the guild has the `NEWS` feature.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText} or {@link ChannelTypes.GuildAnnouncement}.
    */
@@ -108,7 +108,7 @@ export interface ModifyChannel {
    * Channel topic
    *
    * @remarks
-   * 0-1024 character channel topic, or for {@link ChannelTypes.GuildForum} and {@link ChannelTypes.GuildMedia} 0-4096
+   * Between 0-1024 characters, or 0-4096 characters for {@link ChannelTypes.GuildForum} and {@link ChannelTypes.GuildMedia} channels.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildText}, {@link ChannelTypes.GuildAnnouncement}, {@link ChannelTypes.GuildForum} or {@link ChannelTypes.GuildMedia}.
    */
@@ -135,7 +135,7 @@ export interface ModifyChannel {
    * The bitrate (in bits per second) of the voice or stage channel
    *
    * @remarks
-   * Minimum of 8000 bits
+   * Minimum 8000 bits.
    *
    * For voice channels:
    * - normal servers can set bitrate up to 96000
@@ -290,7 +290,7 @@ export interface SetVoiceChannelStatus {
    * New voice channel status
    *
    * @remarks
-   * up to 500 characters
+   * Maximum 500 characters.
    */
   status: string | null;
 }

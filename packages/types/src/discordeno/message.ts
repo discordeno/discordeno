@@ -47,7 +47,7 @@ export interface AttachmentRequest {
    * Description (alt text) for the file
    *
    * @remarks
-   * max 1024 characters
+   * Maximum 1024 characters.
    */
   description?: string;
   /**
