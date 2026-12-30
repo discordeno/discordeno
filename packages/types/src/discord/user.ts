@@ -86,7 +86,7 @@ export interface DiscordUserPrimaryGuild {
    * The text of the user's server tag.
    *
    * @remarks
-   * Limited to 4 characters.
+   * Maximum 4 characters.
    */
   tag: string | null;
   /** The server tag badge hash */

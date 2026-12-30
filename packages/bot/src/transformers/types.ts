@@ -740,7 +740,7 @@ export interface Component {
    * A developer-defined identifier for the component
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId?: string;
   /**
@@ -2357,7 +2357,7 @@ export interface UserPrimaryGuild {
    * The text of the user's server tag.
    *
    * @remarks
-   * Limited to 4 characters.
+   * Maximum 4 characters.
    */
   tag?: string;
   /** The server tag badge hash */

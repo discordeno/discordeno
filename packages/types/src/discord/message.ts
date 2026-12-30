@@ -666,14 +666,14 @@ export interface DiscordAllowedMentions {
    * Array of role_ids to mention
    *
    * @remarks
-   * Maximum size of 100.
+   * Maximum 100.
    */
   roles?: string[];
   /**
    * Array of user_ids to mention
    *
    * @remarks
-   * Maximum size of 100.
+   * Maximum 100.
    */
   users?: string[];
   /**

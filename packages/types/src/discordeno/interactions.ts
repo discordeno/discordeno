@@ -80,7 +80,12 @@ export interface InteractionCallbackData {
   choices?: Camelize<DiscordApplicationCommandOptionChoice>[];
 
   // Modal
-  /** The customId you want to use for this modal response. */
+  /**
+   * The customId you want to use for this modal response.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   customId?: string;
   /** The title you want to use for this modal response. */
   title?: string;
@@ -252,7 +257,12 @@ export interface UpsertGuildApplicationCommandOptions {
  * @see {@link https://docs.discord.com/developers/topics/oauth2#shared-resources-oauth2-scopes}
  */
 export interface GetApplicationCommandPermissionOptions {
-  /** Access token of the user. Requires the `applications.commands.permissions.update` scope */
+  /**
+   * Access token of the user
+   *
+   * @remarks
+   * Requires the `applications.commands.permissions.update` scope.
+   */
   accessToken: string;
   /** Id of the application */
   applicationId: BigString;

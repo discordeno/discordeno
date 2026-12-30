@@ -164,7 +164,7 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * A dev-defined unique string sent on click
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    *
    * A button of style {@link ButtonStyles.Link | Link} or {@link ButtonStyles.Premium | Premium} cannot have a custom_id.
    */
@@ -213,7 +213,7 @@ export interface DiscordStringSelectComponent extends DiscordBaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   custom_id: string;
   /**
@@ -331,7 +331,12 @@ export type DiscordStringSelectInteractionResponseFromMessageComponent = Require
 export interface DiscordTextInputComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextInput;
 
-  /** The customId of the InputText */
+  /**
+   * The customId of the InputText
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /** The style of the InputText */
   style: TextStyles;
@@ -387,7 +392,7 @@ export interface DiscordUserSelectComponent extends DiscordBaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   custom_id: string;
   /**
@@ -487,7 +492,7 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   custom_id: string;
   /**
@@ -579,7 +584,7 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   custom_id: string;
   /**
@@ -677,7 +682,7 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   custom_id: string;
   /** List of channel types to include in the options list */
@@ -1053,7 +1058,12 @@ export interface DiscordLabelInteractionResponse {
 export interface DiscordFileUploadComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.FileUpload;
 
-  /** The custom id for the file upload */
+  /**
+   * The custom id for the file upload
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /**
    * The minimum number of files that must be uploaded

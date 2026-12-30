@@ -42,7 +42,7 @@ export class Queue {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000
+   * @default 60000 (one minute)
    */
   deleteQueueDelay: number = 60000;
   /** The timeout for the deletion of this queue */
@@ -318,7 +318,7 @@ export interface QueueOptions {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000
+   * @default 60000 (one minute)
    */
   deleteQueueDelay?: number;
   /** The base key that identifies this queue in the rest manager */

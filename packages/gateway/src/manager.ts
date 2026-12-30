@@ -737,7 +737,7 @@ export interface CreateGatewayManagerOptions {
     /**
      * The interval in milliseconds, of how often to check whether resharding is needed and reshard automatically. Set to -1 to disable auto resharding.
      *
-     * @default 28800000
+     * @default 28800000 (8 hours)
      */
     checkInterval: number;
     /** Handler to get shard count and other session info. */

@@ -112,7 +112,7 @@ export interface InvalidRequestBucketOptions {
   /**
    * The time in milliseconds that discord allows to make the max number of invalid requests.
    *
-   * @default 600000
+   * @default 600000 (10 minutes)
    */
   interval?: number;
   /** When the timeout for the bucket has started at. */
@@ -143,7 +143,7 @@ export interface InvalidRequestBucket {
   /**
    * The time in milliseconds that discord allows to make the max number of invalid requests.
    *
-   * @default 600000
+   * @default 600000 (10 minutes)
    */
   interval: number;
   /** When the timeout for this bucket has started at. */

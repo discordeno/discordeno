@@ -318,7 +318,7 @@ export interface CreateChannelInvite {
    * @remarks
    * Between 0-604800 (7 days).
    *
-   * @default 86400
+   * @default 86400 (24 hours)
    */
   maxAge?: number;
   /**

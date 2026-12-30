@@ -120,8 +120,6 @@ export interface DiscordRole {
   /**
    * RGB color value
    *
-   * @default 0
-   *
    * @deprecated the {@link colors} field is recommended for use instead of this field
    */
   color: number;

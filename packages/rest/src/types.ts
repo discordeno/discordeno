@@ -19,7 +19,7 @@ export interface CreateRestManagerOptions {
     /**
      * The base url to connect to. If you create a proxy rest, that url would go here.
      *
-     * @default https://discord.com/api
+     * @default "https://discord.com/api"
      */
     baseUrl: string;
     /** The authorization header value to attach when sending requests to the proxy. */
@@ -101,7 +101,7 @@ export interface CreateRestManagerOptions {
    *
    * Set to `0` to disable it and rely on the runtime's default fetch timeouts.
    *
-   * @default 30000
+   * @default 30000 (30 seconds)
    */
   requestTimeout?: number;
 }
@@ -119,7 +119,7 @@ export interface RestManager extends CamelizedRestEndpoints {
    * @remarks
    * Should not end with a `/`.
    *
-   * @default https://discord.com/api
+   * @default "https://discord.com/api"
    */
   baseUrl: string;
   /**
@@ -202,7 +202,7 @@ export interface RestManager extends CamelizedRestEndpoints {
   /**
    * The maximum time in milliseconds a single request attempt may take before it is aborted. Timed-out attempts are only retried when talking to Discord directly, or through a proxy when `retryProxiedRequests` is enabled. Set to 0 to disable.
    *
-   * @default 30000
+   * @default 30000 (30 seconds)
    */
   requestTimeout: number;
   /**
@@ -220,7 +220,7 @@ export interface RestManager extends CamelizedRestEndpoints {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000
+   * @default 60000 (one minute)
    */
   deleteQueueDelay: number;
   /** The queues that hold all the requests to be processed. */

@@ -170,9 +170,19 @@ export interface DiscordAccessTokenResponse {
   refresh_token: string;
   /** The scopes for the access token */
   scope: string;
-  /** The webhook the user created for the application. Requires the `webhook.incoming` scope */
+  /**
+   * The webhook the user created for the application.
+   *
+   * @remarks
+   * Requires the `webhook.incoming` scope.
+   */
   webhook?: DiscordWebhook;
-  /** The guild the bot has been added. Requires the `bot` scope */
+  /**
+   * The guild the bot has been added.
+   *
+   * @remarks
+   * Requires the `bot` scope.
+   */
   guild?: DiscordGuild;
 }
 

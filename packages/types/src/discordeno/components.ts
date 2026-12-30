@@ -99,7 +99,7 @@ export interface ButtonComponent extends BaseComponent {
    * A dev-defined unique string sent on click.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    *
    * Type 5 Link buttons can not have a custom_id.
    */
@@ -127,7 +127,7 @@ export interface StringSelectComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -224,7 +224,12 @@ export interface SelectOption {
 export interface TextInputComponent extends BaseComponent {
   type: MessageComponentTypes.TextInput;
 
-  /** The customId of the InputText */
+  /**
+   * The customId of the InputText
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   customId: string;
   /** The style of the InputText */
   style: TextStyles;
@@ -261,7 +266,7 @@ export interface UserSelectComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -334,7 +339,7 @@ export interface RoleSelectComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -399,7 +404,7 @@ export interface MentionableSelectComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -464,7 +469,7 @@ export interface ChannelSelectComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /** List of channel types to include in the options list */
@@ -557,7 +562,12 @@ export interface ThumbnailComponent extends BaseComponent {
 
   /** A url or attachment */
   media: DiscordUnfurledMediaItem;
-  /** Alt text for the media */
+  /**
+   * Alt text for the media
+   *
+   * @remarks
+   * Maximum 1024 characters.
+   */
   description?: string | null;
   /**
    * Whether the thumbnail should be a spoiler (or blurred out).
@@ -726,7 +736,12 @@ export interface LabelComponent extends BaseComponent {
 export interface FileUploadComponent extends BaseComponent {
   type: MessageComponentTypes.FileUpload;
 
-  /** The custom id for the file upload */
+  /**
+   * The custom id for the file upload
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   customId: string;
   /**
    * The minimum number of files that must be uploaded
@@ -781,7 +796,7 @@ export interface RadioGroupComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -833,7 +848,7 @@ export interface CheckboxGroupComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /**
@@ -849,7 +864,7 @@ export interface CheckboxGroupComponent extends BaseComponent {
    * @remarks
    * Between 0-10.
    *
-   * If set to `0`, `required` must be `false`.
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
    *
    * @default 1
    */
@@ -905,7 +920,7 @@ export interface CheckboxComponent extends BaseComponent {
    * A custom identifier for this component.
    *
    * @remarks
-   * Maximum 100 characters.
+   * Between 1-100 characters.
    */
   customId: string;
   /** Whether the checkbox is selected by default. */

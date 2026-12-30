@@ -84,14 +84,14 @@ export interface AllowedMentions {
    * Array of role_ids to mention
    *
    * @remarks
-   * Maximum size of 100.
+   * Maximum 100.
    */
   roles?: bigint[];
   /**
    * Array of user_ids to mention
    *
    * @remarks
-   * Maximum size of 100.
+   * Maximum 100.
    */
   users?: bigint[];
 }
