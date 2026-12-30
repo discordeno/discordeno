@@ -25,10 +25,10 @@ type CommandOptionsParserRequiredProps = {
  *
  * This will recursively parse the options of an interaction, including subcommands and subcommand groups, into a nested object structure. The resulting object will have keys corresponding to the option names and values corresponding to the option values or nested objects for subcommands.
  *
- * @param interaction The interaction object containing the options to be parsed.
- * @param options The options of the interaction to be parsed. If not provided, the function will use the options from the interaction object.
- * @typeParam TProps The desired properties to be applied to the parsed options. This should mostly be inferred by the interaction object!
- * @typeParam TBehavior The behavior of the desired properties. This should mostly be inferred by the interaction object!
+ * @param interaction - The interaction object containing the options to be parsed.
+ * @param options - The options of the interaction to be parsed. If not provided, the function will use the options from the interaction object.
+ * @typeParam TProps - The desired properties to be applied to the parsed options. This should mostly be inferred by the interaction object!
+ * @typeParam TBehavior - The behavior of the desired properties. This should mostly be inferred by the interaction object!
  * @returns The parsed options of the interaction as a nested object structure, with keys corresponding to the option names and values corresponding to the option values or nested objects for subcommands.
  *
  * @remarks
