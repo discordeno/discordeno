@@ -516,7 +516,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       placeholderVersion: defaultValue,
       description: defaultValue,
       flags: defaultValue,
-      ...desiredProperties.embedImage,
+      ...desiredProperties.embedVideo,
     },
     forumTag: {
       emojiId: defaultValue,
@@ -1279,7 +1279,12 @@ export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> e
 
 /** @private This is subject to breaking changes without notices */
 export type KeyByValue<TObj, TValue> = {
-  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true ? Key : never;
+  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true
+    ? // EmbedImage and EmbedVideo have the same properties, so both would match. They can only be told apart by `url`, as it is optional in EmbedVideo
+      Key extends ([TValue] extends [{ url: string }] ? 'embedVideo' : 'embedImage')
+      ? never
+      : Key
+    : never;
 }[keyof TObj];
 
 /** @private This is subject to breaking changes without notices */
