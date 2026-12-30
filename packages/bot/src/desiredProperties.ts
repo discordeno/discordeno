@@ -1279,12 +1279,7 @@ export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> e
 
 /** @private This is subject to breaking changes without notices */
 export type KeyByValue<TObj, TValue> = {
-  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true
-    ? // EmbedImage and EmbedVideo have the same properties, so both would match. They can only be told apart by `url`, as it is optional in EmbedVideo
-      Key extends ([TValue] extends [{ url: string }] ? 'embedVideo' : 'embedImage')
-      ? never
-      : Key
-    : never;
+  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true ? Key : never;
 }[keyof TObj];
 
 /** @private This is subject to breaking changes without notices */
@@ -1317,6 +1312,8 @@ export type DesiredPropertiesMetadata = {
 /** @private This is subject to breaking changes without notices */
 export type DesirableProperties<T extends TransformersObjects[keyof TransformersObjects]> = Exclude<
   keyof T,
+  // Exclude the name of the transformer
+  | '~transformer'
   // Exclude the props that depend on something else from the desirable properties
   | keyof TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies']
   // Exclude the props that are always present
@@ -1462,10 +1459,13 @@ export type SetupDesiredProps<
   TProps extends TransformersDesiredProperties,
   TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
 > = {
+  // The name of the transformer is always removed, as the objects do not have it
   // When the behavior is to remove the key we use the RemoveKeyIfUndesired type helper else return the Key as is
-  [Key in keyof T as TBehavior extends DesiredPropertiesBehavior.RemoveKey
-    ? RemoveKeyIfUndesired<Key, T, TProps>
-    : Key]: // When the behavior is to change the type we use the GetErrorWhenUndesired type helper else apply the desired props to the key and return
+  [Key in keyof T as Key extends '~transformer'
+    ? never
+    : TBehavior extends DesiredPropertiesBehavior.RemoveKey
+      ? RemoveKeyIfUndesired<Key, T, TProps>
+      : Key]: // When the behavior is to change the type we use the GetErrorWhenUndesired type helper else apply the desired props to the key and return
   TBehavior extends DesiredPropertiesBehavior.ChangeType
     ? GetErrorWhenUndesired<Key, T, TProps, TBehavior>
     : TransformProperty<T[Key], TProps, TBehavior>;

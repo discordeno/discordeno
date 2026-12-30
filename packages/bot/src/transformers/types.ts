@@ -873,6 +873,13 @@ export interface EmbedImage {
 }
 
 export interface EmbedVideo {
+  /**
+   * The name of the transformer of this object, used to tell it apart from {@link EmbedImage} as they have the same properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  '~transformer'?: 'embedVideo';
   url?: string;
   proxyUrl?: string;
   height?: number;
