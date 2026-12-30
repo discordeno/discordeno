@@ -89,8 +89,8 @@ import type {
 } from '@discordeno/types';
 import type { Collection, ImageOptions } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from '../commandOptionsParser.js';
-import type { DesiredPropertiesBehavior, TransformersDesiredProperties } from '../desiredProperties.js';
+import type { InteractionResolvedDataChannelKeys } from '../commandOptionsParser.js';
+import type { TransformerInformations } from '../transformers.js';
 import type { ChannelToggles } from './toggles/channel.js';
 import type { EmojiToggles } from './toggles/emoji.js';
 import type { GuildFeatureKeys, GuildToggles } from './toggles/guild.js';
@@ -101,7 +101,34 @@ import type { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { UserToggles } from './toggles/user.js';
 import type { VoiceStateToggles } from './toggles/voice.js';
 
-export interface Activity {
+/**
+ * The key that holds the name of the transformer in {@link Transformed}.
+ *
+ * @remarks
+ * This is exported as a type because it does not exist at runtime.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+declare const TransformerSymbol: unique symbol;
+
+export type { TransformerSymbol };
+
+/**
+ * The base of all the objects that support desired properties.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+export interface Transformed<TKey extends keyof TransformerInformations> {
+  /**
+   * The name of the transformer of this object, used to find its desired properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  [TransformerSymbol]?: TKey;
+}
+
+export interface Activity extends Transformed<'activity'> {
   /** The activity's name */
   name: string;
   /** Activity type */
@@ -145,13 +172,13 @@ export interface Activity {
   buttons?: ActivityButton[];
 }
 
-export interface ActivityEmoji {
+export interface ActivityEmoji extends Transformed<'activityEmoji'> {
   id?: bigint;
   animated?: boolean;
   name: string;
 }
 
-export interface ActivityAssets {
+export interface ActivityAssets extends Transformed<'activityAssets'> {
   /** The id for a large asset of the activity, usually a snowflake */
   largeImage?: string;
   /** Text displayed when hovering over the large image of the activity */
@@ -173,7 +200,7 @@ export interface ActivityButton {
   label: string;
 }
 
-export interface ActivityInstance {
+export interface ActivityInstance extends Transformed<'activityInstance'> {
   /** Application ID */
   applicationId: bigint;
   /** Activity Instance ID */
@@ -186,7 +213,7 @@ export interface ActivityInstance {
   users: bigint[];
 }
 
-export interface ActivityLocation {
+export interface ActivityLocation extends Transformed<'activityLocation'> {
   /** The unique identifier for the location */
   id: string;
   /** Enum describing kind of location */
@@ -197,7 +224,7 @@ export interface ActivityLocation {
   guildId?: bigint;
 }
 
-export interface Application {
+export interface Application extends Transformed<'application'> {
   flags?: ApplicationFlags;
   flagsNew?: ToggleBitfield;
   icon?: bigint;
@@ -245,7 +272,7 @@ export interface ApplicationInstallParams {
   permissions: bigint;
 }
 
-export interface ApplicationCommand {
+export interface ApplicationCommand extends Transformed<'applicationCommand'> {
   options?: ApplicationCommandOption[];
   description: string;
   guildId?: bigint;
@@ -260,7 +287,7 @@ export interface ApplicationCommand {
   dmPermission: boolean;
 }
 
-export interface ApplicationCommandOption {
+export interface ApplicationCommandOption extends Transformed<'applicationCommandOption'> {
   /** Value of Application Command Option Type */
   type: ApplicationCommandOptionTypes;
   /**
@@ -327,20 +354,20 @@ export interface ApplicationCommandOption {
   fileTypes?: string[];
 }
 
-export interface ApplicationCommandOptionChoice {
+export interface ApplicationCommandOptionChoice extends Transformed<'applicationCommandOptionChoice'> {
   nameLocalizations?: Localization;
   name: string;
   value: string | number;
 }
 
-export interface GuildApplicationCommandPermissions {
+export interface GuildApplicationCommandPermissions extends Transformed<'guildApplicationCommandPermissions'> {
   id: bigint;
   guildId: bigint;
   applicationId: bigint;
   permissions: ApplicationCommandPermissions[];
 }
 
-export interface ApplicationCommandPermissions {
+export interface ApplicationCommandPermissions extends Transformed<'applicationCommandPermissions'> {
   /** The id of the role or user */
   id: bigint;
   /** Role or User */
@@ -349,7 +376,7 @@ export interface ApplicationCommandPermissions {
   permission: boolean;
 }
 
-export interface Attachment {
+export interface Attachment extends Transformed<'attachment'> {
   /** Name of file attached */
   filename: string;
   /** The title of the file */
@@ -405,7 +432,7 @@ export interface Attachment {
   application?: Application;
 }
 
-export interface AuditLogEntry {
+export interface AuditLogEntry extends Transformed<'auditLogEntry'> {
   id: bigint;
   userId?: bigint;
   reason?: string;
@@ -415,7 +442,7 @@ export interface AuditLogEntry {
   options?: OptionalAuditEntryInfo;
 }
 
-export interface OptionalAuditEntryInfo {
+export interface OptionalAuditEntryInfo extends Transformed<'optionalAuditEntryInfo'> {
   applicationId?: bigint;
   autoModerationRuleName?: string;
   autoModerationRuleTriggerType?: string;
@@ -431,7 +458,7 @@ export interface OptionalAuditEntryInfo {
   status?: string;
 }
 
-export interface AutoModerationActionExecution {
+export interface AutoModerationActionExecution extends Transformed<'autoModerationActionExecution'> {
   channelId?: bigint;
   messageId?: bigint;
   alertSystemMessageId?: bigint;
@@ -445,18 +472,18 @@ export interface AutoModerationActionExecution {
   matchedContent: string;
 }
 
-export interface AutoModerationAction {
+export interface AutoModerationAction extends Transformed<'autoModerationAction'> {
   type: AutoModerationActionType;
   metadata?: AutoModerationActionMetadata;
 }
 
-export interface AutoModerationActionMetadata {
+export interface AutoModerationActionMetadata extends Transformed<'autoModerationActionMetadata'> {
   customMessage?: string;
   durationSeconds?: number;
   channelId?: bigint;
 }
 
-export interface AutoModerationRule {
+export interface AutoModerationRule extends Transformed<'autoModerationRule'> {
   triggerMetadata?: AutoModerationRuleTriggerMetadata;
   id: bigint;
   name: string;
@@ -470,7 +497,7 @@ export interface AutoModerationRule {
   actions: AutoModerationAction[];
 }
 
-export interface AutoModerationRuleTriggerMetadata {
+export interface AutoModerationRuleTriggerMetadata extends Transformed<'autoModerationRuleTriggerMetadata'> {
   /**
    * Substrings which will be searched for in content.
    *
@@ -524,14 +551,14 @@ export interface AutoModerationRuleTriggerMetadata {
   mentionRaidProtectionEnabled?: boolean;
 }
 
-export interface AvatarDecorationData {
+export interface AvatarDecorationData extends Transformed<'avatarDecorationData'> {
   /** the avatar decoration hash */
   asset: bigint;
   /** id of the avatar decoration's SKU */
   skuId: bigint;
 }
 
-export interface Channel {
+export interface Channel extends Transformed<'channel'> {
   /** The id of the channel */
   id: bigint;
   /** The compressed form of all the boolean values on this channel. */
@@ -671,7 +698,7 @@ export interface Channel {
   }[];
 }
 
-export interface ChannelMention {
+export interface ChannelMention extends Transformed<'channelMention'> {
   /** Id of the channel */
   id: bigint;
   /** Id of the guild containing the channel */
@@ -682,7 +709,7 @@ export interface ChannelMention {
   name: string;
 }
 
-export interface ForumTag {
+export interface ForumTag extends Transformed<'forumTag'> {
   /** The id of the tag */
   id: bigint;
   /**
@@ -733,7 +760,7 @@ export interface ChannelThreadMetadata {
   archived: boolean;
 }
 
-export interface Component {
+export interface Component extends Transformed<'component'> {
   /** component type */
   type: MessageComponentTypes;
   /**
@@ -772,7 +799,7 @@ export interface Component {
    */
   value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
-  emoji?: Partial<Emoji>;
+  emoji?: Partial<Pick<Emoji, 'id' | 'name' | 'animated' | typeof TransformerSymbol>>;
   /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
@@ -922,7 +949,7 @@ export interface Component {
   groups?: OverflowMenuGroup[];
 }
 
-export interface UnfurledMediaItem {
+export interface UnfurledMediaItem extends Transformed<'unfurledMediaItem'> {
   /** Supports arbitrary urls and attachment://<filename> references */
   url: string;
   /** The proxied url of the media item. This field is ignored and provided by the API as part of the response */
@@ -952,7 +979,7 @@ export interface UnfurledMediaItem {
   attachmentId?: bigint;
 }
 
-export interface MediaGalleryItem {
+export interface MediaGalleryItem extends Transformed<'mediaGalleryItem'> {
   /** A url or attachment */
   media: UnfurledMediaItem;
   /** Alt text for the media */
@@ -965,7 +992,7 @@ export interface MediaGalleryItem {
   spoiler?: boolean;
 }
 
-export interface CollapsibleItem {
+export interface CollapsibleItem extends Transformed<'collapsibleItem'> {
   /** Text displayed for the item */
   label: string;
   /** Text displayed below the label */
@@ -980,7 +1007,7 @@ export interface CollapsibleItem {
   components: Component[];
 }
 
-export interface OverflowMenuGroup {
+export interface OverflowMenuGroup extends Transformed<'overflowMenuGroup'> {
   /** Header text displayed above the group */
   label?: string;
   /** Menu Action Items */
@@ -994,7 +1021,7 @@ export interface ComponentDefaultValue {
   type: 'user' | 'role' | 'channel';
 }
 
-export interface Embed {
+export interface Embed extends Transformed<'embed'> {
   description?: string;
   type?: EmbedTypes;
   url?: string;
@@ -1014,7 +1041,7 @@ export interface Embed {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedImage {
+export interface EmbedImage extends Transformed<'embedImage'> {
   proxyUrl?: string;
   height?: number;
   width?: number;
@@ -1031,14 +1058,7 @@ export interface EmbedImage {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedVideo {
-  /**
-   * The name of the transformer of this object, used to tell it apart from {@link EmbedImage} as they have the same properties.
-   *
-   * @remarks
-   * This only exists in the types, the objects do not have it.
-   */
-  '~transformer'?: 'embedVideo';
+export interface EmbedVideo extends Transformed<'embedVideo'> {
   url?: string;
   proxyUrl?: string;
   height?: number;
@@ -1055,14 +1075,14 @@ export interface EmbedVideo {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedAudio {
+export interface EmbedAudio extends Transformed<'embedAudio'> {
   url?: string;
   proxyUrl?: string;
   contentType?: string;
   description?: string;
 }
 
-export interface EmbedFooter {
+export interface EmbedFooter extends Transformed<'embedFooter'> {
   iconUrl?: string;
   proxyIconUrl?: string;
   text: string;
@@ -1073,7 +1093,7 @@ export interface EmbedProvider {
   url?: string;
 }
 
-export interface EmbedAuthor {
+export interface EmbedAuthor extends Transformed<'embedAuthor'> {
   url?: string;
   iconUrl?: string;
   proxyIconUrl?: string;
@@ -1086,7 +1106,7 @@ export interface EmbedField {
   value: string;
 }
 
-export interface Emoji {
+export interface Emoji extends Transformed<'emoji'> {
   /** Emoji name (can only be null in reaction emoji objects) */
   name?: string;
   /** Emoji id */
@@ -1106,14 +1126,14 @@ export interface Emoji {
   toggles: EmojiToggles;
 }
 
-export interface DefaultReactionEmoji {
+export interface DefaultReactionEmoji extends Transformed<'defaultReactionEmoji'> {
   /** The id of a guild's custom emoji */
   emojiId: bigint;
   /** The unicode character of the emoji */
   emojiName?: string;
 }
 
-export interface Entitlement {
+export interface Entitlement extends Transformed<'entitlement'> {
   /** ID of the entitlement */
   id: bigint;
   /** ID of the SKU */
@@ -1136,20 +1156,20 @@ export interface Entitlement {
   consumed?: boolean;
 }
 
-export interface GetGatewayBot {
+export interface GetGatewayBot extends Transformed<'gatewayBot'> {
   url: string;
   shards: number;
   sessionStartLimit: SessionStartLimit;
 }
 
-export interface SessionStartLimit {
+export interface SessionStartLimit extends Transformed<'sessionStartLimit'> {
   total: number;
   remaining: number;
   resetAfter: number;
   maxConcurrency: number;
 }
 
-export interface Guild {
+export interface Guild extends Transformed<'guild'> {
   /**
    * Guild name
    *
@@ -1274,7 +1294,7 @@ export interface Guild {
   incidentsData: IncidentsData;
 }
 
-export interface IncidentsData {
+export interface IncidentsData extends Transformed<'incidentsData'> {
   /** When invites get enabled again */
   invitesDisabledUntil?: number;
   /** When direct messages get enabled again */
@@ -1285,7 +1305,7 @@ export interface IncidentsData {
   raidDetectedAt?: number;
 }
 
-export interface Integration {
+export interface Integration extends Transformed<'integration'> {
   user?: User;
   enabled?: boolean;
   syncing?: boolean;
@@ -1305,7 +1325,7 @@ export interface Integration {
   scopes: OAuth2Scope[];
 }
 
-export interface IntegrationApplication {
+export interface IntegrationApplication extends Transformed<'integrationApplication'> {
   bot?: User;
   icon?: bigint;
   id: bigint;
@@ -1313,12 +1333,12 @@ export interface IntegrationApplication {
   description: string;
 }
 
-export interface IntegrationAccount {
+export interface IntegrationAccount extends Transformed<'integrationAccount'> {
   id: string;
   name: string;
 }
 
-export interface Interaction {
+export interface Interaction extends Transformed<'interaction'> {
   /** The bot object */
   bot: Bot;
   /** Whether or not this interaction has been responded to. */
@@ -1410,14 +1430,14 @@ export interface Interaction {
   delete: (messageId?: BigString) => Promise<void>;
 }
 
-export interface InteractionCallbackResponse {
+export interface InteractionCallbackResponse extends Transformed<'interactionCallbackResponse'> {
   /** The interaction object associated with the interaction response */
   interaction: InteractionCallback;
   /** The resource that was created by the interaction response. */
   resource?: InteractionResource;
 }
 
-export interface InteractionCallback {
+export interface InteractionCallback extends Transformed<'interactionCallback'> {
   id: bigint;
   type: InteractionTypes;
   /** Instance ID of the Activity if one was launched or joined */
@@ -1430,7 +1450,7 @@ export interface InteractionCallback {
   responseMessageEphemeral?: boolean;
 }
 
-export interface InteractionResource {
+export interface InteractionResource extends Transformed<'interactionResource'> {
   type: InteractionResponseTypes;
   /**
    * Represents the Activity launched by this interaction.
@@ -1448,7 +1468,7 @@ export interface InteractionResource {
   message?: Message;
 }
 
-export interface InteractionData {
+export interface InteractionData extends Transformed<'interactionData'> {
   type?: ApplicationCommandTypes;
   componentType?: MessageComponentTypes;
   customId?: string;
@@ -1461,16 +1481,16 @@ export interface InteractionData {
   targetId?: bigint;
 }
 
-export interface InteractionDataResolved {
+export interface InteractionDataResolved extends Transformed<'interactionDataResolved'> {
   messages?: Collection<bigint, Partial<Message>>;
   users?: Collection<bigint, User>;
-  members?: Collection<bigint, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>>;
+  members?: Collection<bigint, Omit<Member, 'user' | 'deaf' | 'mute'>>;
   roles?: Collection<bigint, Role>;
-  channels?: Collection<bigint, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>>;
+  channels?: Collection<bigint, Pick<Channel, InteractionResolvedDataChannelKeys>>;
   attachments?: Collection<bigint, Attachment>;
 }
 
-export interface InteractionDataOption {
+export interface InteractionDataOption extends Transformed<'interactionDataOption'> {
   name: string;
   type: ApplicationCommandOptionTypes;
   value?: string | number | boolean;
@@ -1478,7 +1498,7 @@ export interface InteractionDataOption {
   focused?: boolean;
 }
 
-export interface Invite {
+export interface Invite extends Transformed<'invite'> {
   /** The type of invite */
   type: DiscordInviteType;
   /** The channel the invite is for */
@@ -1518,10 +1538,10 @@ export interface Invite {
   /**
    * The roles assigned to the user upon accepting the invite
    */
-  roles?: Pick<Role, 'id' | 'name' | 'position' | 'color' | 'colors' | 'icon' | 'unicodeEmoji'>[];
+  roles?: Pick<Role, 'id' | 'name' | 'position' | 'color' | 'colors' | 'icon' | 'unicodeEmoji' | typeof TransformerSymbol>[];
 }
 
-export interface Member {
+export interface Member extends Transformed<'member'> {
   /** The user id of the member. */
   id: bigint;
   /** The compressed form of all the boolean values on this user. */
@@ -1573,7 +1593,7 @@ export interface Member {
   collectibles?: Collectibles;
 }
 
-export interface Message {
+export interface Message extends Transformed<'message'> {
   /** Sent with Rich Presence-related chat embeds */
   activity?: MessageActivity;
   /** Sent with Rich Presence-related chat embeds */
@@ -1694,14 +1714,14 @@ export interface Message {
   resolved?: InteractionDataResolved;
 }
 
-export interface MessageActivity {
+export interface MessageActivity extends Transformed<'messageActivity'> {
   /** Type of message activity */
   type: MessageActivityTypes;
   /** party_id from a Rich Presence event */
   partyId?: string;
 }
 
-export interface MessageInteraction {
+export interface MessageInteraction extends Transformed<'messageInteraction'> {
   /** Id of the interaction */
   id: bigint;
   /** The member who invoked the interaction in the guild */
@@ -1714,7 +1734,7 @@ export interface MessageInteraction {
   user: User;
 }
 
-export interface MessageReference {
+export interface MessageReference extends Transformed<'messageReference'> {
   /** id of the originating message's channel Note: channel_id is optional when creating a reply, but will always be present when receiving an event/response that includes this data model. */
   channelId?: bigint;
   /** id of the originating message's guild */
@@ -1731,7 +1751,7 @@ export interface MessageReference {
   failIfNotExists?: boolean;
 }
 
-export interface MessageSnapshot {
+export interface MessageSnapshot extends Transformed<'messageSnapshot'> {
   /** Minimal subset of fields in the forwarded message */
   message: Pick<
     Message,
@@ -1746,10 +1766,11 @@ export interface MessageSnapshot {
     | 'mentionedRoleIds'
     | 'stickerItems'
     | 'components'
+    | typeof TransformerSymbol
   >;
 }
 
-export interface MessageInteractionMetadata {
+export interface MessageInteractionMetadata extends Transformed<'messageInteractionMetadata'> {
   /** Id of the interaction */
   id: bigint;
   /** The type of interaction */
@@ -1790,21 +1811,21 @@ export interface MessageInteractionMetadata {
   triggeringInteractionMetadata?: MessageInteractionMetadata;
 }
 
-export interface MessageCall {
+export interface MessageCall extends Transformed<'messageCall'> {
   /** Array of user object ids that participated in the call */
   participants: bigint[];
   /** Time when call ended */
   endedTimestamp: number;
 }
 
-export interface MessagePin {
+export interface MessagePin extends Transformed<'messagePin'> {
   /** the time the message was pinned */
   pinnedAt: number;
   /** the pinned message */
   message: Message;
 }
 
-export interface SharedClientTheme {
+export interface SharedClientTheme extends Transformed<'sharedClientTheme'> {
   /**
    * The hexadecimal-encoded colors of the theme
    *
@@ -1851,7 +1872,7 @@ export interface ReactionCountDetails {
   normal: number;
 }
 
-export interface GuildOnboarding {
+export interface GuildOnboarding extends Transformed<'guildOnboarding'> {
   /** ID of the guild this onboarding is part of */
   guildId: bigint;
   /** Prompts shown during onboarding and in customize community */
@@ -1864,7 +1885,7 @@ export interface GuildOnboarding {
   mode: DiscordGuildOnboardingMode;
 }
 
-export interface GuildOnboardingPrompt {
+export interface GuildOnboardingPrompt extends Transformed<'guildOnboardingPrompt'> {
   /** ID of the prompt */
   id: bigint;
   /** Type of prompt */
@@ -1881,7 +1902,7 @@ export interface GuildOnboardingPrompt {
   inOnboarding: boolean;
 }
 
-export interface GuildOnboardingPromptOption {
+export interface GuildOnboardingPromptOption extends Transformed<'guildOnboardingPromptOption'> {
   /** ID of the prompt option */
   id: bigint;
   /** IDs for channels a member is added to when the option is selected */
@@ -1896,7 +1917,7 @@ export interface GuildOnboardingPromptOption {
   description?: string;
 }
 
-export interface Poll {
+export interface Poll extends Transformed<'poll'> {
   /** The question of the poll. Only `text` is supported. */
   question: PollMedia;
   /**
@@ -1927,7 +1948,7 @@ export interface Poll {
   results?: PollResult;
 }
 
-export interface PollMedia {
+export interface PollMedia extends Transformed<'pollMedia'> {
   /**
    * The text of the field
    *
@@ -1945,7 +1966,7 @@ export interface PollMedia {
   emoji?: Partial<Emoji>;
 }
 
-export interface PollAnswer {
+export interface PollAnswer extends Transformed<'pollAnswer'> {
   /**
    * The id of the answer
    *
@@ -1957,14 +1978,14 @@ export interface PollAnswer {
   pollMedia: PollMedia;
 }
 
-export interface PollResult {
+export interface PollResult extends Transformed<'pollResult'> {
   /** Whether the votes have been precisely counted */
   isFinalized: boolean;
   /** The counts for each answer */
   answerCounts: PollAnswerCount[];
 }
 
-export interface PollAnswerCount {
+export interface PollAnswerCount extends Transformed<'pollAnswerCount'> {
   /** The {@link PollAnswer.answerId | answerId} */
   id: number;
   /** The number of votes for this answer */
@@ -1973,7 +1994,7 @@ export interface PollAnswerCount {
   meVoted: boolean;
 }
 
-export interface PresenceUpdate {
+export interface PresenceUpdate extends Transformed<'presence'> {
   desktop?: string;
   mobile?: string;
   web?: string;
@@ -1984,7 +2005,7 @@ export interface PresenceUpdate {
   activities: Activity[];
 }
 
-export interface Role {
+export interface Role extends Transformed<'role'> {
   /** Role id */
   id: bigint;
   /** The guild id where this role is located. */
@@ -2059,7 +2080,7 @@ export interface RoleTags {
   premiumSubscriber?: boolean;
 }
 
-export interface RoleColors {
+export interface RoleColors extends Transformed<'roleColors'> {
   /** The primary color for the role */
   primaryColor: number;
   /** The secondary color for the role, this will make the role a gradient between the other provided colors */
@@ -2068,7 +2089,7 @@ export interface RoleColors {
   tertiaryColor?: number;
 }
 
-export interface ScheduledEvent {
+export interface ScheduledEvent extends Transformed<'scheduledEvent'> {
   /** the id of the scheduled event */
   id: bigint;
   /** the guild id which the scheduled event belongs to */
@@ -2105,7 +2126,7 @@ export interface ScheduledEvent {
   recurrenceRule?: ScheduledEventRecurrenceRule;
 }
 
-export interface ScheduledEventRecurrenceRule {
+export interface ScheduledEventRecurrenceRule extends Transformed<'scheduledEventRecurrenceRule'> {
   /** Starting time of the recurrence interval */
   start: number;
   /** Ending time of the recurrence interval */
@@ -2133,7 +2154,7 @@ export interface ScheduledEventRecurrenceRule {
   count: number | null;
 }
 
-export interface Sku {
+export interface Sku extends Transformed<'sku'> {
   /** ID of SKU */
   id: bigint;
   /** Type of SKU */
@@ -2148,7 +2169,7 @@ export interface Sku {
   flags: SkuFlags;
 }
 
-export interface StageInstance {
+export interface StageInstance extends Transformed<'stageInstance'> {
   /**
    * The topic of the Stage instance
    *
@@ -2166,7 +2187,7 @@ export interface StageInstance {
   guildScheduledEventId?: bigint;
 }
 
-export interface InviteStageInstance {
+export interface InviteStageInstance extends Transformed<'inviteStageInstance'> {
   /** The members speaking in the Stage */
   members: Partial<Member>[];
   /** The number of users in the Stage */
@@ -2182,7 +2203,7 @@ export interface InviteStageInstance {
   topic: string;
 }
 
-export interface Sticker {
+export interface Sticker extends Transformed<'sticker'> {
   /** [Id of the sticker](https://docs.discord.com/developers/reference#image-formatting) */
   id: bigint;
   /** Id of the pack the sticker is from */
@@ -2207,7 +2228,7 @@ export interface Sticker {
   sortValue?: number;
 }
 
-export interface StickerPack {
+export interface StickerPack extends Transformed<'stickerPack'> {
   coverStickerId?: bigint;
   bannerAssetId?: bigint;
   id: bigint;
@@ -2217,7 +2238,7 @@ export interface StickerPack {
   skuId: bigint;
 }
 
-export interface Team {
+export interface Team extends Transformed<'team'> {
   icon?: bigint;
   id: bigint;
   name: string;
@@ -2225,14 +2246,14 @@ export interface Team {
   members: TeamMember[];
 }
 
-export interface TeamMember {
+export interface TeamMember extends Transformed<'teamMember'> {
   membershipState: TeamMembershipStates;
   teamId: bigint;
   user: User;
   role: DiscordTeamMemberRole;
 }
 
-export interface Template {
+export interface Template extends Transformed<'template'> {
   description?: string | null;
   isDirty?: boolean;
   name: string;
@@ -2246,7 +2267,7 @@ export interface Template {
   serializedSourceGuild: DiscordTemplateSerializedSourceGuild;
 }
 
-export interface ThreadMember {
+export interface ThreadMember extends Transformed<'threadMember'> {
   /** Any user-thread settings, currently only used for notifications */
   flags: number;
   /** The id of the thread */
@@ -2259,11 +2280,11 @@ export interface ThreadMember {
   member?: Member;
 }
 
-export interface ThreadMemberGuildCreate {
+export interface ThreadMemberGuildCreate extends Transformed<'threadMemberGuildCreate'> {
   joinTimestamp: number;
 }
 
-export interface User {
+export interface User extends Transformed<'user'> {
   /** Compressed version of all the booleans on a user. */
   toggles?: UserToggles;
   /** The user's username, not unique across the platform */
@@ -2326,12 +2347,12 @@ export interface User {
   displayAvatarUrl: (options?: ImageOptions) => string;
 }
 
-export interface Collectibles {
+export interface Collectibles extends Transformed<'collectibles'> {
   /** object mapping of nameplate data */
   nameplate?: Nameplate;
 }
 
-export interface Nameplate {
+export interface Nameplate extends Transformed<'nameplate'> {
   /** the nameplate's id */
   skuId: bigint;
   /** path to the nameplate asset */
@@ -2342,7 +2363,7 @@ export interface Nameplate {
   palette: string;
 }
 
-export interface UserPrimaryGuild {
+export interface UserPrimaryGuild extends Transformed<'userPrimaryGuild'> {
   /** The id of the primary guild */
   identityGuildId?: bigint;
   /**
@@ -2364,7 +2385,7 @@ export interface UserPrimaryGuild {
   badge?: bigint;
 }
 
-export interface VoiceRegion {
+export interface VoiceRegion extends Transformed<'voiceRegion'> {
   id: string;
   name: string;
   custom: boolean;
@@ -2372,7 +2393,7 @@ export interface VoiceRegion {
   deprecated: boolean;
 }
 
-export interface VoiceState {
+export interface VoiceState extends Transformed<'voiceState'> {
   requestToSpeakTimestamp?: number;
   channelId?: bigint;
   guildId: bigint;
@@ -2381,7 +2402,7 @@ export interface VoiceState {
   userId: bigint;
 }
 
-export interface Webhook {
+export interface Webhook extends Transformed<'webhook'> {
   /** The type of the webhook */
   type: WebhookTypes;
   /** The secure token of the webhook (returned for Incoming Webhooks) */
@@ -2408,19 +2429,19 @@ export interface Webhook {
   sourceChannel?: Partial<Channel>;
 }
 
-export interface WelcomeScreen {
+export interface WelcomeScreen extends Transformed<'welcomeScreen'> {
   description?: string;
   welcomeChannels: WelcomeScreenChannel[];
 }
 
-export interface WelcomeScreenChannel {
+export interface WelcomeScreenChannel extends Transformed<'welcomeScreenChannel'> {
   channelId: bigint;
   description: string;
   emojiId?: bigint;
   emojiName?: string;
 }
 
-export interface GuildWidget {
+export interface GuildWidget extends Transformed<'guildWidget'> {
   id: bigint;
   name: string;
   members: Partial<User>[];
@@ -2429,12 +2450,12 @@ export interface GuildWidget {
   presenceCount: number;
 }
 
-export interface GuildWidgetSettings {
+export interface GuildWidgetSettings extends Transformed<'guildWidgetSettings'> {
   channelId?: string;
   enabled: boolean;
 }
 
-export interface Subscription {
+export interface Subscription extends Transformed<'subscription'> {
   /** ID of the subscription */
   id: bigint;
   /** ID of the user who is subscribed */
@@ -2458,7 +2479,7 @@ export interface Subscription {
 }
 
 /** https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object-soundboard-sound-structure */
-export interface SoundboardSound {
+export interface SoundboardSound extends Transformed<'soundboardSound'> {
   /** The name of this sound */
   name: string;
   /** The id of this sound */
@@ -2483,7 +2504,7 @@ export interface SoundboardSound {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-object-lobby-structure */
-export interface Lobby {
+export interface Lobby extends Transformed<'lobby'> {
   /** The id of this channel */
   id: bigint;
   /** application that created the lobby */
@@ -2502,7 +2523,7 @@ export interface Lobby {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-member-object-lobby-member-structure */
-export interface LobbyMember {
+export interface LobbyMember extends Transformed<'lobbyMember'> {
   /** The id of the user */
   id: bigint;
   /**
@@ -2526,7 +2547,7 @@ export interface LobbyMember {
 }
 
 /** https://docs.discord.com/developers/events/gateway-events#channel-info-channel-info-structure */
-export interface ChannelInfo {
+export interface ChannelInfo extends Transformed<'channelInfo'> {
   /** The guild id */
   guildId: bigint;
   /** Ephemeral data for channels in the guild */
@@ -2534,7 +2555,7 @@ export interface ChannelInfo {
 }
 
 /** https://docs.discord.com/developers/events/gateway-events#channel-info-channel-info-channel-structure */
-export interface ChannelInfoData {
+export interface ChannelInfoData extends Transformed<'channelInfoData'> {
   /** The channel id */
   id: bigint;
   /** The voice channel status */
@@ -2544,7 +2565,7 @@ export interface ChannelInfoData {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-message-object */
-export interface LobbyMessage {
+export interface LobbyMessage extends Transformed<'lobbyMessage'> {
   /** id of the message */
   id: bigint;
   /** Message type */
@@ -2573,7 +2594,7 @@ export interface LobbyMessage {
   applicationId: bigint;
 }
 
-export interface LobbyMessageLobbyMember {
+export interface LobbyMessageLobbyMember extends Transformed<'lobbyMessageLobbyMember'> {
   /**
    * The author's lobby member additional display name, captured when the message was sent.
    *
@@ -2583,7 +2604,7 @@ export interface LobbyMessageLobbyMember {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-invite-object */
-export interface LobbyInvite {
+export interface LobbyInvite extends Transformed<'lobbyInvite'> {
   /** The invite code for the lobby's linked channel */
   code: string;
 }

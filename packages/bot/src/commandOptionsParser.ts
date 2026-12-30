@@ -1,6 +1,6 @@
 import { ApplicationCommandOptionTypes } from '@discordeno/types';
 import type { CompleteDesiredProperties, DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from './desiredProperties.js';
-import type { Attachment, Channel, Interaction, InteractionDataOption, Member, Role, User } from './transformers/types.js';
+import type { Attachment, Channel, Interaction, InteractionDataOption, Member, Role, TransformerSymbol, User } from './transformers/types.js';
 
 type CommandOptionsParserRequiredProps = {
   interaction: { data: true };
@@ -135,41 +135,8 @@ export interface InteractionResolvedDataUser<TProps extends TransformersDesiredP
   member?: InteractionResolvedDataMember<TProps, TBehavior>;
 }
 
-export type InteractionResolvedDataChannel<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Pick<
-  SetupDesiredProps<Channel, TProps, TBehavior>,
-  Extract<
-    keyof SetupDesiredProps<Channel, TProps, TBehavior>,
-    | 'id'
-    | 'name'
-    | 'type'
-    | 'permissions'
-    | 'lastMessageId'
-    | 'lastPinTimestamp'
-    | 'nsfw'
-    | 'parentId'
-    | 'guildId'
-    | 'flags'
-    | 'rateLimitPerUser'
-    | 'topic'
-    | 'position'
-    | 'threadMetadata'
-  >
->;
-
-export type InteractionResolvedDataMember<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Omit<
-  SetupDesiredProps<Member, TProps, TBehavior>,
-  'user' | 'deaf' | 'mute'
->;
-
-/** @deprecated Use {@link InteractionResolvedDataUser} */
-export interface InteractionResolvedUser {
-  user: User;
-  member: InteractionResolvedMember;
-}
-
-/** @deprecated Use {@link InteractionResolvedDataChannel} */
-export type InteractionResolvedChannel = Pick<
-  Channel,
+/** @private This is subject to breaking changes without notice. */
+export type InteractionResolvedDataChannelKeys =
   | 'id'
   | 'name'
   | 'type'
@@ -184,7 +151,26 @@ export type InteractionResolvedChannel = Pick<
   | 'topic'
   | 'position'
   | 'threadMetadata'
+  | typeof TransformerSymbol;
+
+export type InteractionResolvedDataChannel<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Pick<
+  SetupDesiredProps<Channel, TProps, TBehavior>,
+  Extract<keyof SetupDesiredProps<Channel, TProps, TBehavior>, InteractionResolvedDataChannelKeys>
 >;
+
+export type InteractionResolvedDataMember<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Omit<
+  SetupDesiredProps<Member, TProps, TBehavior>,
+  'user' | 'deaf' | 'mute'
+>;
+
+/** @deprecated Use {@link InteractionResolvedDataUser} */
+export interface InteractionResolvedUser {
+  user: User;
+  member: InteractionResolvedMember;
+}
+
+/** @deprecated Use {@link InteractionResolvedDataChannel} */
+export type InteractionResolvedChannel = Pick<Channel, InteractionResolvedDataChannelKeys>;
 
 /** @deprecated Use {@link InteractionResolvedDataMember} */
 export type InteractionResolvedMember = Omit<Member, 'user' | 'deaf' | 'mute'>;

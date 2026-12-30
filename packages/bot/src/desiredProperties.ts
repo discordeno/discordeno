@@ -1,15 +1,20 @@
-import type { Camelize, DiscordAuditLogChange, RecursivePartial } from '@discordeno/types';
+import type { RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
-import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from './commandOptionsParser.js';
+import type { Transformed, TransformerSymbol } from './transformers/types.js';
 import type { TransformerInformations } from './transformers.js';
 
 /**
- * @private This is subject to breaking changes at any time
+ * All the objects that support desired properties.
+ *
+ * @private This is subject to breaking changes at any time.
  */
-type TransformersObjects = {
+type TransformersObjects = CheckTransformerKeys<{
   [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
-};
+}>;
+
+/** Gives a type error when an object does not extend {@link Transformed} with the name of its transformer, as its desired properties would be ignored. */
+type CheckTransformerKeys<T extends { [K in keyof T]: Transformed<K & keyof TransformerInformations> }> = T;
 
 /**
  * Metadata for typescript to create the correct types for desired properties
@@ -1284,13 +1289,15 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
   } satisfies TransformersDesiredProperties as CompleteDesiredProperties<T, TDefault>;
 }
 
-/** @private This is subject to breaking changes without notices */
-export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> extends Required<T1> ? true : false) : false;
-
-/** @private This is subject to breaking changes without notices */
-export type KeyByValue<TObj, TValue> = {
-  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true ? Key : never;
-}[keyof TObj];
+/**
+ * Get the name of the transformer of an object, or never if it is not a transformed object.
+ *
+ * @remarks
+ * `Required` is needed because `TransformerSymbol` is optional, and an optional property does not match a required one.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+export type TransformerKey<T> = Required<T> extends { [TransformerSymbol]: infer K extends keyof TransformersObjects } ? K : never;
 
 /** @private This is subject to breaking changes without notices */
 export type Complete<TObj, TDefault> = {
@@ -1319,15 +1326,15 @@ export type DesiredPropertiesMetadata = {
   };
 };
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type DesirableProperties<T extends TransformersObjects[keyof TransformersObjects]> = Exclude<
   keyof T,
   // Exclude the name of the transformer
-  | '~transformer'
+  | typeof TransformerSymbol
   // Exclude the props that depend on something else from the desirable properties
-  | keyof TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies']
+  | keyof TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies']
   // Exclude the props that are always present
-  | TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['alwaysPresents'][number]
+  | TransformersDesiredPropertiesMetadata[TransformerKey<T>]['alwaysPresents'][number]
 >;
 
 /** @private This is subject to breaking changes without notices */
@@ -1347,8 +1354,8 @@ export type AreDependenciesSatisfied<T, TDependencies extends Record<string, str
   [K in keyof T]: IsKeyDesired<T[K], TDependencies, TProps> extends true ? true : false;
 };
 
-/** @private This is subject to breaking changes without notices */
-export type IsKeyDesired<TKey, TDependencies extends Record<string, string[]> | undefined, TProps> = TProps extends never // If the props are never, all props are allowed
+/** @private This is subject to breaking changes without notice. */
+export type IsKeyDesired<TKey, TDependencies extends Record<string, string[]> | undefined, TProps> = [TProps] extends [never] // If the props are never, all props are allowed
   ? true
   : TKey extends keyof TProps // The key has a desired props?
     ? // Yes, is it true?
@@ -1376,28 +1383,18 @@ export enum DesiredPropertiesBehavior {
   ChangeType,
 }
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type RemoveKeyIfUndesired<Key, T, TProps extends TransformersDesiredProperties> =
-  IsKeyDesired<
-    Key,
-    TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies'],
-    TProps[KeyByValue<TransformersObjects, T>]
-  > extends true
-    ? Key
-    : never;
+  IsKeyDesired<Key, TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies'], TProps[TransformerKey<T>]> extends true ? Key : never;
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type GetErrorWhenUndesired<
   Key extends keyof T,
   T,
   TProps extends TransformersDesiredProperties,
   TBehavior extends DesiredPropertiesBehavior,
   // This generic value is used as an alias
-  TIsDesired = IsKeyDesired<
-    Key,
-    TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies'],
-    TProps[KeyByValue<TransformersObjects, T>]
-  >,
+  TIsDesired = IsKeyDesired<Key, TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies'], TProps[TransformerKey<T>]>,
 > = TIsDesired extends true ? TransformProperty<T[Key], TProps, TBehavior> : TIsDesired;
 
 /** @private This is subject to breaking changes without notices */
@@ -1410,9 +1407,6 @@ export type IsObject<T> = T extends object ? (T extends Function ? false : true)
 //      - Is it a bot?
 //      - Is it an async function?
 //      - Is it a transformed object?
-//      - Is it an interaction resolved data member?
-//      - Is it an interaction resolved data channel?
-//      - Is it an audit log change?
 //      - Is it an object?
 //      - It's not an object
 
@@ -1428,35 +1422,26 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
       ? // Yes, check for nested proprieties
         Collection<U, TransformProperty<UObj, TProps, TBehavior>>
       : // No, is it a Bot?
-        Equals<T, Bot> extends true
+        T extends Bot
         ? // Yes, return a bot with the correct set of props & behavior
-          Bot<TProps, TBehavior>
+          Bot extends T
+          ? Bot<TProps, TBehavior>
+          : // It has more properties than the bot, keep them
+            Bot<TProps, TBehavior> & Omit<T, keyof Bot>
         : // No, is it an async function?
           T extends (...args: infer P) => Promise<infer R>
           ? // Yes, we need to ensure we transform the return type as well
             (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
-          : // No, is it a transformed object? | This needs to be an exact match, a structural `extends` would also match unrelated objects (e.g. any object sharing a key with an all-optional transformed object like `Embed`)
-            true extends { [K in keyof TransformersObjects]: Equals<TransformersObjects[K], T> }[keyof TransformersObjects]
+          : // No, is it a transformed object?
+            Required<T> extends { [TransformerSymbol]: keyof TransformersObjects }
             ? // Yes, apply the desired props
               SetupDesiredProps<T, TProps, TBehavior>
-            : // No, is it an interaction resolved data member? | We need to check this here because the type itself has not way of getting the desired props
-              Equals<T, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
-              ? // Yes, apply the desired props
-                InteractionResolvedDataMember<TProps, TBehavior>
-              : // No, is it an interaction resolved data channel? | We need to check this here because the type itself has not way of getting the desired props
-                Equals<T, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
-                ? // Yes, apply the desired props
-                  InteractionResolvedDataChannel<TProps, TBehavior>
-                : // No, is it an audit log change? | Its values are not transformed, but some have the same shape as a transformed object (e.g. the `$add` roles and `IntegrationAccount`)
-                  T extends Camelize<DiscordAuditLogChange>
-                  ? // Yes, keep it as is
-                    T
-                  : // Is it an object?
-                    IsObject<T> extends true
-                    ? // Yes, we need to ensure we transform the nested properties as well
-                      { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
-                    : // No, this is a normal value such as string / bigint / number
-                      T;
+            : // No, is it an object?
+              IsObject<T> extends true
+              ? // Yes, we need to ensure we transform the nested properties as well
+                { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
+              : // No, this is a normal value such as string / bigint / number
+                T;
 
 /**
  * Apply desired properties to an object.
@@ -1471,7 +1456,7 @@ export type SetupDesiredProps<
 > = {
   // The name of the transformer is always removed, as the objects do not have it
   // When the behavior is to remove the key we use the RemoveKeyIfUndesired type helper else return the Key as is
-  [Key in keyof T as Key extends '~transformer'
+  [Key in keyof T as Key extends typeof TransformerSymbol
     ? never
     : TBehavior extends DesiredPropertiesBehavior.RemoveKey
       ? RemoveKeyIfUndesired<Key, T, TProps>
