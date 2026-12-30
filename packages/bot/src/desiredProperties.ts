@@ -7,12 +7,9 @@ import type { TransformerInformations } from './transformers.js';
 /**
  * @private This is subject to breaking changes at any time
  */
-type TransformersObjects = Omit<
-  {
-    [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
-  },
-  'gatewayBot' | 'sessionStartLimit'
->;
+type TransformersObjects = {
+  [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
+};
 
 /**
  * Metadata for typescript to create the correct types for desired properties
@@ -526,6 +523,12 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       name: defaultValue,
       ...desiredProperties.forumTag,
     },
+    gatewayBot: {
+      url: defaultValue,
+      shards: defaultValue,
+      sessionStartLimit: defaultValue,
+      ...desiredProperties.gatewayBot,
+    },
     emoji: {
       id: defaultValue,
       name: defaultValue,
@@ -937,6 +940,13 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       byYearDay: defaultValue,
       count: defaultValue,
       ...desiredProperties.scheduledEventRecurrenceRule,
+    },
+    sessionStartLimit: {
+      total: defaultValue,
+      remaining: defaultValue,
+      resetAfter: defaultValue,
+      maxConcurrency: defaultValue,
+      ...desiredProperties.sessionStartLimit,
     },
     sharedClientTheme: {
       colors: defaultValue,
