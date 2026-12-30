@@ -401,18 +401,16 @@ export interface DiscordApplicationCommandOption {
   /** Type of option */
   type: ApplicationCommandOptionTypes;
   /**
-   * Name of command
+   * Name of the option
    *
    * @remarks
    * Between 1-32 characters.
    *
    * This value should be unique within an array of {@link DiscordApplicationCommandOption}.
    *
-   * {@link ApplicationCommandTypes.ChatInput | ChatInput} command names must match the following regex `^[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` with the unicode flag set.
+   * {@link ApplicationCommandTypes.ChatInput | ChatInput} command names and command option names must match the following regex `^[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` with the unicode flag set.
    * If there is a lowercase variant of any letters used, you must use those.
    * Characters with no lowercase variants and/or uncased letters are still allowed.
-   *
-   * {@link ApplicationCommandTypes.User | User} and {@link ApplicationCommandTypes.Message | Message} commands may be mixed case and can include spaces.
    */
   name: string;
   /** Localization object for the `name` field. Values follow the same restrictions as `name` */

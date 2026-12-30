@@ -439,6 +439,8 @@ export interface GetReactions {
    *
    * @remarks
    * Between 1-100.
+   *
+   * @default 25
    */
   limit?: number;
 }
@@ -463,7 +465,7 @@ export interface EditMessage {
    * Edit the flags of the message
    *
    * @remarks
-   * Only `SUPPRESS_EMBEDS` and `IS_COMPONENT_V2`, only `SUPPRESS_EMBEDS` can be unset, both can be set.
+   * Only `SUPPRESS_EMBEDS` and `IS_COMPONENTS_V2`, only `SUPPRESS_EMBEDS` can be unset, both can be set.
    *
    * @see {@link MessageFlags}
    */

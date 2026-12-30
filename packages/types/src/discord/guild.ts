@@ -222,8 +222,8 @@ export enum GuildFeatures {
    * Guild can enable welcome screen, Membership Screening, stage channels and discovery, and receives community updates
    *
    * @remarks
-   * This value is mutable
-   * */
+   * This value is mutable.
+   */
   Community = 'COMMUNITY',
   /** Guild has enabled monetization. */
   CreatorMonetizableProvisional = 'CREATOR_MONETIZABLE_PROVISIONAL',

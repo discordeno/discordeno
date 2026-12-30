@@ -31,7 +31,9 @@ export interface CreateRestManagerOptions {
      * If the header name is set to `authorization`, it will override any authorization that is given even if
      * the request uses OAuth2 Bearer tokens / Basic tokens.
      *
-     * @default "authorization" (for compatibility purposes)
+     * The default is kept for compatibility purposes.
+     *
+     * @default "authorization"
      */
     authorizationHeader?: string;
     /**
@@ -72,7 +74,10 @@ export interface CreateRestManagerOptions {
   /**
    * The logger that the rest manager will use
    *
-   * @default logger (the logger exported by `@discordeno/utils`)
+   * @remarks
+   * The default is the logger exported by `@discordeno/utils`.
+   *
+   * @default logger
    */
   logger?: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
   /** Events for the rest manager */
@@ -96,7 +101,7 @@ export interface CreateRestManagerOptions {
    *
    * Set to `0` to disable it and rely on the runtime's default fetch timeouts.
    *
-   * @default 30000 (30 seconds)
+   * @default 30000
    */
   requestTimeout?: number;
 }
@@ -197,7 +202,7 @@ export interface RestManager extends CamelizedRestEndpoints {
   /**
    * The maximum time in milliseconds a single request attempt may take before it is aborted. Timed-out attempts are only retried when talking to Discord directly, or through a proxy when `retryProxiedRequests` is enabled. Set to 0 to disable.
    *
-   * @default 30000 (30 seconds)
+   * @default 30000
    */
   requestTimeout: number;
   /**
@@ -215,7 +220,7 @@ export interface RestManager extends CamelizedRestEndpoints {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000 (one minute)
+   * @default 60000
    */
   deleteQueueDelay: number;
   /** The queues that hold all the requests to be processed. */

@@ -18,7 +18,7 @@ export class Queue {
    */
   max: number = 1;
   /**
-   * The time that discord allows to make the max number of requests.
+   * The time in milliseconds that discord allows to make the max number of requests.
    *
    * @default 0
    */
@@ -42,7 +42,7 @@ export class Queue {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000 (one minute)
+   * @default 60000
    */
   deleteQueueDelay: number = 60000;
   /** The timeout for the deletion of this queue */
@@ -51,7 +51,7 @@ export class Queue {
    * The identifier for this request, may be the request authorization or fallback to the bot auth
    *
    * @remarks
-   * This is used to get the identify this queue from the queue mapping of the rest manager.
+   * This is used to identify this queue from the queue mapping of the rest manager.
    */
   identifier: string;
 
@@ -306,7 +306,7 @@ export interface QueueOptions {
    */
   max?: number;
   /**
-   * The time in milliseconds that discord allows to make the max number of invalid requests.
+   * The time in milliseconds that discord allows to make the max number of requests.
    *
    * @default 0
    */
@@ -318,7 +318,7 @@ export interface QueueOptions {
   /**
    * The time in milliseconds to wait before deleting this queue if it is empty.
    *
-   * @default 60000 (one minute)
+   * @default 60000
    */
   deleteQueueDelay?: number;
   /** The base key that identifies this queue in the rest manager */

@@ -143,7 +143,10 @@ export interface LeakyBucketOptions {
   /**
    * The logger that the leaky bucket will use
    *
-   * @default logger (the logger exported by `@discordeno/utils`)
+   * @remarks
+   * The default is the logger exported by `@discordeno/utils`.
+   *
+   * @default logger
    */
   logger?: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
 }

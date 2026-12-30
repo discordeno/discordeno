@@ -150,6 +150,8 @@ export interface StringSelectComponent extends BaseComponent {
    * @remarks
    * Between 0-25.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   minValues?: number;
@@ -239,7 +241,11 @@ export interface TextInputComponent extends BaseComponent {
   minLength?: number;
   /** The maximum length of the text the user has to provide */
   maxLength?: number;
-  /** Whether or not this input is required. */
+  /**
+   * Whether or not this input is required.
+   *
+   * @default true
+   */
   required?: boolean;
   /** Pre-filled value for input text. */
   value?: string;
@@ -278,6 +284,8 @@ export interface UserSelectComponent extends BaseComponent {
    * @remarks
    * Between 0-25.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   minValues?: number;
@@ -294,7 +302,7 @@ export interface UserSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for user select menus in modals.
    *
    * @default true
    */
@@ -349,6 +357,8 @@ export interface RoleSelectComponent extends BaseComponent {
    * @remarks
    * Between 0-25.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   minValues?: number;
@@ -365,7 +375,7 @@ export interface RoleSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for role select menus in modals.
    *
    * @default true
    */
@@ -412,6 +422,8 @@ export interface MentionableSelectComponent extends BaseComponent {
    * @remarks
    * Between 0-25.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   minValues?: number;
@@ -428,7 +440,7 @@ export interface MentionableSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for mentionable select menus in modals.
    *
    * @default true
    */
@@ -477,6 +489,8 @@ export interface ChannelSelectComponent extends BaseComponent {
    * @remarks
    * Between 0-25.
    *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
    * @default 1
    */
   minValues?: number;
@@ -493,7 +507,7 @@ export interface ChannelSelectComponent extends BaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for channel select menus in modals.
    *
    * @default true
    */
@@ -719,6 +733,10 @@ export interface FileUploadComponent extends BaseComponent {
    *
    * @remarks
    * Between 0-10.
+   *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   minValues?: number;
   /**
@@ -726,6 +744,8 @@ export interface FileUploadComponent extends BaseComponent {
    *
    * @remarks
    * Between 1-10.
+   *
+   * @default 1
    */
   maxValues?: number;
   /**

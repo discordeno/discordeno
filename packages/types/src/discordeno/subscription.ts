@@ -13,6 +13,8 @@ export interface ListSkuSubscriptionsOptions {
    *
    * @remarks
    * Between 1-100.
+   *
+   * @default 50
    */
   limit?: number;
   /** User ID for which to return subscriptions. Required except for OAuth queries. */

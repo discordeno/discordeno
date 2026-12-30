@@ -293,7 +293,7 @@ export interface DiscordOptionalAuditEntryInfo {
    * ID of the message that was targeted.
    *
    * @remarks
-   * Only present on event of types: `MESSAGE_PIN`, `MESSAGE_UNPIN`, `STAGE_INSTANCE_CREATE`, `STAGE_INSTANCE_UPDATE`, `STAGE_INSTANCE_DELETE`.
+   * Only present on event of types: `MESSAGE_PIN`, `MESSAGE_UNPIN`.
    */
   message_id?: string;
   /**

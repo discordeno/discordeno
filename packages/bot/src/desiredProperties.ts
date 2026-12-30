@@ -1462,7 +1462,7 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
  * Apply desired properties to an object.
  *
  * @remarks
- * If the object is not a transformed object that supports desired properties this function behaves the same as TransformProperty on the entire object
+ * If the object is not a transformed object that supports desired properties this function behaves the same as TransformProperty on the entire object.
  */
 export type SetupDesiredProps<
   T,

@@ -264,10 +264,14 @@ export interface ApplicationCommandOption {
   /** Value of Application Command Option Type */
   type: ApplicationCommandOptionTypes;
   /**
-   * Name matching lowercase `^[\w-]{1,32}$`
+   * Name of the option
    *
    * @remarks
    * Between 1-32 characters.
+   *
+   * {@link ApplicationCommandTypes.ChatInput | ChatInput} command names and command option names must match the following regex `^[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` with the unicode flag set.
+   * If there is a lowercase variant of any letters used, you must use those.
+   * Characters with no lowercase variants and/or uncased letters are still allowed.
    */
   name: string;
   /** Localization object for the `name` field. Values follow the same restrictions as `name` */
@@ -1181,7 +1185,7 @@ export interface Guild {
    * The maximum number of presences for the guild
    *
    * @remarks
-   * `null` is always returned, apart from the largest of guilds.
+   * This is `undefined` apart from the largest of guilds, as Discord returns `null` for all others.
    */
   maxPresences?: number;
   /** The maximum number of members for the guild */
@@ -1527,7 +1531,7 @@ export interface Member {
    *
    * @remarks
    * This will always be present unless the member object is from thread member object.
-   * */
+   */
   guildId?: bigint;
   /** The user this guild member represents */
   user?: User;

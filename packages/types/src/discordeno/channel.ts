@@ -138,10 +138,10 @@ export interface ModifyChannel {
    * Minimum 8000 bits.
    *
    * For voice channels:
-   * - normal servers can set bitrate up to 96000
-   * - servers with Boost level 1 can set up to 128000
-   * - servers with Boost level 2 can set up to 256000
-   * - servers with Boost level 3 or the `VIP_REGIONS` guild feature can set up to 384000.
+   * - Normal servers can set bitrate up to 96000.
+   * - Servers with Boost level 1 can set up to 128000.
+   * - Servers with Boost level 2 can set up to 256000.
+   * - Servers with Boost level 3 or the `VIP_REGIONS` guild feature can set up to 384000.
    *
    * For stage channels, bitrate can be set up to 64000.
    *
@@ -152,8 +152,8 @@ export interface ModifyChannel {
    * The user limit of the voice or stage channel (0 refers to no limit)
    *
    * @remarks
-   * - For voice channels, the max is set to 99
-   * - For stage channels, the max is set to 10,000
+   * - Maximum 99 for voice channels.
+   * - Maximum 10,000 for stage channels.
    *
    * This is only valid when editing a guild channel of type {@link ChannelTypes.GuildVoice}, {@link ChannelTypes.GuildStageVoice}.
    */
@@ -318,11 +318,11 @@ export interface CreateChannelInvite {
    * @remarks
    * Between 0-604800 (7 days).
    *
-   * @default 86400 (24 hours)
+   * @default 86400
    */
   maxAge?: number;
   /**
-   * Max number of users or 0 for unlimited.
+   * Max number of uses or 0 for unlimited.
    *
    * @remarks
    * Between 0-100.

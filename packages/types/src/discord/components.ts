@@ -428,7 +428,7 @@ export interface DiscordUserSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for user select menus in modals.
    *
    * @default true
    */
@@ -528,7 +528,7 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for role select menus in modals.
    *
    * @default true
    */
@@ -620,7 +620,7 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for mentionable select menus in modals.
    *
    * @default true
    */
@@ -720,7 +720,7 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals.
+   * This value is only valid for channel select menus in modals.
    *
    * @default true
    */
