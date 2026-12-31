@@ -14,7 +14,7 @@ import { ActionRowBuilder } from './actionRow.js';
 import { SectionBuilder } from './section.js';
 
 /** The base of the builders for a message and a container, with the components that both can hold. */
-export class BaseComponentsBuilder<T extends MessageComponent = never> extends Array<ContainerComponent['components'][number] | T> {
+export class BaseComponentsBuilder<T extends MessageComponent = ContainerComponent> extends Array<ContainerComponent['components'][number] | T> {
   /**
    * Adds an action row.
    *
@@ -22,6 +22,7 @@ export class BaseComponentsBuilder<T extends MessageComponent = never> extends A
    */
   addActionRow(build: (actionRow: ActionRowBuilder) => void): this {
     const actionRow = new ActionRowBuilder();
+
     build(actionRow);
     this.push(actionRow.build());
 
@@ -71,6 +72,7 @@ export class BaseComponentsBuilder<T extends MessageComponent = never> extends A
    */
   addSection(build: (section: SectionBuilder) => void): this {
     const section = new SectionBuilder();
+
     build(section);
     this.push(section.build());
 

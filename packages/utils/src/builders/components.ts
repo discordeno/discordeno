@@ -1,4 +1,4 @@
-import { ButtonStyles, type ContainerComponent, MenuActionItemStyles, type MessageComponent, MessageComponentTypes } from '@discordeno/types';
+import { ButtonStyles, MenuActionItemStyles, type MessageComponent, MessageComponentTypes } from '@discordeno/types';
 import { BaseComponentsBuilder } from './baseComponents.js';
 import { ContainerBuilder } from './container.js';
 
@@ -16,7 +16,7 @@ import { ContainerBuilder } from './container.js';
  *     .addSection((section) => section.addTextDisplay('Text').setThumbnail('https://example.com/image.png')),
  * );
  */
-export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent> {
+export class ComponentsBuilder extends BaseComponentsBuilder {
   /**
    * Adds a container, which visually groups components.
    *
@@ -24,6 +24,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
    */
   addContainer(build: (container: ContainerBuilder) => void): this {
     const container = new ContainerBuilder();
+
     build(container);
     this.push(container.build());
 
@@ -48,33 +49,42 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
         case MessageComponentTypes.Container:
           if (component.components.length === 0) throw new Error('A container can not be empty.');
           if ((component.accentColor ?? 0) > 0xffffff) throw new Error('A container accent color can not be higher than 0xffffff.');
+
           queue.push(...component.components);
+
           break;
         case MessageComponentTypes.Section:
           if (component.components.length < 1 || component.components.length > 3) {
             throw new Error('A section must have between 1 and 3 text displays.');
           }
+
           queue.push(...component.components, component.accessory);
+
           break;
         case MessageComponentTypes.ActionRow: {
+          if (component.components.length === 0) throw new Error('An action row can not be empty.');
+
           const hasSelect = component.components.some(
             (child) => child.type !== MessageComponentTypes.Button && child.type !== MessageComponentTypes.OverflowMenu,
           );
-
-          if (component.components.length === 0) throw new Error('An action row can not be empty.');
           if (hasSelect && component.components.length > 1) {
             throw new Error('An action row with a select menu can not have any other component.');
           }
           if (component.components.length > 5) throw new Error('An action row can not have more than 5 buttons and overflow menus.');
+
           queue.push(...component.components);
+
           break;
         }
         case MessageComponentTypes.TextDisplay:
           if (component.content.length === 0) throw new Error('A text display can not be empty.');
+
           totalCharacters += component.content.length;
+
           break;
         case MessageComponentTypes.Thumbnail:
           if ((component.description?.length ?? 0) > 1024) throw new Error('A thumbnail description can not be longer than 1024 characters.');
+
           break;
         case MessageComponentTypes.MediaGallery:
           if (component.items.length < 1 || component.items.length > 10) {
@@ -83,9 +93,11 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           if (component.items.some((item) => (item.description?.length ?? 0) > 1024)) {
             throw new Error('A media gallery description can not be longer than 1024 characters.');
           }
+
           break;
         case MessageComponentTypes.File:
           if (!component.file.url.startsWith('attachment://')) throw new Error('A file must use an attachment://<filename> url.');
+
           break;
         case MessageComponentTypes.Button:
           if ((component.label?.length ?? 0) > 80) throw new Error('A button label can not be longer than 80 characters.');
@@ -100,6 +112,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           } else if (!component.customId || component.url !== undefined || component.skuId !== undefined) {
             throw new Error('This button style requires a customId and no url or skuId.');
           }
+
           break;
         case MessageComponentTypes.StringSelect:
           if (component.options.length < 1 || component.options.length > 25) {
@@ -111,6 +124,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           if (component.options.some(({ label, value, description }) => Math.max(label.length, value.length, description?.length ?? 0) > 100)) {
             throw new Error('The label, value and description of a string select option can not be longer than 100 characters.');
           }
+
           break;
         case MessageComponentTypes.Collapsible:
           if (component.items.length < 1 || component.items.length > 10) throw new Error('A collapsible must have between 1 and 10 items.');
@@ -121,19 +135,23 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
               throw new Error('A collapsible item description must have between 1 and 100 characters.');
             }
             if (components.length === 0) throw new Error('A collapsible item can not be empty.');
+
             queue.push(...components);
           }
+
           break;
         case MessageComponentTypes.OverflowMenu: {
-          const menuItems = component.groups.flatMap((group) => group.components);
-
           if (component.groups.length < 1 || component.groups.length > 8) throw new Error('An overflow menu must have between 1 and 8 groups.');
           if (component.groups.some((group) => group.components.length === 0)) throw new Error('An overflow menu group can not be empty.');
           if (component.groups.some(({ label }) => label !== undefined && (label.length < 1 || label.length > 80))) {
             throw new Error('An overflow menu group label must have between 1 and 80 characters.');
           }
+
+          const menuItems = component.groups.flatMap((group) => group.components);
           if (menuItems.length > 8) throw new Error('An overflow menu can not have more than 8 menu action items across all groups.');
+
           queue.push(...menuItems);
+
           break;
         }
         case MessageComponentTypes.MenuActionItem:
@@ -150,6 +168,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           } else if (!component.customId || component.url !== undefined) {
             throw new Error('This menu action item style requires a customId and no url.');
           }
+
           break;
       }
 
@@ -168,6 +187,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           throw new Error('A customId must have between 1 and 100 characters.');
         }
         if (customIds.has(component.customId)) throw new Error(`Duplicated customId: ${component.customId}`);
+
         customIds.add(component.customId);
       }
     }

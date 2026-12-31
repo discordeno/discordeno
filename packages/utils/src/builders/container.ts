@@ -2,7 +2,7 @@ import { type ContainerComponent, MessageComponentTypes } from '@discordeno/type
 import { BaseComponentsBuilder } from './baseComponents.js';
 
 /** A builder to help create a container, which visually groups components. */
-export class ContainerBuilder extends BaseComponentsBuilder {
+export class ContainerBuilder extends BaseComponentsBuilder<never> {
   #options: Omit<ContainerComponent, 'type' | 'components'> = {};
 
   /**
