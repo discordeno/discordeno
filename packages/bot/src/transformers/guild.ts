@@ -51,21 +51,7 @@ export function transformGuild(bot: Bot, payload: Partial<DiscordGuild>, extra?:
     guild.premiumSubscriptionCount = payload.premium_subscription_count;
   if (props.premiumTier && payload.premium_tier !== undefined) guild.premiumTier = payload.premium_tier;
   if (props.stageInstances && payload.stage_instances)
-    guild.stageInstances = payload.stage_instances.map((si) => ({
-      /** The id of this Stage instance */
-      id: bot.transformers.snowflake(si.id),
-      /** The guild id of the associated Stage channel */
-      guildId,
-      /** The id of the associated Stage channel */
-      channelId: bot.transformers.snowflake(si.channel_id),
-      /**
-       * The topic of the Stage instance
-       *
-       * @remarks
-       * Between 1-120 characters.
-       */
-      topic: si.topic,
-    }));
+    guild.stageInstances = payload.stage_instances.map((si) => bot.transformers.stageInstance(bot, si));
   if (props.channels && (!!payload.channels || !!payload.threads))
     guild.channels = new Collection(
       [...(payload.channels ?? []), ...(payload.threads ?? [])].map((channel) => {
