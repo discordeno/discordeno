@@ -1,6 +1,12 @@
 import { ApplicationCommandOptionTypes } from '@discordeno/types';
-import type { CompleteDesiredProperties, DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from './desiredProperties.js';
-import type { Attachment, Channel, Interaction, InteractionDataOption, Member, Role, TransformerSymbol, User } from './transformers/types.js';
+import type {
+  CompleteDesiredProperties,
+  DesiredPropertiesBehavior,
+  SetupDesiredProps,
+  TransformerSymbol,
+  TransformersDesiredProperties,
+} from './desiredProperties.js';
+import type { Attachment, Channel, Interaction, InteractionDataOption, Member, Role, User } from './transformers/types.js';
 
 type CommandOptionsParserRequiredProps = {
   interaction: { data: true };

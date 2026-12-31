@@ -90,7 +90,7 @@ import type {
 import type { Collection, ImageOptions } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
 import type { InteractionResolvedDataChannelKeys } from '../commandOptionsParser.js';
-import type { TransformerInformations } from '../transformers.js';
+import type { Transformed, TransformerSymbol } from '../desiredProperties.js';
 import type { ChannelToggles } from './toggles/channel.js';
 import type { EmojiToggles } from './toggles/emoji.js';
 import type { GuildFeatureKeys, GuildToggles } from './toggles/guild.js';
@@ -100,33 +100,6 @@ import type { RoleToggles } from './toggles/role.js';
 import type { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { UserToggles } from './toggles/user.js';
 import type { VoiceStateToggles } from './toggles/voice.js';
-
-/**
- * The key that holds the name of the transformer in {@link Transformed}.
- *
- * @remarks
- * This is exported as a type because it does not exist at runtime.
- *
- * @private This is subject to breaking changes without notice.
- */
-declare const TransformerSymbol: unique symbol;
-
-export type { TransformerSymbol };
-
-/**
- * The base of all the objects that support desired properties.
- *
- * @private This is subject to breaking changes without notice.
- */
-export interface Transformed<TKey extends keyof TransformerInformations> {
-  /**
-   * The name of the transformer of this object, used to find its desired properties.
-   *
-   * @remarks
-   * This only exists in the types, the objects do not have it.
-   */
-  [TransformerSymbol]?: TKey;
-}
 
 export interface Activity extends Transformed<'activity'> {
   /** The activity's name */

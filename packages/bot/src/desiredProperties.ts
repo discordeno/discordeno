@@ -1,8 +1,34 @@
 import type { RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
-import type { Transformed, TransformerSymbol } from './transformers/types.js';
 import type { TransformerInformations } from './transformers.js';
+
+/**
+ * The key that holds the name of the transformer in {@link Transformed}.
+ *
+ * @remarks
+ * This is exported as a type because it does not exist at runtime.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+declare const TransformerSymbol: unique symbol;
+
+export type { TransformerSymbol };
+
+/**
+ * The base of all the objects that support desired properties.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+export interface Transformed<TKey extends keyof TransformerInformations> {
+  /**
+   * The name of the transformer of this object, used to find its desired properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  [TransformerSymbol]?: TKey;
+}
 
 /**
  * All the objects that support desired properties.
