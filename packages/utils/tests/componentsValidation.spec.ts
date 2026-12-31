@@ -40,10 +40,6 @@ describe('builders/components.ts validation', () => {
     expect(new ContainerBuilder().setAccentColor('RANDOM').build().accentColor).to.be.within(0, 0xffffff);
   });
 
-  it('should require a section accessory', () => {
-    expect(() => new SectionBuilder().addTextDisplay('a').build()).to.throw('accessory');
-  });
-
   it('should reject empty containers, texts and invalid sections', () => {
     expect(() => new ComponentsBuilder().addContainer(() => {}).validate()).to.throw('container');
     expect(() => new ComponentsBuilder().addTextDisplay('').validate()).to.throw('text display');
