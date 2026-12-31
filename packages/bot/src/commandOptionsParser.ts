@@ -66,23 +66,16 @@ export function commandOptionsParser<
   interaction: SetupDesiredProps<Interaction, TProps, TBehavior>,
   options?: SetupDesiredProps<InteractionDataOption, TProps, TBehavior>[],
 ): ParsedInteractionOption<TProps, TBehavior> {
-  // These type get aliases as being fairly long they make the code hard to read.
-  type InteractionType = SetupDesiredProps<
-    Interaction,
-    CompleteDesiredProperties<CommandOptionsParserRequiredProps>,
-    DesiredPropertiesBehavior.RemoveKey
-  >;
-  type InteractionOptionType = SetupDesiredProps<
-    InteractionDataOption,
-    CompleteDesiredProperties<CommandOptionsParserRequiredProps>,
-    DesiredPropertiesBehavior.RemoveKey
-  >;
+  type CompleteProps = CompleteDesiredProperties<CommandOptionsParserRequiredProps>;
 
   // This is required as typescript can't figure out the properties of these objects
-  const _interaction = interaction as InteractionType;
-  const _options = options ? (options as InteractionOptionType[]) : (_interaction.data?.options ?? []);
+  const _interaction = interaction as SetupDesiredProps<Interaction, CompleteProps, DesiredPropertiesBehavior.RemoveKey>;
 
   if (!_interaction.data) return {};
+
+  const _options = options
+    ? (options as SetupDesiredProps<InteractionDataOption, CompleteProps, DesiredPropertiesBehavior.RemoveKey>[])
+    : (_interaction.data.options ?? []);
 
   const args: ParsedInteractionOption<TProps, TBehavior> = {};
 
