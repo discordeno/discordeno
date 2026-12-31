@@ -35,9 +35,9 @@ describe('builders/components.ts validation', () => {
   });
 
   it('should parse the accent color', () => {
-    expect(new ContainerBuilder().setAccentColor(5).component.accentColor).to.equal(5);
-    expect(new ContainerBuilder().setAccentColor('nope').component.accentColor).to.equal(0);
-    expect(new ContainerBuilder().setAccentColor('RANDOM').component.accentColor).to.be.within(0, 0xffffff);
+    expect(new ContainerBuilder().setAccentColor(5).build().accentColor).to.equal(5);
+    expect(new ContainerBuilder().setAccentColor('nope').build().accentColor).to.equal(0);
+    expect(new ContainerBuilder().setAccentColor('RANDOM').build().accentColor).to.be.within(0, 0xffffff);
   });
 
   it('should add every select menu to an action row', () => {
