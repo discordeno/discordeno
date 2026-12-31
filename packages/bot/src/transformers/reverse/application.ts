@@ -1,7 +1,7 @@
 import type { DiscordApplication } from '@discordeno/types';
 import { iconBigintToHash } from '@discordeno/utils';
 import type { Bot } from '../../bot.js';
-import type { Application, User } from '../types.js';
+import type { Application } from '../types.js';
 
 export function transformApplicationToDiscordApplication(bot: Bot, payload: Application): DiscordApplication {
   return {
@@ -21,7 +21,7 @@ export function transformApplicationToDiscordApplication(bot: Bot, payload: Appl
 
     id: payload.id.toString(),
     icon: payload.icon ? iconBigintToHash(payload.icon) : null,
-    owner: payload.owner ? bot.transformers.reverse.user(bot, payload.owner as User) : undefined,
+    owner: payload.owner ? bot.transformers.reverse.user(bot, payload.owner) : undefined,
     team: payload.team ? bot.transformers.reverse.team(bot, payload.team) : null,
     guild_id: payload.guildId?.toString(),
     event_webhooks_url: payload.eventWebhooksUrl,
