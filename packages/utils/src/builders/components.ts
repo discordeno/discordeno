@@ -33,7 +33,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
   /**
    * Validate the components against current known Discord limits to help prevent bad requests.
    *
-   * @throws If any limit is exceeded
+   * @throws If a limit is exceeded, a required field is missing, or a `customId` or `id` is used more than once
    */
   validate(): this {
     // Nested components are appended while iterating, so every level gets checked
@@ -47,6 +47,7 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
       switch (component.type) {
         case MessageComponentTypes.Container:
           if (component.components.length === 0) throw new Error('A container can not be empty.');
+          if ((component.accentColor ?? 0) > 0xffffff) throw new Error('A container accent color can not be higher than 0xffffff.');
           queue.push(...component.components);
           break;
         case MessageComponentTypes.Section:
@@ -104,6 +105,9 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
           if (component.options.length < 1 || component.options.length > 25) {
             throw new Error('A string select must have between 1 and 25 options.');
           }
+          if (component.options.some(({ label, value }) => label.length === 0 || value.length === 0)) {
+            throw new Error('The label and value of a string select option can not be empty.');
+          }
           if (component.options.some(({ label, value, description }) => Math.max(label.length, value.length, description?.length ?? 0) > 100)) {
             throw new Error('The label, value and description of a string select option can not be longer than 100 characters.');
           }
@@ -154,6 +158,9 @@ export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent>
       }
       if (('minValues' in component && (component.minValues ?? 0) > 25) || ('maxValues' in component && (component.maxValues ?? 0) > 25)) {
         throw new Error('The minValues and maxValues of a select menu can not be more than 25.');
+      }
+      if ('defaultValues' in component && (component.defaultValues?.length ?? 0) > (component.maxValues ?? 1)) {
+        throw new Error('A select menu can not have more defaultValues than its maxValues, which defaults to 1.');
       }
 
       if ('customId' in component && component.customId !== undefined) {

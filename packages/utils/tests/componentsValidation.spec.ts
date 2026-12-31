@@ -1,7 +1,8 @@
 import { ButtonStyles, MessageComponentTypes, SeparatorSpacingSize } from '@discordeno/types';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
-import { type ActionRowBuilder, ComponentsBuilder, ContainerBuilder } from '../src/builders.js';
+import { ContainerBuilder } from '../src/builders/container.js';
+import { type ActionRowBuilder, ComponentsBuilder } from '../src/builders.js';
 
 const button = { style: ButtonStyles.Primary, customId: 'buy', label: 'Buy' };
 const media = [{ media: { url: 'https://example.com/a.png' } }];

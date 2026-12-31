@@ -31,7 +31,7 @@ export class BaseComponentsBuilder<T extends MessageComponent = never> extends A
   /**
    * Adds a collapsible.
    *
-   * @param items - The items that can be expanded
+   * @param items - The items that can be expanded. Between 1-10 items.
    * @param options - Optional `id` of the collapsible
    */
   addCollapsible(items: DiscordenoCollapsibleItem[], options?: Pick<CollapsibleComponent, 'id'>): this {
@@ -55,7 +55,7 @@ export class BaseComponentsBuilder<T extends MessageComponent = never> extends A
   /**
    * Adds a media gallery.
    *
-   * @param items - Between 1 and 10 media items
+   * @param items - The media items. Between 1-10 items.
    * @param options - Optional `id` of the media gallery
    */
   addMediaGallery(items: DiscordMediaGalleryItem[], options?: Pick<MediaGalleryComponent, 'id'>): this {

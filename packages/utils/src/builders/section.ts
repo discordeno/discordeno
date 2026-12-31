@@ -60,7 +60,7 @@ export class SectionBuilder {
   /**
    * Use a thumbnail as the accessory. Replaces any previous accessory.
    *
-   * @param url - Url of the image, or an `attachment://<filename>` reference
+   * @param url - URL of the image, or an `attachment://<filename>` reference
    * @param options - Optional data such as `description`, `spoiler` and `size`
    */
   setThumbnail(url: string, options?: Omit<ThumbnailComponent, 'type' | 'media'>): this {
@@ -69,7 +69,11 @@ export class SectionBuilder {
     return this;
   }
 
-  /** Returns the section component. Throws if no accessory was set, as Discord requires one. */
+  /**
+   * Returns the section component.
+   *
+   * @throws If no accessory was set, as Discord requires one
+   */
   build(): SectionComponent {
     if (!this.#accessory) {
       throw new Error('A section requires an accessory. Use setButton(), setOverflowMenu() or setThumbnail().');
