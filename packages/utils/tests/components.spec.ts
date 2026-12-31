@@ -54,6 +54,10 @@ describe('builders/components.ts', () => {
 
     expect(() => components.validate()).to.not.throw();
     expect(() => components.addSeparator().validate()).to.throw('40 components');
+
+    const separators = Array(40).fill({ type: MessageComponentTypes.Separator });
+
+    expect(() => new ComponentsBuilder().addCollapsible([{ label: 'a', components: separators }]).validate()).to.throw('40 components');
   });
 
   it('should limit the total text length', () => {
@@ -70,6 +74,12 @@ describe('builders/components.ts', () => {
     );
     expect(() => new ComponentsBuilder().addActionRow((row) => row.addButton(button).addButton(button)).validate()).to.throw('Duplicated');
     expect(() => new ComponentsBuilder().addActionRow((row) => row.addButton({ style: ButtonStyles.Link })).validate()).to.throw('url');
+
+    const overflowMenu = { groups: [{ components: [{ type: MessageComponentTypes.MenuActionItem as const, customId: 'edit', label: 'Edit' }] }] };
+    const components = new ComponentsBuilder().addActionRow((row) => row.addButton(button).addOverflowMenu(overflowMenu));
+
+    expect(() => components.validate()).to.not.throw();
+    expect(() => components.addActionRow((row) => row.addOverflowMenu(overflowMenu)).validate()).to.throw('Duplicated');
   });
 
   it('should validate media galleries and files', () => {

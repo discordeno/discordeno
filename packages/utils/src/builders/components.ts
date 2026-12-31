@@ -1,14 +1,6 @@
-import {
-  ButtonStyles,
-  type DiscordMediaGalleryItem,
-  type FileComponent,
-  type MessageComponent,
-  MessageComponentTypes,
-  type SeparatorComponent,
-} from '@discordeno/types';
-import { ActionRowBuilder } from './actionRow.js';
+import { ButtonStyles, type ContainerComponent, MenuActionItemStyles, type MessageComponent, MessageComponentTypes } from '@discordeno/types';
+import { BaseComponentsBuilder } from './baseComponents.js';
 import { ContainerBuilder } from './container.js';
-import { SectionBuilder } from './section.js';
 
 /**
  * A builder to help create Discord Components V2 messages.
@@ -24,57 +16,25 @@ import { SectionBuilder } from './section.js';
  *     .addSection((section) => section.addTextDisplay('Text').setThumbnail('https://example.com/image.png')),
  * );
  */
-export class ComponentsBuilder extends Array<MessageComponent> {
-  addActionRow(build: (actionRow: ActionRowBuilder) => void): this {
-    const actionRow = new ActionRowBuilder();
-    build(actionRow);
-    this.push(actionRow.component);
-
-    return this;
-  }
-
+export class ComponentsBuilder extends BaseComponentsBuilder<ContainerComponent> {
+  /**
+   * Adds a container, which visually groups components.
+   *
+   * @param build - Callback to fill the container
+   */
   addContainer(build: (container: ContainerBuilder) => void): this {
     const container = new ContainerBuilder();
     build(container);
-    this.push(container.component);
+    this.push(container.build());
 
     return this;
   }
 
-  /** @param url - An `attachment://<filename>` reference to a file sent with the message */
-  addFile(url: string, options?: Pick<FileComponent, 'id' | 'spoiler'>): this {
-    this.push({ ...options, type: MessageComponentTypes.File, file: { url } });
-
-    return this;
-  }
-
-  addMediaGallery(items: DiscordMediaGalleryItem[]): this {
-    this.push({ type: MessageComponentTypes.MediaGallery, items });
-
-    return this;
-  }
-
-  addSection(build: (section: SectionBuilder) => void): this {
-    const section = new SectionBuilder();
-    build(section);
-    this.push(section.build());
-
-    return this;
-  }
-
-  addSeparator(options?: Omit<SeparatorComponent, 'type'>): this {
-    this.push({ ...options, type: MessageComponentTypes.Separator });
-
-    return this;
-  }
-
-  addTextDisplay(content: string): this {
-    this.push({ type: MessageComponentTypes.TextDisplay, content });
-
-    return this;
-  }
-
-  /** Validate the components against current known Discord limits to help prevent bad requests. */
+  /**
+   * Validate the components against current known Discord limits to help prevent bad requests.
+   *
+   * @throws If any limit is exceeded
+   */
   validate(): this {
     // Nested components are appended while iterating, so every level gets checked
     const queue: MessageComponent[] = [...this];
@@ -96,19 +56,24 @@ export class ComponentsBuilder extends Array<MessageComponent> {
           queue.push(...component.components, component.accessory);
           break;
         case MessageComponentTypes.ActionRow: {
-          const buttons = component.components.filter((child) => child.type === MessageComponentTypes.Button).length;
+          const hasSelect = component.components.some(
+            (child) => child.type !== MessageComponentTypes.Button && child.type !== MessageComponentTypes.OverflowMenu,
+          );
 
           if (component.components.length === 0) throw new Error('An action row can not be empty.');
-          if (buttons > 5) throw new Error('An action row can not have more than 5 buttons.');
-          if (buttons !== component.components.length && component.components.length > 1) {
+          if (hasSelect && component.components.length > 1) {
             throw new Error('An action row with a select menu can not have any other component.');
           }
+          if (component.components.length > 5) throw new Error('An action row can not have more than 5 buttons and overflow menus.');
           queue.push(...component.components);
           break;
         }
         case MessageComponentTypes.TextDisplay:
           if (component.content.length === 0) throw new Error('A text display can not be empty.');
           totalCharacters += component.content.length;
+          break;
+        case MessageComponentTypes.Thumbnail:
+          if ((component.description?.length ?? 0) > 1024) throw new Error('A thumbnail description can not be longer than 1024 characters.');
           break;
         case MessageComponentTypes.MediaGallery:
           if (component.items.length < 1 || component.items.length > 10) {
@@ -123,20 +88,72 @@ export class ComponentsBuilder extends Array<MessageComponent> {
           break;
         case MessageComponentTypes.Button:
           if ((component.label?.length ?? 0) > 80) throw new Error('A button label can not be longer than 80 characters.');
+          if ((component.url?.length ?? 0) > 512) throw new Error('A button url can not be longer than 512 characters.');
 
           if (component.style === ButtonStyles.Link) {
             if (!component.url || component.customId !== undefined) throw new Error('A link button requires a url and no customId.');
           } else if (component.style === ButtonStyles.Premium) {
-            if (!component.skuId || component.customId !== undefined) throw new Error('A premium button requires a skuId and no customId.');
-          } else if (!component.customId || component.url !== undefined) {
-            throw new Error('This button style requires a customId and no url.');
+            if (!component.skuId || [component.customId, component.label, component.url, component.emoji].some((field) => field !== undefined)) {
+              throw new Error('A premium button requires a skuId and no customId, label, url or emoji.');
+            }
+          } else if (!component.customId || component.url !== undefined || component.skuId !== undefined) {
+            throw new Error('This button style requires a customId and no url or skuId.');
           }
           break;
         case MessageComponentTypes.StringSelect:
           if (component.options.length < 1 || component.options.length > 25) {
             throw new Error('A string select must have between 1 and 25 options.');
           }
+          if (component.options.some(({ label, value, description }) => Math.max(label.length, value.length, description?.length ?? 0) > 100)) {
+            throw new Error('The label, value and description of a string select option can not be longer than 100 characters.');
+          }
           break;
+        case MessageComponentTypes.Collapsible:
+          if (component.items.length < 1 || component.items.length > 10) throw new Error('A collapsible must have between 1 and 10 items.');
+
+          for (const { label, description, components } of component.items) {
+            if (label.length < 1 || label.length > 100) throw new Error('A collapsible item label must have between 1 and 100 characters.');
+            if (description !== undefined && (description.length < 1 || description.length > 100)) {
+              throw new Error('A collapsible item description must have between 1 and 100 characters.');
+            }
+            if (components.length === 0) throw new Error('A collapsible item can not be empty.');
+            queue.push(...components);
+          }
+          break;
+        case MessageComponentTypes.OverflowMenu: {
+          const menuItems = component.groups.flatMap((group) => group.components);
+
+          if (component.groups.length < 1 || component.groups.length > 8) throw new Error('An overflow menu must have between 1 and 8 groups.');
+          if (component.groups.some((group) => group.components.length === 0)) throw new Error('An overflow menu group can not be empty.');
+          if (component.groups.some(({ label }) => label !== undefined && (label.length < 1 || label.length > 80))) {
+            throw new Error('An overflow menu group label must have between 1 and 80 characters.');
+          }
+          if (menuItems.length > 8) throw new Error('An overflow menu can not have more than 8 menu action items across all groups.');
+          queue.push(...menuItems);
+          break;
+        }
+        case MessageComponentTypes.MenuActionItem:
+          if (component.label.length < 1 || component.label.length > 80) {
+            throw new Error('A menu action item label must have between 1 and 80 characters.');
+          }
+          if (component.description !== undefined && (component.description.length < 1 || component.description.length > 100)) {
+            throw new Error('A menu action item description must have between 1 and 100 characters.');
+          }
+          if ((component.url?.length ?? 0) > 512) throw new Error('A menu action item url can not be longer than 512 characters.');
+
+          if (component.style === MenuActionItemStyles.Link) {
+            if (!component.url || component.customId !== undefined) throw new Error('A link menu action item requires a url and no customId.');
+          } else if (!component.customId || component.url !== undefined) {
+            throw new Error('This menu action item style requires a customId and no url.');
+          }
+          break;
+      }
+
+      if ('placeholder' in component && (component.placeholder?.length ?? 0) > 150) {
+        throw new Error('A select menu placeholder can not be longer than 150 characters.');
+      }
+      if (('minValues' in component && (component.minValues ?? 0) > 25) || ('maxValues' in component && (component.maxValues ?? 0) > 25)) {
+        throw new Error('The minValues and maxValues of a select menu can not be more than 25.');
       }
 
       if ('customId' in component && component.customId !== undefined) {
@@ -148,6 +165,8 @@ export class ComponentsBuilder extends Array<MessageComponent> {
       }
     }
 
+    const ids = queue.map((component) => component.id).filter((id) => id);
+    if (new Set(ids).size !== ids.length) throw new Error('A component id can only be used once in a message.');
     if (queue.length > 40) throw new Error('A message can not have more than 40 components.');
     if (totalCharacters > 4000) throw new Error('Total character length of all text displays can not exceed 4000 characters.');
 

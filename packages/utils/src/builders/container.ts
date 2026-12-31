@@ -1,59 +1,15 @@
-import {
-  type ContainerComponent,
-  type DiscordMediaGalleryItem,
-  type FileComponent,
-  MessageComponentTypes,
-  type SeparatorComponent,
-} from '@discordeno/types';
-import { ActionRowBuilder } from './actionRow.js';
-import { SectionBuilder } from './section.js';
+import { type ContainerComponent, MessageComponentTypes } from '@discordeno/types';
+import { BaseComponentsBuilder } from './baseComponents.js';
 
 /** A builder to help create a container, which visually groups components. */
-export class ContainerBuilder {
-  readonly component: ContainerComponent = { type: MessageComponentTypes.Container, components: [] };
+export class ContainerBuilder extends BaseComponentsBuilder {
+  #options: Omit<ContainerComponent, 'type' | 'components'> = {};
 
-  addActionRow(build: (actionRow: ActionRowBuilder) => void): this {
-    const actionRow = new ActionRowBuilder();
-    build(actionRow);
-    this.component.components.push(actionRow.component);
-
-    return this;
-  }
-
-  /** @param url - An `attachment://<filename>` reference to a file sent with the message */
-  addFile(url: string, options?: Pick<FileComponent, 'id' | 'spoiler'>): this {
-    this.component.components.push({ ...options, type: MessageComponentTypes.File, file: { url } });
-
-    return this;
-  }
-
-  addMediaGallery(items: DiscordMediaGalleryItem[]): this {
-    this.component.components.push({ type: MessageComponentTypes.MediaGallery, items });
-
-    return this;
-  }
-
-  addSection(build: (section: SectionBuilder) => void): this {
-    const section = new SectionBuilder();
-    build(section);
-    this.component.components.push(section.build());
-
-    return this;
-  }
-
-  addSeparator(options?: Omit<SeparatorComponent, 'type'>): this {
-    this.component.components.push({ ...options, type: MessageComponentTypes.Separator });
-
-    return this;
-  }
-
-  addTextDisplay(content: string): this {
-    this.component.components.push({ type: MessageComponentTypes.TextDisplay, content });
-
-    return this;
-  }
-
-  /** @param color - The color, as a number, a hex color code or `random` */
+  /**
+   * Sets the color of the accent bar.
+   *
+   * @param color - The color, as a number, a hex color code or `random`
+   */
   setAccentColor(color: number | string): this {
     if (typeof color === 'string') {
       if (color.toLowerCase() === 'random') {
@@ -64,14 +20,35 @@ export class ContainerBuilder {
       }
     }
 
-    this.component.accentColor = color;
+    this.#options.accentColor = color;
 
     return this;
   }
 
-  setSpoiler(spoiler: boolean = true): this {
-    this.component.spoiler = spoiler;
+  /**
+   * Sets the identifier of the container.
+   *
+   * @param id - Identifier, unique within the message
+   */
+  setId(id: number): this {
+    this.#options.id = id;
 
     return this;
+  }
+
+  /**
+   * Marks the container as a spoiler.
+   *
+   * @param spoiler - Whether it should be blurred out. Defaults to `true`.
+   */
+  setSpoiler(spoiler: boolean = true): this {
+    this.#options.spoiler = spoiler;
+
+    return this;
+  }
+
+  /** Returns the container component. */
+  build(): ContainerComponent {
+    return { ...this.#options, type: MessageComponentTypes.Container, components: [...this] };
   }
 }

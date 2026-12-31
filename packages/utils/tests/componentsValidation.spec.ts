@@ -1,7 +1,7 @@
 import { ButtonStyles, MessageComponentTypes, SeparatorSpacingSize } from '@discordeno/types';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
-import { ActionRowBuilder, ComponentsBuilder, ContainerBuilder, SectionBuilder } from '../src/builders.js';
+import { type ActionRowBuilder, ComponentsBuilder, ContainerBuilder } from '../src/builders.js';
 
 const button = { style: ButtonStyles.Primary, customId: 'buy', label: 'Buy' };
 const media = [{ media: { url: 'https://example.com/a.png' } }];
@@ -30,8 +30,8 @@ describe('builders/components.ts validation', () => {
   it('should add files, galleries and spoilers to a container', () => {
     const container = new ContainerBuilder().addFile('attachment://a.txt').addMediaGallery(media).setSpoiler();
 
-    expect(container.component.spoiler).to.equal(true);
-    expect(container.component.components).to.have.lengthOf(2);
+    expect(container.build().spoiler).to.equal(true);
+    expect(container.build().components).to.have.lengthOf(2);
   });
 
   it('should parse the accent color', () => {
