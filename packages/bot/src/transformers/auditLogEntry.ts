@@ -1,13 +1,12 @@
 import type { DiscordAuditLogEntry, DiscordOptionalAuditEntryInfo } from '@discordeno/types';
 import { camelize } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { AuditLogEntry, OptionalAuditEntryInfo } from './types.js';
 
 export function transformAuditLogEntry(bot: Bot, payload: Partial<DiscordAuditLogEntry>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.auditLogEntry;
-  const auditLogEntry = {} as SetupDesiredProps<AuditLogEntry, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const auditLogEntry = {} as TransformerDraft<AuditLogEntry>;
 
   if (props.id && payload.id) auditLogEntry.id = bot.transformers.snowflake(payload.id);
   if (props.userId && payload.user_id) auditLogEntry.userId = bot.transformers.snowflake(payload.user_id);
@@ -24,7 +23,7 @@ export function transformAuditLogEntry(bot: Bot, payload: Partial<DiscordAuditLo
 
 export function transformOptionalAuditEntryInfo(bot: Bot, payload: Partial<DiscordOptionalAuditEntryInfo>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.optionalAuditEntryInfo;
-  const optionalAuditEntryInfo = {} as SetupDesiredProps<OptionalAuditEntryInfo, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const optionalAuditEntryInfo = {} as TransformerDraft<OptionalAuditEntryInfo>;
 
   if (props.applicationId && payload.application_id) optionalAuditEntryInfo.applicationId = bot.transformers.snowflake(payload.application_id);
   if (props.autoModerationRuleName && payload.auto_moderation_rule_name)

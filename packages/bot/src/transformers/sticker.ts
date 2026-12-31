@@ -1,12 +1,11 @@
 import type { DiscordSticker, DiscordStickerPack } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Sticker, StickerPack } from './types.js';
 
 export function transformSticker(bot: Bot, payload: Partial<DiscordSticker>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.sticker;
-  const sticker = {} as SetupDesiredProps<Sticker, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const sticker = {} as TransformerDraft<Sticker>;
 
   if (props.id && payload.id) sticker.id = bot.transformers.snowflake(payload.id);
   if (props.packId && payload.pack_id) sticker.packId = bot.transformers.snowflake(payload.pack_id);
@@ -27,7 +26,7 @@ export function transformSticker(bot: Bot, payload: Partial<DiscordSticker>, ext
 
 export function transformStickerPack(bot: Bot, payload: Partial<DiscordStickerPack>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.stickerPack;
-  const stickerPack = {} as SetupDesiredProps<StickerPack, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const stickerPack = {} as TransformerDraft<StickerPack>;
 
   if (props.id && payload.id) stickerPack.id = bot.transformers.snowflake(payload.id);
   if (props.stickers && payload.stickers) stickerPack.stickers = payload.stickers.map((sticker) => bot.transformers.sticker(bot, sticker));

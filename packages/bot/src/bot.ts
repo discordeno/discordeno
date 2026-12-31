@@ -4,7 +4,14 @@ import type { CreateRestManagerOptions, RestManager } from '@discordeno/rest';
 import { createRestManager } from '@discordeno/rest';
 import type { BigString, GatewayDispatchEventNames, GatewayIntents, RecursivePartial } from '@discordeno/types';
 import { createLogger, getBotIdFromToken, type logger } from '@discordeno/utils';
-import type { CompleteDesiredProperties, DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from './desiredProperties.js';
+import type {
+  BaseTransformersDesiredProperties,
+  BehaviorSymbol,
+  CompleteDesiredProperties,
+  DesiredPropertiesBehavior,
+  SetupDesiredProps,
+  TransformersDesiredProperties,
+} from './desiredProperties.js';
 import type { EventHandlers } from './events.js';
 import { type BotGatewayHandler, createBotGatewayHandlers, type GatewayHandlers } from './handlers.js';
 import { type BotHelpers, createBotHelpers } from './helpers.js';
@@ -18,21 +25,20 @@ import { createTransformers, type TransformerInformations, type Transformers } f
  */
 
 // Overloads to avoid adding CompleteDesiredProperties if we are given a complete object
+export function createBot<TProps extends TransformersDesiredProperties>(
+  options: CreateBotOptions<TProps, TProps[typeof BehaviorSymbol]>,
+): Bot<TProps>;
 export function createBot<
-  TProps extends TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
->(options: CreateBotOptions<TProps, TBehavior>): Bot<TProps, TBehavior>;
-export function createBot<
-  TProps extends RecursivePartial<TransformersDesiredProperties>,
-  TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
->(options: CreateBotOptions<TProps, TBehavior>): Bot<CompleteDesiredProperties<TProps>, TBehavior>;
+  TProps extends RecursivePartial<BaseTransformersDesiredProperties>,
+  TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
+>(options: CreateBotOptions<TProps, TBehavior>): Bot<CompleteDesiredProperties<TProps, TBehavior>>;
 
 export function createBot<
-  TProps extends RecursivePartial<TransformersDesiredProperties>,
-  TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
->(options: CreateBotOptions<TProps, TBehavior>): Bot<CompleteDesiredProperties<TProps>, TBehavior> {
-  type CompleteProps = CompleteDesiredProperties<TProps>;
-  type TypedBot = Bot<CompleteProps, TBehavior>;
+  TProps extends RecursivePartial<BaseTransformersDesiredProperties>,
+  TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
+>(options: CreateBotOptions<TProps, TBehavior>): Bot<CompleteDesiredProperties<TProps, TBehavior>> {
+  type CompleteProps = CompleteDesiredProperties<TProps, TBehavior>;
+  type TypedBot = Bot<CompleteProps>;
 
   if (!options.transformers) options.transformers = {};
   if (!options.rest) options.rest = { token: options.token, applicationId: options.applicationId };
@@ -56,7 +62,7 @@ export function createBot<
   }
 
   options.gateway.intents = options.intents;
-  (options.transformers as Transformers<CompleteProps, TBehavior>).desiredProperties = options.desiredProperties as CompleteProps;
+  (options.transformers as Transformers<CompleteProps>).desiredProperties = options.desiredProperties as CompleteProps;
 
   const id = getBotIdFromToken(options.token);
 
@@ -64,13 +70,13 @@ export function createBot<
     id,
     applicationId: id,
     transformers: createTransformers(options.transformers) as TypedBot['transformers'],
-    handlers: createBotGatewayHandlers<CompleteProps, TBehavior>(options.handlers ?? {}),
+    handlers: createBotGatewayHandlers<CompleteProps>(options.handlers ?? {}),
     rest: createRestManager(options.rest as CreateRestManagerOptions),
     gateway: createGatewayManager(options.gateway as CreateGatewayManagerOptions),
     events: options.events ?? {},
     logger: options.loggerFactory ? options.loggerFactory('BOT') : createLogger({ name: 'BOT' }),
     // Set up helpers below.
-    helpers: {} as BotHelpers<CompleteProps, TBehavior>,
+    helpers: {} as BotHelpers<CompleteProps>,
     async start() {
       if (!options.gateway?.connection) {
         bot.gateway.connection = await bot.rest.getSessionInfo();
@@ -105,7 +111,10 @@ export function createBot<
   return bot;
 }
 
-export interface CreateBotOptions<TProps extends RecursivePartial<TransformersDesiredProperties>, TBehavior extends DesiredPropertiesBehavior> {
+export interface CreateBotOptions<
+  TProps extends RecursivePartial<BaseTransformersDesiredProperties>,
+  TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
+> {
   /** The bot's token. */
   token: string;
   /** Application Id of the bot incase it is an old bot token. */
@@ -117,17 +126,20 @@ export interface CreateBotOptions<TProps extends RecursivePartial<TransformersDe
   /** Any options you wish to provide to the gateway manager. */
   gateway?: Omit<CreateGatewayManagerOptions, 'token'> & Partial<Pick<CreateGatewayManagerOptions, 'token'>>;
   /** The event handlers. */
-  events?: Partial<EventHandlers<CompleteDesiredProperties<NoInfer<TProps>>, TBehavior>>;
+  events?: Partial<EventHandlers<CompleteDesiredProperties<NoInfer<TProps>, NoInfer<TBehavior>>>>;
   /** The functions that should transform discord objects to discordeno shaped objects. */
-  transformers?: RecursivePartial<Omit<Transformers<CompleteDesiredProperties<NoInfer<TProps>>, TBehavior>, 'desiredProperties'>>;
+  transformers?: RecursivePartial<Omit<Transformers<CompleteDesiredProperties<NoInfer<TProps>, NoInfer<TBehavior>>>, 'desiredProperties'>>;
   /** The handler functions that should handle incoming discord payloads from gateway and call an event. */
-  handlers?: Partial<Record<GatewayDispatchEventNames, BotGatewayHandler<CompleteDesiredProperties<NoInfer<TProps>>, TBehavior>>>;
+  handlers?: Partial<Record<GatewayDispatchEventNames, BotGatewayHandler<CompleteDesiredProperties<NoInfer<TProps>, NoInfer<TBehavior>>>>>;
   /**
    * Set the desired properties for the bot
    */
   desiredProperties: TProps;
   /**
-   * Set the desired properties behavior for undesired properties
+   * Set the desired properties behavior for undesired properties.
+   *
+   * @remarks
+   * If omitted and `desiredProperties` was created via {@link createDesiredPropertiesObject} with a behavior argument, that behavior is preserved.
    *
    * @default DesiredPropertiesBehavior.RemoveKey
    */
@@ -143,10 +155,7 @@ export interface CreateBotOptions<TProps extends RecursivePartial<TransformersDe
   loggerFactory?: (name: 'REST' | 'GATEWAY' | 'BOT') => Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
 }
 
-export interface Bot<
-  TProps extends TransformersDesiredProperties = TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
-> {
+export interface Bot<TProps extends TransformersDesiredProperties = TransformersDesiredProperties> {
   /** The id of the bot. */
   id: bigint;
   /** The application id of the bot. This is usually the same as id but in the case of old bots can be different. */
@@ -156,18 +165,18 @@ export interface Bot<
   /** The gateway manager. */
   gateway: GatewayManager;
   /** The event handlers. */
-  events: Partial<EventHandlers<TProps, TBehavior>>;
+  events: Partial<EventHandlers<TProps>>;
   /** A logger utility to make it easy to log nice and useful things in the bot code. */
   logger: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
   /** The functions that should transform discord objects to discordeno shaped objects. */
-  transformers: Transformers<TProps, TBehavior> & {
+  transformers: Transformers<TProps> & {
     $inferredTypes: {
-      [K in keyof TransformerInformations]: SetupDesiredProps<TransformerInformations[K]['transformed'], TProps, TBehavior>;
+      [K in keyof TransformerInformations]: SetupDesiredProps<TransformerInformations[K]['transformed'], TProps>;
     };
   };
   /** The handler functions that should handle incoming discord payloads from gateway and call an event. */
-  handlers: GatewayHandlers<TProps, TBehavior>;
-  helpers: BotHelpers<TProps, TBehavior>;
+  handlers: GatewayHandlers<TProps>;
+  helpers: BotHelpers<TProps>;
   /** Start the bot connection to the gateway. */
   start: () => Promise<void>;
   /** Shuts down all the bot connections to the gateway. */

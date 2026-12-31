@@ -4,6 +4,16 @@ import type { Bot } from './bot.js';
 import type { TransformerInformations } from './transformers.js';
 
 /**
+ * The key that holds the behavior of the desired properties in {@link TransformersDesiredProperties}.
+ *
+ * @remarks
+ * This is exported as a type because it does not exist at runtime.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+declare const BehaviorSymbol: unique symbol;
+
+/**
  * The key that holds the name of the transformer in {@link Transformed}.
  *
  * @remarks
@@ -13,7 +23,7 @@ import type { TransformerInformations } from './transformers.js';
  */
 declare const TransformerSymbol: unique symbol;
 
-export type { TransformerSymbol };
+export type { BehaviorSymbol, TransformerSymbol };
 
 /**
  * The base of all the objects that support desired properties.
@@ -165,10 +175,11 @@ type TransformersDesiredPropertiesMetadata = CompleteByKeys<
   { dependencies: {}; alwaysPresents: [] }
 >;
 
-export function createDesiredPropertiesObject<T extends RecursivePartial<TransformersDesiredProperties>, TDefault extends boolean = false>(
-  desiredProperties: T,
-  defaultValue: TDefault = false as TDefault,
-): CompleteDesiredProperties<T, TDefault> {
+export function createDesiredPropertiesObject<
+  T extends RecursivePartial<BaseTransformersDesiredProperties>,
+  TBehavior extends DesiredPropertiesBehavior | undefined = DesiredPropertiesBehavior.RemoveKey,
+  TDefault extends boolean = false,
+>(desiredProperties: T, behavior?: TBehavior, defaultValue: TDefault = false as TDefault): CompleteDesiredProperties<T, TBehavior, TDefault> {
   return {
     activity: {
       name: defaultValue,
@@ -1312,7 +1323,7 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       emojiName: defaultValue,
       ...desiredProperties.welcomeScreenChannel,
     },
-  } satisfies TransformersDesiredProperties as CompleteDesiredProperties<T, TDefault>;
+  } satisfies BaseTransformersDesiredProperties as CompleteDesiredProperties<T, TBehavior, TDefault>;
 }
 
 /**
@@ -1418,10 +1429,9 @@ export type GetErrorWhenUndesired<
   Key extends keyof T,
   T,
   TProps extends TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior,
   // This generic value is used as an alias
   TIsDesired = IsKeyDesired<Key, TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies'], TProps[TransformerKey<T>]>,
-> = TIsDesired extends true ? TransformProperty<T[Key], TProps, TBehavior> : TIsDesired;
+> = TIsDesired extends true ? TransformProperty<T[Key], TProps> : TIsDesired;
 
 /** @private This is subject to breaking changes without notices */
 export type IsObject<T> = T extends object ? (T extends Function ? false : true) : false;
@@ -1439,33 +1449,33 @@ export type IsObject<T> = T extends object ? (T extends Function ? false : true)
 /**
  * Transform a generic object properties based on the desired properties and behavior for other transformer objects in the object.
  */
-export type TransformProperty<T, TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> =
+export type TransformProperty<T, TProps extends TransformersDesiredProperties> =
   T extends Array<infer U> // is it an array?
     ? // Yes, apply the desired props
-      TransformProperty<U, TProps, TBehavior>[]
+      TransformProperty<U, TProps>[]
     : // No, is it a collection?
       T extends Collection<infer U, infer UObj>
       ? // Yes, check for nested proprieties
-        Collection<U, TransformProperty<UObj, TProps, TBehavior>>
+        Collection<U, TransformProperty<UObj, TProps>>
       : // No, is it a Bot?
         T extends Bot
         ? // Yes, return a bot with the correct set of props & behavior
           Bot extends T
-          ? Bot<TProps, TBehavior>
+          ? Bot<TProps>
           : // It has more properties than the bot, keep them
-            Bot<TProps, TBehavior> & Omit<T, keyof Bot>
+            Bot<TProps> & Omit<T, keyof Bot>
         : // No, is it an async function?
           T extends (...args: infer P) => Promise<infer R>
           ? // Yes, we need to ensure we transform the return type as well
-            (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
+            (...args: P) => Promise<TransformProperty<R, TProps>>
           : // No, is it a transformed object?
             Required<T> extends { [TransformerSymbol]: keyof TransformersObjects }
             ? // Yes, apply the desired props
-              SetupDesiredProps<T, TProps, TBehavior>
+              SetupDesiredProps<T, TProps>
             : // No, is it an object?
               IsObject<T> extends true
               ? // Yes, we need to ensure we transform the nested properties as well
-                { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
+                { [K in keyof T]: TransformProperty<T[K], TProps> }
               : // No, this is a normal value such as string / bigint / number
                 T;
 
@@ -1475,31 +1485,49 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
  * @remarks
  * If the object is not a transformed object that supports desired properties this function behaves the same as TransformProperty on the entire object.
  */
-export type SetupDesiredProps<
-  T,
-  TProps extends TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
-> = {
+export type SetupDesiredProps<T, TProps extends TransformersDesiredProperties> = {
   // The name of the transformer is always removed, as the objects do not have it
-  // When the behavior is to remove the key we use the RemoveKeyIfUndesired type helper else return the Key as is
+  // Only treat ChangeType as ChangeType; RemoveKey and wider unions (including the base TransformersDesiredProperties) default to RemoveKey
   [Key in keyof T as Key extends typeof TransformerSymbol
     ? never
-    : TBehavior extends DesiredPropertiesBehavior.RemoveKey
-      ? RemoveKeyIfUndesired<Key, T, TProps>
-      : Key]: // When the behavior is to change the type we use the GetErrorWhenUndesired type helper else apply the desired props to the key and return
-  TBehavior extends DesiredPropertiesBehavior.ChangeType
-    ? GetErrorWhenUndesired<Key, T, TProps, TBehavior>
-    : TransformProperty<T[Key], TProps, TBehavior>;
+    : TProps[typeof BehaviorSymbol] extends DesiredPropertiesBehavior.ChangeType
+      ? Key
+      : RemoveKeyIfUndesired<Key, T, TProps>]: TProps[typeof BehaviorSymbol] extends DesiredPropertiesBehavior.ChangeType
+    ? GetErrorWhenUndesired<Key, T, TProps>
+    : TransformProperty<T[Key], TProps>;
+};
+
+/** @private This is subject to breaking changes without notice. */
+export type BaseTransformersDesiredProperties = {
+  [Key in keyof TransformersObjects]: DesiredPropertiesMapper<TransformersObjects[Key]>;
 };
 
 /**
  * The desired properties for each transformer object.
  */
-export type TransformersDesiredProperties = {
-  [Key in keyof TransformersObjects]: DesiredPropertiesMapper<TransformersObjects[Key]>;
+export type TransformersDesiredProperties = BaseTransformersDesiredProperties & {
+  /**
+   * The behavior to use when resolving an undesired property.
+   *
+   * @remarks
+   * This property only exists in TypeScript. It is not included in the runtime object returned by {@link createDesiredPropertiesObject}.
+   *
+   * @default DesiredPropertiesBehavior.RemoveKey
+   */
+  [BehaviorSymbol]: DesiredPropertiesBehavior;
 };
 
 /** @private This is subject to breaking changes without notices */
-export type CompleteDesiredProperties<T extends RecursivePartial<TransformersDesiredProperties>, TTDefault extends boolean = false> = {
-  [K in keyof TransformersDesiredProperties]: Complete<Partial<TransformersDesiredProperties[K]> & T[K], TTDefault>;
+export type CompleteDesiredProperties<
+  T extends RecursivePartial<BaseTransformersDesiredProperties>,
+  TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
+  TTDefault extends boolean = false,
+> = {
+  [K in keyof BaseTransformersDesiredProperties]: Complete<Partial<BaseTransformersDesiredProperties[K]> & T[K], TTDefault>;
+} & {
+  [BehaviorSymbol]: [TBehavior] extends [DesiredPropertiesBehavior]
+    ? TBehavior
+    : T extends { [BehaviorSymbol]: infer B extends DesiredPropertiesBehavior }
+      ? B
+      : DesiredPropertiesBehavior.RemoveKey;
 };

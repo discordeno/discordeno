@@ -1,12 +1,11 @@
 import type { DiscordAutoModerationRule, DiscordAutoModerationRuleTriggerMetadata } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { AutoModerationRule, AutoModerationRuleTriggerMetadata } from './types.js';
 
 export function transformAutoModerationRule(bot: Bot, payload: Partial<DiscordAutoModerationRule>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.autoModerationRule;
-  const autoModerationRule = {} as SetupDesiredProps<AutoModerationRule, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const autoModerationRule = {} as TransformerDraft<AutoModerationRule>;
 
   if (props.name && payload.name) autoModerationRule.name = payload.name;
   if (props.eventType && payload.event_type !== undefined) autoModerationRule.eventType = payload.event_type;
@@ -34,7 +33,7 @@ export function transformAutoModerationRuleTriggerMetadata(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.autoModerationRuleTriggerMetadata;
-  const triggerMetadata = {} as SetupDesiredProps<AutoModerationRuleTriggerMetadata, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const triggerMetadata = {} as TransformerDraft<AutoModerationRuleTriggerMetadata>;
 
   if (props.keywordFilter && payload.keyword_filter) triggerMetadata.keywordFilter = payload.keyword_filter;
   if (props.regexPatterns && payload.regex_patterns) triggerMetadata.regexPatterns = payload.regex_patterns;

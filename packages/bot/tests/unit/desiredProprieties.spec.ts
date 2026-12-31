@@ -17,7 +17,7 @@ describe('desired properties', () => {
   });
 
   it('can change default', () => {
-    const desired = createDesiredPropertiesObject({}, true);
+    const desired = createDesiredPropertiesObject({}, undefined, true);
 
     expect(desired.channel.id).to.be.equal(true);
   });

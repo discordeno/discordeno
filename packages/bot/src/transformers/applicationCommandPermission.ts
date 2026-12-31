@@ -1,7 +1,6 @@
 import type { DiscordApplicationCommandPermissions, DiscordGuildApplicationCommandPermissions } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { ApplicationCommandPermissions, GuildApplicationCommandPermissions } from './types.js';
 
 export function transformGuildApplicationCommandPermissions(
@@ -10,11 +9,7 @@ export function transformGuildApplicationCommandPermissions(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.guildApplicationCommandPermissions;
-  const guildApplicationCommandPermissions = {} as SetupDesiredProps<
-    GuildApplicationCommandPermissions,
-    TransformersDesiredProperties,
-    DesiredPropertiesBehavior
-  >;
+  const guildApplicationCommandPermissions = {} as TransformerDraft<GuildApplicationCommandPermissions>;
 
   if (props.id && payload.id) guildApplicationCommandPermissions.id = bot.transformers.snowflake(payload.id);
   if (props.applicationId && payload.application_id)
@@ -34,11 +29,7 @@ export function transformApplicationCommandPermissions(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.applicationCommandPermissions;
-  const applicationCommandPermissions = {} as SetupDesiredProps<
-    ApplicationCommandPermissions,
-    TransformersDesiredProperties,
-    DesiredPropertiesBehavior
-  >;
+  const applicationCommandPermissions = {} as TransformerDraft<ApplicationCommandPermissions>;
 
   if (props.id && payload.id) applicationCommandPermissions.id = bot.transformers.snowflake(payload.id);
   if (props.type && payload.type !== undefined) applicationCommandPermissions.type = payload.type;

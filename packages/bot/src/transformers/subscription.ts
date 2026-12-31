@@ -1,12 +1,11 @@
 import type { DiscordSubscription } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Subscription } from './types.js';
 
 export function transformSubscription(bot: Bot, payload: Partial<DiscordSubscription>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.subscription;
-  const subscription = {} as SetupDesiredProps<Subscription, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const subscription = {} as TransformerDraft<Subscription>;
 
   if (props.id && payload.id) subscription.id = bot.transformers.snowflake(payload.id);
   if (props.userId && payload.user_id) subscription.userId = bot.transformers.snowflake(payload.user_id);

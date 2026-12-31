@@ -1,11 +1,5 @@
 import { ApplicationCommandOptionTypes } from '@discordeno/types';
-import type {
-  CompleteDesiredProperties,
-  DesiredPropertiesBehavior,
-  SetupDesiredProps,
-  TransformerSymbol,
-  TransformersDesiredProperties,
-} from './desiredProperties.js';
+import type { CompleteDesiredProperties, SetupDesiredProps, TransformerSymbol, TransformersDesiredProperties } from './desiredProperties.js';
 import type { Attachment, Channel, Interaction, InteractionDataOption, Member, Role, User } from './transformers/types.js';
 
 type CommandOptionsParserRequiredProps = {
@@ -34,7 +28,6 @@ type CommandOptionsParserRequiredProps = {
  * @param interaction - The interaction object containing the options to be parsed.
  * @param options - The options of the interaction to be parsed. If not provided, the function will use the options from the interaction object.
  * @typeParam TProps - The desired properties to be applied to the parsed options. This should mostly be inferred by the interaction object!
- * @typeParam TBehavior - The behavior of the desired properties. This should mostly be inferred by the interaction object!
  * @returns The parsed options of the interaction as a nested object structure, with keys corresponding to the option names and values corresponding to the option values or nested objects for subcommands.
  *
  * @remarks
@@ -59,86 +52,74 @@ type CommandOptionsParserRequiredProps = {
  * const parsedOptions = commandOptionsParser(interaction);
  * ```
  */
-export function commandOptionsParser<
-  TProps extends TransformersDesiredProperties & CommandOptionsParserRequiredProps,
-  TBehavior extends DesiredPropertiesBehavior,
->(
-  interaction: SetupDesiredProps<Interaction, TProps, TBehavior>,
-  options?: SetupDesiredProps<InteractionDataOption, TProps, TBehavior>[],
-): ParsedInteractionOption<TProps, TBehavior> {
+export function commandOptionsParser<TProps extends TransformersDesiredProperties & CommandOptionsParserRequiredProps>(
+  interaction: SetupDesiredProps<Interaction, TProps>,
+  options?: SetupDesiredProps<InteractionDataOption, TProps>[],
+): ParsedInteractionOption<TProps> {
   // These type get aliases as being fairly long they make the code hard to read.
-  type InteractionType = SetupDesiredProps<
-    Interaction,
-    CompleteDesiredProperties<CommandOptionsParserRequiredProps>,
-    DesiredPropertiesBehavior.RemoveKey
-  >;
-  type InteractionOptionType = SetupDesiredProps<
-    InteractionDataOption,
-    CompleteDesiredProperties<CommandOptionsParserRequiredProps>,
-    DesiredPropertiesBehavior.RemoveKey
-  >;
+  type InteractionType = SetupDesiredProps<Interaction, CompleteDesiredProperties<CommandOptionsParserRequiredProps>>;
+  type InteractionOptionType = SetupDesiredProps<InteractionDataOption, CompleteDesiredProperties<CommandOptionsParserRequiredProps>>;
 
   // This is required as typescript can't figure out the properties of these objects
   const _interaction = interaction as InteractionType;
   const _options = options ? (options as InteractionOptionType[]) : (_interaction.data?.options ?? []);
 
   if (!_interaction.data) return {};
-
-  const args: ParsedInteractionOption<TProps, TBehavior> = {};
+  const args: ParsedInteractionOption<TProps> = {};
 
   for (const option of _options) {
     switch (option.type) {
       case ApplicationCommandOptionTypes.SubCommandGroup:
       case ApplicationCommandOptionTypes.SubCommand:
-        args[option.name] = commandOptionsParser(_interaction, option.options ?? []) as InteractionResolvedData<TProps, TBehavior>;
+        args[option.name] = commandOptionsParser(_interaction, option.options ?? []) as InteractionResolvedData<TProps>;
         break;
       case ApplicationCommandOptionTypes.Channel:
-        args[option.name] = _interaction.data.resolved?.channels?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>;
+        args[option.name] = _interaction.data.resolved?.channels?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>;
         break;
       case ApplicationCommandOptionTypes.Role:
-        args[option.name] = _interaction.data.resolved?.roles?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>;
+        args[option.name] = _interaction.data.resolved?.roles?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>;
         break;
       case ApplicationCommandOptionTypes.User:
         args[option.name] = {
-          user: _interaction.data.resolved?.users?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>,
-          member: _interaction.data.resolved?.members?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>,
+          user: _interaction.data.resolved?.users?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>,
+          member: _interaction.data.resolved?.members?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>,
         };
         break;
       case ApplicationCommandOptionTypes.Attachment:
-        args[option.name] = _interaction.data.resolved?.attachments?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>;
+        args[option.name] = _interaction.data.resolved?.attachments?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>;
         break;
       case ApplicationCommandOptionTypes.Mentionable:
         // Mentionable are roles or users
-        args[option.name] = (_interaction.data.resolved?.roles?.get(BigInt(option.value!)) as ParsedInteractionOption<TProps, TBehavior>[string]) ?? {
-          user: _interaction.data.resolved?.users?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>,
-          member: _interaction.data.resolved?.members?.get(BigInt(option.value!)) as InteractionResolvedData<TProps, TBehavior>,
+        args[option.name] = (_interaction.data.resolved?.roles?.get(BigInt(option.value!)) as ParsedInteractionOption<TProps>[string]) ?? {
+          user: _interaction.data.resolved?.users?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>,
+          member: _interaction.data.resolved?.members?.get(BigInt(option.value!)) as InteractionResolvedData<TProps>,
         };
         break;
       default:
-        args[option.name] = option.value as InteractionResolvedData<TProps, TBehavior>;
+        args[option.name] = option.value as InteractionResolvedData<TProps>;
     }
   }
 
   return args;
 }
 
-export interface ParsedInteractionOption<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> {
-  [key: string]: InteractionResolvedData<TProps, TBehavior>;
+export interface ParsedInteractionOption<TProps extends TransformersDesiredProperties> {
+  [key: string]: InteractionResolvedData<TProps>;
 }
 
-export type InteractionResolvedData<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> =
+export type InteractionResolvedData<TProps extends TransformersDesiredProperties> =
   | string
   | number
   | boolean
-  | InteractionResolvedDataUser<TProps, TBehavior>
-  | InteractionResolvedDataChannel<TProps, TBehavior>
-  | SetupDesiredProps<Role, TProps, TBehavior>
-  | SetupDesiredProps<Attachment, TProps, TBehavior>
-  | ParsedInteractionOption<TProps, TBehavior>;
+  | InteractionResolvedDataUser<TProps>
+  | InteractionResolvedDataChannel<TProps>
+  | SetupDesiredProps<Role, TProps>
+  | SetupDesiredProps<Attachment, TProps>
+  | ParsedInteractionOption<TProps>;
 
-export interface InteractionResolvedDataUser<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> {
-  user: SetupDesiredProps<User, TProps, TBehavior>;
-  member?: InteractionResolvedDataMember<TProps, TBehavior>;
+export interface InteractionResolvedDataUser<TProps extends TransformersDesiredProperties> {
+  user: SetupDesiredProps<User, TProps>;
+  member?: InteractionResolvedDataMember<TProps>;
 }
 
 /** @private This is subject to breaking changes without notice. */
@@ -159,13 +140,13 @@ export type InteractionResolvedDataChannelKeys =
   | 'threadMetadata'
   | typeof TransformerSymbol;
 
-export type InteractionResolvedDataChannel<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Pick<
-  SetupDesiredProps<Channel, TProps, TBehavior>,
-  Extract<keyof SetupDesiredProps<Channel, TProps, TBehavior>, InteractionResolvedDataChannelKeys>
+export type InteractionResolvedDataChannel<TProps extends TransformersDesiredProperties> = Pick<
+  SetupDesiredProps<Channel, TProps>,
+  Extract<keyof SetupDesiredProps<Channel, TProps>, InteractionResolvedDataChannelKeys>
 >;
 
-export type InteractionResolvedDataMember<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = Omit<
-  SetupDesiredProps<Member, TProps, TBehavior>,
+export type InteractionResolvedDataMember<TProps extends TransformersDesiredProperties> = Omit<
+  SetupDesiredProps<Member, TProps>,
   'user' | 'deaf' | 'mute'
 >;
 

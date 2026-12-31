@@ -1,13 +1,12 @@
 import type { DiscordTeam, DiscordTeamMember } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Team, TeamMember } from './types.js';
 
 export function transformTeam(bot: Bot, payload: Partial<DiscordTeam>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.team;
-  const team = {} as SetupDesiredProps<Team, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const team = {} as TransformerDraft<Team>;
 
   if (props.id && payload.id !== undefined) team.id = bot.transformers.snowflake(payload.id);
   if (props.name && payload.name !== undefined) team.name = payload.name;
@@ -22,7 +21,7 @@ export function transformTeam(bot: Bot, payload: Partial<DiscordTeam>, extra?: {
 
 export function transformTeamMember(bot: Bot, payload: Partial<DiscordTeamMember>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.teamMember;
-  const teamMember = {} as SetupDesiredProps<TeamMember, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const teamMember = {} as TransformerDraft<TeamMember>;
 
   if (props.membershipState && payload.membership_state !== undefined) teamMember.membershipState = payload.membership_state;
   if (props.teamId && payload.team_id !== undefined) teamMember.teamId = bot.transformers.snowflake(payload.team_id);

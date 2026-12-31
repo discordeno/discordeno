@@ -1,7 +1,6 @@
 import type { DiscordDefaultReactionEmoji, DiscordEmoji } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { EmojiToggles } from './toggles/emoji.js';
 import type { DefaultReactionEmoji, Emoji } from './types.js';
 
@@ -25,7 +24,7 @@ export const baseEmoji: Emoji = {
 
 export function transformEmoji(bot: Bot, payload: Partial<DiscordEmoji>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.emoji;
-  const emoji = Object.create(baseEmoji) as SetupDesiredProps<Emoji, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const emoji = Object.create(baseEmoji) as TransformerDraft<Emoji>;
 
   if (props.id && payload.id) emoji.id = bot.transformers.snowflake(payload.id);
   if (props.name && payload.name) emoji.name = payload.name;
@@ -41,7 +40,7 @@ export function transformEmoji(bot: Bot, payload: Partial<DiscordEmoji>, extra?:
 
 export function transformDefaultReactionEmoji(bot: Bot, payload: Partial<DiscordDefaultReactionEmoji>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.defaultReactionEmoji;
-  const defaultReactionEmoji = {} as SetupDesiredProps<DefaultReactionEmoji, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const defaultReactionEmoji = {} as TransformerDraft<DefaultReactionEmoji>;
 
   if (props.emojiId && payload.emoji_id) defaultReactionEmoji.emojiId = bot.transformers.snowflake(payload.emoji_id);
   if (props.emojiName && payload.emoji_name) defaultReactionEmoji.emojiName = payload.emoji_name;

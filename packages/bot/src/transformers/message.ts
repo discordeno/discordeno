@@ -14,8 +14,7 @@ import {
 } from '@discordeno/types';
 import { snowflakeToTimestamp } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type {
   Message,
@@ -151,7 +150,7 @@ export function transformMessage(bot: Bot, payload: Partial<DiscordMessage>, ext
   const guildId = payload.guild_id ? bot.transformers.snowflake(payload.guild_id) : undefined;
   const userId = payload.author?.id ? bot.transformers.snowflake(payload.author.id) : undefined;
 
-  const message: SetupDesiredProps<Message, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseMessage);
+  const message: TransformerDraft<Message> = Object.create(baseMessage);
   message.bitfield = new ToggleBitfield();
   message.flags = new ToggleBitfield(payload.flags);
 
@@ -235,7 +234,7 @@ export function transformMessageInteraction(
   extra?: { partial?: boolean; guildId?: BigString; userId?: BigString },
 ) {
   const props = bot.transformers.desiredProperties.messageInteraction;
-  const interaction = {} as SetupDesiredProps<MessageInteraction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const interaction = {} as TransformerDraft<MessageInteraction>;
 
   if (props.id && payload.id) interaction.id = bot.transformers.snowflake(payload.id);
   if (props.member && payload.member)
@@ -253,7 +252,7 @@ export function transformMessageInteraction(
 
 export function transformMessageReference(bot: Bot, payload: Partial<DiscordMessageReference>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.messageReference;
-  const reference = {} as SetupDesiredProps<MessageReference, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const reference = {} as TransformerDraft<MessageReference>;
 
   if (props.channelId && payload.channel_id) reference.channelId = bot.transformers.snowflake(payload.channel_id);
   if (props.guildId && payload.guild_id) reference.guildId = bot.transformers.snowflake(payload.guild_id);
@@ -268,7 +267,7 @@ export function transformMessageReference(bot: Bot, payload: Partial<DiscordMess
 
 export function transformMessagePin(bot: Bot, payload: Partial<DiscordMessagePin>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.messagePin;
-  const messagePin = {} as SetupDesiredProps<MessagePin, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const messagePin = {} as TransformerDraft<MessagePin>;
 
   if (props.pinnedAt && payload.pinned_at) messagePin.pinnedAt = Date.parse(payload.pinned_at);
   if (props.message && payload.message) messagePin.message = bot.transformers.message(bot, payload.message, { shardId: extra?.shardId });
@@ -281,10 +280,10 @@ export function transformMessagePin(bot: Bot, payload: Partial<DiscordMessagePin
 
 export function transformMessageSnapshot(bot: Bot, payload: Partial<DiscordMessageSnapshot>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.messageSnapshot;
-  const messageSnapshot = {} as SetupDesiredProps<MessageSnapshot, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const messageSnapshot = {} as TransformerDraft<MessageSnapshot>;
 
   if (props.message && payload.message)
-    messageSnapshot.message = bot.transformers.message(bot, payload.message, { shardId: extra?.shardId, partial: true }) as Message;
+    messageSnapshot.message = bot.transformers.message(bot, payload.message, { shardId: extra?.shardId, partial: true });
 
   return callCustomizer('messageSnapshot', bot, payload, messageSnapshot, {
     shardId: extra?.shardId,
@@ -294,7 +293,7 @@ export function transformMessageSnapshot(bot: Bot, payload: Partial<DiscordMessa
 
 export function transformMessageInteractionMetadata(bot: Bot, payload: Partial<DiscordMessageInteractionMetadata>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.messageInteractionMetadata;
-  const metadata = {} as SetupDesiredProps<MessageInteractionMetadata, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const metadata = {} as TransformerDraft<MessageInteractionMetadata>;
 
   if (props.id && payload.id !== undefined) metadata.id = bot.transformers.snowflake(payload.id);
   if (props.authorizingIntegrationOwners && payload.authorizing_integration_owners) {
@@ -334,7 +333,7 @@ export function transformMessageInteractionMetadata(bot: Bot, payload: Partial<D
 }
 
 export function transformMessageCall(bot: Bot, payload: Partial<DiscordMessageCall>, extra?: { partial?: boolean }) {
-  const call = {} as SetupDesiredProps<MessageCall, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const call = {} as TransformerDraft<MessageCall>;
   const props = bot.transformers.desiredProperties.messageCall;
 
   if (props.participants && payload.participants) call.participants = payload.participants.map((x) => bot.transformers.snowflake(x));
@@ -347,7 +346,7 @@ export function transformMessageCall(bot: Bot, payload: Partial<DiscordMessageCa
 
 export function transformSharedClientTheme(bot: Bot, payload: Partial<DiscordSharedClientTheme>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.sharedClientTheme;
-  const theme = {} as SetupDesiredProps<SharedClientTheme, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const theme = {} as TransformerDraft<SharedClientTheme>;
 
   if (props.colors && payload.colors) theme.colors = payload.colors;
   if (props.baseMix && payload.base_mix !== undefined) theme.baseMix = payload.base_mix;
@@ -361,7 +360,7 @@ export function transformSharedClientTheme(bot: Bot, payload: Partial<DiscordSha
 
 export function transformMessageActivity(bot: Bot, payload: Partial<DiscordMessageActivity>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.messageActivity;
-  const activity = {} as SetupDesiredProps<MessageActivity, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activity = {} as TransformerDraft<MessageActivity>;
 
   if (props.type && payload.type !== undefined) activity.type = payload.type;
   if (props.partyId && payload.party_id) activity.partyId = payload.party_id;

@@ -1,8 +1,7 @@
 import type { DiscordCollectibles, DiscordNameplate, DiscordUser, DiscordUserPrimaryGuild } from '@discordeno/types';
 import { avatarUrl, defaultAvatarUrl, displayAvatarUrl, iconHashToBigInt, snowflakeToTimestamp } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import { UserToggles } from './toggles/user.js';
 import type { Collectibles, Nameplate, User, UserPrimaryGuild } from './types.js';
@@ -46,7 +45,7 @@ export const baseUser: User = {
 };
 
 export function transformUser(bot: Bot, payload: Partial<DiscordUser>, extra?: { partial?: boolean }) {
-  const user: SetupDesiredProps<User, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseUser);
+  const user: TransformerDraft<User> = Object.create(baseUser);
   const props = bot.transformers.desiredProperties.user;
 
   if (props.toggles) user.toggles = new UserToggles(payload);
@@ -73,7 +72,7 @@ export function transformUser(bot: Bot, payload: Partial<DiscordUser>, extra?: {
 }
 
 export function transformCollectibles(bot: Bot, payload: Partial<DiscordCollectibles>, extra?: { partial?: boolean }) {
-  const collectibles = {} as SetupDesiredProps<Collectibles, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const collectibles = {} as TransformerDraft<Collectibles>;
   const props = bot.transformers.desiredProperties.collectibles;
 
   if (props.nameplate && payload.nameplate) collectibles.nameplate = bot.transformers.nameplate(bot, payload.nameplate);
@@ -84,7 +83,7 @@ export function transformCollectibles(bot: Bot, payload: Partial<DiscordCollecti
 }
 
 export function transformNameplate(bot: Bot, payload: Partial<DiscordNameplate>, extra?: { partial?: boolean }) {
-  const nameplate = {} as SetupDesiredProps<Nameplate, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const nameplate = {} as TransformerDraft<Nameplate>;
   const props = bot.transformers.desiredProperties.nameplate;
 
   if (props.skuId && payload.sku_id) nameplate.skuId = bot.transformers.snowflake(payload.sku_id);
@@ -98,7 +97,7 @@ export function transformNameplate(bot: Bot, payload: Partial<DiscordNameplate>,
 }
 
 export function transformUserPrimaryGuild(bot: Bot, payload: Partial<DiscordUserPrimaryGuild>, extra?: { partial?: boolean }) {
-  const userPrimaryGuild = {} as SetupDesiredProps<UserPrimaryGuild, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const userPrimaryGuild = {} as TransformerDraft<UserPrimaryGuild>;
   const props = bot.transformers.desiredProperties.userPrimaryGuild;
 
   if (props.identityGuildId && payload.identity_guild_id) userPrimaryGuild.identityGuildId = bot.transformers.snowflake(payload.identity_guild_id);

@@ -1,8 +1,7 @@
 import type { BigString, DiscordMember } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { MemberToggles } from './toggles/member.js';
 import { Permissions } from './toggles/Permissions.js';
 import type { Member } from './types.js';
@@ -38,7 +37,7 @@ export const baseMember: Member = {
 };
 
 export function transformMember(bot: Bot, payload: Partial<DiscordMember>, extra?: { guildId?: BigString; userId?: BigString; partial?: boolean }) {
-  const member: SetupDesiredProps<Member, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseMember);
+  const member: TransformerDraft<Member> = Object.create(baseMember);
   const props = bot.transformers.desiredProperties.member;
 
   if (props.id && extra?.userId) member.id = typeof extra.userId === 'string' ? bot.transformers.snowflake(extra.userId) : extra.userId;

@@ -125,7 +125,7 @@ import type {
 } from '@discordeno/types';
 import { camelize } from '@discordeno/utils';
 import type { Bot } from './bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from './desiredProperties.js';
+import type { SetupDesiredProps, TransformersDesiredProperties } from './desiredProperties.js';
 import type { ThreadMemberTransformerExtra } from './transformers/threadMember.js';
 import { Permissions } from './transformers/toggles/Permissions.js';
 import type {
@@ -169,9 +169,7 @@ import type {
   WelcomeScreen,
 } from './transformers/types.js';
 
-export function createBotHelpers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior>(
-  bot: Bot<TProps, TBehavior>,
-): BotHelpers<TProps, TBehavior> {
+export function createBotHelpers<TProps extends TransformersDesiredProperties>(bot: Bot<TProps>): BotHelpers<TProps> {
   return {
     createAutomodRule: async (guildId, options, reason) => {
       return bot.transformers.autoModerationRule(bot, await bot.rest.snake.createAutomodRule(guildId, options, reason));
@@ -956,144 +954,109 @@ export function createBotHelpers<TProps extends TransformersDesiredProperties, T
       await bot.rest.snake.deleteApplicationIdentity(userId, applicationId, providerType, providerIssuedUserId, options);
     },
     // The satisfies with the record is used to ensure that all Restendpoints have a matching helper. It can't be done in BotHelpers itself as types don't support that.
-  } satisfies BotHelpers<TProps, TBehavior> satisfies Record<keyof RestEndpoints, unknown>;
+  } satisfies BotHelpers<TProps> satisfies Record<keyof RestEndpoints, unknown>;
 }
 
-export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
+export type BotHelpers<TProps extends TransformersDesiredProperties> = {
   createAutomodRule: (
     guildId: BigString,
     options: CreateAutoModerationRuleOptions,
     reason?: string,
-  ) => Promise<SetupDesiredProps<AutoModerationRule, TProps, TBehavior>>;
-  createChannel: (guildId: BigString, options: CreateGuildChannel, reason?: string) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
-  createEmoji: (guildId: BigString, options: CreateGuildEmoji, reason?: string) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  createApplicationEmoji: (options: CreateApplicationEmoji) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  createForumThread: (
-    channelId: BigString,
-    options: CreateForumPostWithMessage,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<AutoModerationRule, TProps>>;
+  createChannel: (guildId: BigString, options: CreateGuildChannel, reason?: string) => Promise<SetupDesiredProps<Channel, TProps>>;
+  createEmoji: (guildId: BigString, options: CreateGuildEmoji, reason?: string) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  createApplicationEmoji: (options: CreateApplicationEmoji) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  createForumThread: (channelId: BigString, options: CreateForumPostWithMessage, reason?: string) => Promise<SetupDesiredProps<Channel, TProps>>;
   createGlobalApplicationCommand: (
     command: CreateApplicationCommand,
     options?: CreateGlobalApplicationCommandOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
   createGuildApplicationCommand: (
     command: CreateApplicationCommand,
     guildId: BigString,
     options?: CreateGuildApplicationCommandOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
-  createGuildSticker: (
-    guildId: BigString,
-    options: CreateGuildStickerOptions,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<Sticker, TProps, TBehavior>>;
-  createGuildTemplate: (guildId: BigString, options: CreateTemplate) => Promise<SetupDesiredProps<Template, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
+  createGuildSticker: (guildId: BigString, options: CreateGuildStickerOptions, reason?: string) => Promise<SetupDesiredProps<Sticker, TProps>>;
+  createGuildTemplate: (guildId: BigString, options: CreateTemplate) => Promise<SetupDesiredProps<Template, TProps>>;
   createInvite: (channelId: BigString, options?: CreateChannelInvite, reason?: string) => Promise<Camelize<DiscordInvite>>;
   getGuildRoleMemberCounts: (guildId: BigString) => Promise<Record<string, number>>;
-  createRole: (guildId: BigString, options: CreateGuildRole, reason?: string) => Promise<SetupDesiredProps<Role, TProps, TBehavior>>;
-  createScheduledEvent: (
-    guildId: BigString,
-    options: CreateScheduledEvent,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<ScheduledEvent, TProps, TBehavior>>;
-  createStageInstance: (options: CreateStageInstance, reason?: string) => Promise<SetupDesiredProps<StageInstance, TProps, TBehavior>>;
-  createWebhook: (channelId: BigString, options: CreateWebhook, reason?: string) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>>;
+  createRole: (guildId: BigString, options: CreateGuildRole, reason?: string) => Promise<SetupDesiredProps<Role, TProps>>;
+  createScheduledEvent: (guildId: BigString, options: CreateScheduledEvent, reason?: string) => Promise<SetupDesiredProps<ScheduledEvent, TProps>>;
+  createStageInstance: (options: CreateStageInstance, reason?: string) => Promise<SetupDesiredProps<StageInstance, TProps>>;
+  createWebhook: (channelId: BigString, options: CreateWebhook, reason?: string) => Promise<SetupDesiredProps<Webhook, TProps>>;
   editApplicationCommandPermissions: (
     guildId: BigString,
     commandId: BigString,
     bearerToken: string,
     options: Camelize<DiscordApplicationCommandPermissions>[],
-  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps>>;
   editAutomodRule: (
     guildId: BigString,
     ruleId: BigString,
     options: Partial<EditAutoModerationRuleOptions>,
     reason?: string,
-  ) => Promise<SetupDesiredProps<AutoModerationRule, TProps, TBehavior>>;
-  editBotProfile: (options: {
-    username?: string;
-    avatar?: string | null;
-    banner?: string | null;
-  }) => Promise<SetupDesiredProps<User, TProps, TBehavior>>;
-  editChannel: (channelId: BigString, options: ModifyChannel, reason?: string) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
-  editEmoji: (guildId: BigString, id: BigString, options: ModifyGuildEmoji, reason?: string) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  editApplicationEmoji: (id: BigString, options: ModifyApplicationEmoji) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  editFollowupMessage: (
-    token: string,
-    messageId: BigString,
-    options: InteractionCallbackData,
-  ) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  editGlobalApplicationCommand: (
-    commandId: BigString,
-    options: CreateApplicationCommand,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
-  editGuild: (guildId: BigString, options: ModifyGuild, reason?: string) => Promise<SetupDesiredProps<Guild, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<AutoModerationRule, TProps>>;
+  editBotProfile: (options: { username?: string; avatar?: string | null; banner?: string | null }) => Promise<SetupDesiredProps<User, TProps>>;
+  editChannel: (channelId: BigString, options: ModifyChannel, reason?: string) => Promise<SetupDesiredProps<Channel, TProps>>;
+  editEmoji: (guildId: BigString, id: BigString, options: ModifyGuildEmoji, reason?: string) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  editApplicationEmoji: (id: BigString, options: ModifyApplicationEmoji) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  editFollowupMessage: (token: string, messageId: BigString, options: InteractionCallbackData) => Promise<SetupDesiredProps<Message, TProps>>;
+  editGlobalApplicationCommand: (commandId: BigString, options: CreateApplicationCommand) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
+  editGuild: (guildId: BigString, options: ModifyGuild, reason?: string) => Promise<SetupDesiredProps<Guild, TProps>>;
   editGuildApplicationCommand: (
     commandId: BigString,
     guildId: BigString,
     options: CreateApplicationCommand,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
   editGuildSticker: (
     guildId: BigString,
     stickerId: BigString,
     options: AtLeastOne<EditGuildStickerOptions>,
     reason?: string,
-  ) => Promise<SetupDesiredProps<Sticker, TProps, TBehavior>>;
-  editGuildTemplate: (
-    guildId: BigString,
-    templateCode: string,
-    options: ModifyGuildTemplate,
-  ) => Promise<SetupDesiredProps<Template, TProps, TBehavior>>;
-  editMessage: (channelId: BigString, messageId: BigString, options: EditMessage) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  editOriginalInteractionResponse: (token: string, options: InteractionCallbackData) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  editRole: (guildId: BigString, roleId: BigString, options: EditGuildRole, reason?: string) => Promise<SetupDesiredProps<Role, TProps, TBehavior>>;
-  editRolePositions: (guildId: BigString, options: ModifyRolePositions[], reason?: string) => Promise<SetupDesiredProps<Role, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<Sticker, TProps>>;
+  editGuildTemplate: (guildId: BigString, templateCode: string, options: ModifyGuildTemplate) => Promise<SetupDesiredProps<Template, TProps>>;
+  editMessage: (channelId: BigString, messageId: BigString, options: EditMessage) => Promise<SetupDesiredProps<Message, TProps>>;
+  editOriginalInteractionResponse: (token: string, options: InteractionCallbackData) => Promise<SetupDesiredProps<Message, TProps>>;
+  editRole: (guildId: BigString, roleId: BigString, options: EditGuildRole, reason?: string) => Promise<SetupDesiredProps<Role, TProps>>;
+  editRolePositions: (guildId: BigString, options: ModifyRolePositions[], reason?: string) => Promise<SetupDesiredProps<Role, TProps>[]>;
   editScheduledEvent: (
     guildId: BigString,
     eventId: BigString,
     options: Partial<EditScheduledEvent>,
     reason?: string,
-  ) => Promise<SetupDesiredProps<ScheduledEvent, TProps, TBehavior>>;
-  editStageInstance: (channelId: BigString, topic: string, reason?: string) => Promise<SetupDesiredProps<StageInstance, TProps, TBehavior>>;
-  editWebhook: (webhookId: BigString, options: ModifyWebhook, reason?: string) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ScheduledEvent, TProps>>;
+  editStageInstance: (channelId: BigString, topic: string, reason?: string) => Promise<SetupDesiredProps<StageInstance, TProps>>;
+  editWebhook: (webhookId: BigString, options: ModifyWebhook, reason?: string) => Promise<SetupDesiredProps<Webhook, TProps>>;
   editWebhookMessage: (
     webhookId: BigString,
     token: string,
     messageId: BigString,
     options: EditWebhookMessageOptions,
-  ) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<Message, TProps>>;
   editWebhookWithToken: (
     webhookId: BigString,
     token: string,
     options: Omit<ModifyWebhook, 'channelId'>,
-  ) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>>;
-  editWelcomeScreen: (
-    guildId: BigString,
-    options: ModifyGuildWelcomeScreen,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<WelcomeScreen, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<Webhook, TProps>>;
+  editWelcomeScreen: (guildId: BigString, options: ModifyGuildWelcomeScreen, reason?: string) => Promise<SetupDesiredProps<WelcomeScreen, TProps>>;
   editWidgetSettings: (
     guildId: BigString,
     options: Camelize<DiscordGuildWidgetSettings>,
     reason?: string,
-  ) => Promise<SetupDesiredProps<GuildWidgetSettings, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<GuildWidgetSettings, TProps>>;
   editUserApplicationRoleConnection: (
     bearerToken: string,
     applicationId: BigString,
     options: Camelize<DiscordApplicationRoleConnection>,
   ) => Promise<Camelize<DiscordApplicationRoleConnection>>;
   deleteCurrentUserApplicationRoleConnection: (bearerToken: string, applicationId: BigString) => Promise<void>;
-  executeWebhook: (
-    webhookId: BigString,
-    token: string,
-    options: ExecuteWebhook,
-  ) => Promise<SetupDesiredProps<Message, TProps, TBehavior> | undefined>;
+  executeWebhook: (webhookId: BigString, token: string, options: ExecuteWebhook) => Promise<SetupDesiredProps<Message, TProps> | undefined>;
   followAnnouncement: (sourceChannelId: BigString, targetChannelId: BigString) => Promise<Camelize<DiscordFollowedChannel>>;
   getActiveThreads: (
     guildId: BigString,
-  ) => Promise<{ threads: SetupDesiredProps<Channel, TProps, TBehavior>[]; members: SetupDesiredProps<ThreadMember, TProps, TBehavior>[] }>;
-  getApplicationInfo: () => Promise<SetupDesiredProps<Application, TProps, TBehavior>>;
-  editApplicationInfo: (body: EditApplication) => Promise<SetupDesiredProps<Application, TProps, TBehavior>>;
+  ) => Promise<{ threads: SetupDesiredProps<Channel, TProps>[]; members: SetupDesiredProps<ThreadMember, TProps>[] }>;
+  getApplicationInfo: () => Promise<SetupDesiredProps<Application, TProps>>;
+  editApplicationInfo: (body: EditApplication) => Promise<SetupDesiredProps<Application, TProps>>;
   getCurrentAuthenticationInfo: (bearerToken: string) => Promise<Camelize<DiscordCurrentAuthorization>>;
   exchangeToken: (
     clientId: BigString,
@@ -1105,174 +1068,158 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
     guildId: BigString,
     commandId: BigString,
     options?: GetApplicationCommandPermissionOptions,
-  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps>>;
   getApplicationCommandPermissions: (
     guildId: BigString,
     options?: GetApplicationCommandPermissionOptions,
-  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<GuildApplicationCommandPermissions, TProps>[]>;
   getAuditLog: (guildId: BigString, options?: GetGuildAuditLog) => Promise<Camelize<DiscordAuditLog>>;
-  getAutomodRule: (guildId: BigString, ruleId: BigString) => Promise<SetupDesiredProps<AutoModerationRule, TProps, TBehavior>>;
-  getAutomodRules: (guildId: BigString) => Promise<SetupDesiredProps<AutoModerationRule, TProps, TBehavior>[]>;
-  getAvailableVoiceRegions: () => Promise<SetupDesiredProps<VoiceRegion, TProps, TBehavior>[]>;
+  getAutomodRule: (guildId: BigString, ruleId: BigString) => Promise<SetupDesiredProps<AutoModerationRule, TProps>>;
+  getAutomodRules: (guildId: BigString) => Promise<SetupDesiredProps<AutoModerationRule, TProps>[]>;
+  getAvailableVoiceRegions: () => Promise<SetupDesiredProps<VoiceRegion, TProps>[]>;
   getBan: (guildId: BigString, userId: BigString) => Promise<Camelize<DiscordBan>>;
   getBans: (guildId: BigString, options?: GetBans) => Promise<Camelize<DiscordBan>[]>;
-  getChannel: (channelId: BigString) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
-  getChannelInvites: (channelId: BigString) => Promise<SetupDesiredProps<Invite, TProps, TBehavior>[]>;
-  getChannels: (guildId: BigString) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>[]>;
-  getChannelWebhooks: (channelId: BigString) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>[]>;
-  getDmChannel: (userId: BigString) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
-  getGroupDmChannel: (options: CreateGroupDmOptions) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
-  getEmoji: (guildId: BigString, emojiId: BigString) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  getApplicationEmoji: (emojiId: BigString) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>>;
-  getEmojis: (guildId: BigString) => Promise<SetupDesiredProps<Emoji, TProps, TBehavior>[]>;
-  getApplicationEmojis: () => Promise<{ items: SetupDesiredProps<Emoji, TProps, TBehavior>[] }>;
-  getFollowupMessage: (token: string, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  getGatewayBot: () => Promise<SetupDesiredProps<GetGatewayBot, TProps, TBehavior>>;
-  getGlobalApplicationCommand: (commandId: BigString) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
-  getGlobalApplicationCommands: (
-    options?: GetGlobalApplicationCommandsOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>[]>;
-  getGuild: (guildId: BigString, options?: { counts?: boolean }) => Promise<SetupDesiredProps<Guild, TProps, TBehavior>>;
-  getGuilds: (bearerToken: string, options?: GetUserGuilds) => Promise<Partial<SetupDesiredProps<Guild, TProps, TBehavior>>[]>;
-  getGuildApplicationCommand: (commandId: BigString, guildId: BigString) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>>;
+  getChannel: (channelId: BigString) => Promise<SetupDesiredProps<Channel, TProps>>;
+  getChannelInvites: (channelId: BigString) => Promise<SetupDesiredProps<Invite, TProps>[]>;
+  getChannels: (guildId: BigString) => Promise<SetupDesiredProps<Channel, TProps>[]>;
+  getChannelWebhooks: (channelId: BigString) => Promise<SetupDesiredProps<Webhook, TProps>[]>;
+  getDmChannel: (userId: BigString) => Promise<SetupDesiredProps<Channel, TProps>>;
+  getGroupDmChannel: (options: CreateGroupDmOptions) => Promise<SetupDesiredProps<Channel, TProps>>;
+  getEmoji: (guildId: BigString, emojiId: BigString) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  getApplicationEmoji: (emojiId: BigString) => Promise<SetupDesiredProps<Emoji, TProps>>;
+  getEmojis: (guildId: BigString) => Promise<SetupDesiredProps<Emoji, TProps>[]>;
+  getApplicationEmojis: () => Promise<{ items: SetupDesiredProps<Emoji, TProps>[] }>;
+  getFollowupMessage: (token: string, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps>>;
+  getGatewayBot: () => Promise<SetupDesiredProps<GetGatewayBot, TProps>>;
+  getGlobalApplicationCommand: (commandId: BigString) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
+  getGlobalApplicationCommands: (options?: GetGlobalApplicationCommandsOptions) => Promise<SetupDesiredProps<ApplicationCommand, TProps>[]>;
+  getGuild: (guildId: BigString, options?: { counts?: boolean }) => Promise<SetupDesiredProps<Guild, TProps>>;
+  getGuilds: (bearerToken: string, options?: GetUserGuilds) => Promise<Partial<SetupDesiredProps<Guild, TProps>>[]>;
+  getGuildApplicationCommand: (commandId: BigString, guildId: BigString) => Promise<SetupDesiredProps<ApplicationCommand, TProps>>;
   getGuildApplicationCommands: (
     guildId: BigString,
     options?: GetGuildApplicationCommandsOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>[]>;
   getGuildPreview: (guildId: BigString) => Promise<Camelize<DiscordGuildPreview>>;
-  getGuildSticker: (guildId: BigString, stickerId: BigString) => Promise<SetupDesiredProps<Sticker, TProps, TBehavior>>;
-  getGuildStickers: (guildId: BigString) => Promise<SetupDesiredProps<Sticker, TProps, TBehavior>[]>;
-  getGuildTemplate: (templateCode: string) => Promise<SetupDesiredProps<Template, TProps, TBehavior>>;
-  getGuildTemplates: (guildId: BigString) => Promise<SetupDesiredProps<Template, TProps, TBehavior>[]>;
-  getGuildWebhooks: (guildId: BigString) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>[]>;
-  getIntegrations: (guildId: BigString) => Promise<SetupDesiredProps<Integration, TProps, TBehavior>[]>;
-  getInvite: (inviteCode: string, options?: GetInvite) => Promise<SetupDesiredProps<Invite, TProps, TBehavior>>;
-  getInvites: (guildId: BigString) => Promise<SetupDesiredProps<Invite, TProps, TBehavior>[]>;
-  getMessage: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  getMessages: (channelId: BigString, options?: GetMessagesOptions) => Promise<SetupDesiredProps<Message, TProps, TBehavior>[]>;
+  getGuildSticker: (guildId: BigString, stickerId: BigString) => Promise<SetupDesiredProps<Sticker, TProps>>;
+  getGuildStickers: (guildId: BigString) => Promise<SetupDesiredProps<Sticker, TProps>[]>;
+  getGuildTemplate: (templateCode: string) => Promise<SetupDesiredProps<Template, TProps>>;
+  getGuildTemplates: (guildId: BigString) => Promise<SetupDesiredProps<Template, TProps>[]>;
+  getGuildWebhooks: (guildId: BigString) => Promise<SetupDesiredProps<Webhook, TProps>[]>;
+  getIntegrations: (guildId: BigString) => Promise<SetupDesiredProps<Integration, TProps>[]>;
+  getInvite: (inviteCode: string, options?: GetInvite) => Promise<SetupDesiredProps<Invite, TProps>>;
+  getInvites: (guildId: BigString) => Promise<SetupDesiredProps<Invite, TProps>[]>;
+  getMessage: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps>>;
+  getMessages: (channelId: BigString, options?: GetMessagesOptions) => Promise<SetupDesiredProps<Message, TProps>[]>;
   searchGuildMessages: (
     guildId: BigString,
     options?: SearchGuildMessagesOptions,
   ) => Promise<
     | Camelize<DiscordSearchGuildMessagesIndexing>
     | (Omit<Camelize<DiscordSearchGuildMessages>, 'messages' | 'threads' | 'members'> & {
-        messages: SetupDesiredProps<Message, TProps, TBehavior>[][];
-        threads?: SetupDesiredProps<Channel, TProps, TBehavior>[];
-        members?: SetupDesiredProps<ThreadMember, TProps, TBehavior>[];
+        messages: SetupDesiredProps<Message, TProps>[][];
+        threads?: SetupDesiredProps<Channel, TProps>[];
+        members?: SetupDesiredProps<ThreadMember, TProps>[];
       })
   >;
-  getStickerPack: (stickerPackId: BigString) => Promise<SetupDesiredProps<StickerPack, TProps, TBehavior>>;
-  getStickerPacks: () => Promise<SetupDesiredProps<StickerPack, TProps, TBehavior>[]>;
-  getOriginalInteractionResponse: (token: string) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
+  getStickerPack: (stickerPackId: BigString) => Promise<SetupDesiredProps<StickerPack, TProps>>;
+  getStickerPacks: () => Promise<SetupDesiredProps<StickerPack, TProps>[]>;
+  getOriginalInteractionResponse: (token: string) => Promise<SetupDesiredProps<Message, TProps>>;
   getChannelPins: (
     channelId: BigString,
     options?: GetChannelPinsOptions,
-  ) => Promise<{ items: SetupDesiredProps<MessagePin, TProps, TBehavior>[]; hasMore: boolean }>;
+  ) => Promise<{ items: SetupDesiredProps<MessagePin, TProps>[]; hasMore: boolean }>;
   /** @deprecated Use {@link BotHelpers.getChannelPins} instead */
-  getPinnedMessages: (channelId: BigString) => Promise<SetupDesiredProps<Message, TProps, TBehavior>[]>;
+  getPinnedMessages: (channelId: BigString) => Promise<SetupDesiredProps<Message, TProps>[]>;
   getPrivateArchivedThreads: (channelId: BigString, options?: ListArchivedThreads) => Promise<Camelize<DiscordListArchivedThreads>>;
   getPrivateJoinedArchivedThreads: (channelId: BigString, options?: ListArchivedThreads) => Promise<Camelize<DiscordListArchivedThreads>>;
   getPruneCount: (guildId: BigString, options?: GetGuildPruneCountQuery) => Promise<Camelize<DiscordPrunedCount>>;
   getPublicArchivedThreads: (channelId: BigString, options?: ListArchivedThreads) => Promise<Camelize<DiscordListArchivedThreads>>;
-  getRoles: (guildId: BigString) => Promise<SetupDesiredProps<Role, TProps, TBehavior>[]>;
-  getRole: (guildId: BigString, roleId: BigString) => Promise<SetupDesiredProps<Role, TProps, TBehavior>>;
+  getRoles: (guildId: BigString) => Promise<SetupDesiredProps<Role, TProps>[]>;
+  getRole: (guildId: BigString, roleId: BigString) => Promise<SetupDesiredProps<Role, TProps>>;
   getScheduledEvent: (
     guildId: BigString,
     eventId: BigString,
     options?: { withUserCount?: boolean },
-  ) => Promise<SetupDesiredProps<ScheduledEvent, TProps, TBehavior>>;
-  getScheduledEvents: (guildId: BigString, options?: GetScheduledEvents) => Promise<SetupDesiredProps<ScheduledEvent, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<ScheduledEvent, TProps>>;
+  getScheduledEvents: (guildId: BigString, options?: GetScheduledEvents) => Promise<SetupDesiredProps<ScheduledEvent, TProps>[]>;
   getScheduledEventUsers: (
     guildId: BigString,
     eventId: BigString,
     options?: GetScheduledEventUsers,
-  ) => Promise<Array<{ user: SetupDesiredProps<User, TProps, TBehavior>; member?: SetupDesiredProps<Member, TProps, TBehavior> }>>;
-  getSessionInfo: () => Promise<SetupDesiredProps<GetGatewayBot, TProps, TBehavior>>;
-  getStageInstance: (channelId: BigString) => Promise<SetupDesiredProps<StageInstance, TProps, TBehavior>>;
-  getOwnVoiceState: (guildId: BigString) => Promise<SetupDesiredProps<VoiceState, TProps, TBehavior>>;
-  getUserVoiceState: (guildId: BigString, userId: BigString) => Promise<SetupDesiredProps<VoiceState, TProps, TBehavior>>;
-  getSticker: (stickerId: BigString) => Promise<SetupDesiredProps<Sticker, TProps, TBehavior>>;
+  ) => Promise<Array<{ user: SetupDesiredProps<User, TProps>; member?: SetupDesiredProps<Member, TProps> }>>;
+  getSessionInfo: () => Promise<SetupDesiredProps<GetGatewayBot, TProps>>;
+  getStageInstance: (channelId: BigString) => Promise<SetupDesiredProps<StageInstance, TProps>>;
+  getOwnVoiceState: (guildId: BigString) => Promise<SetupDesiredProps<VoiceState, TProps>>;
+  getUserVoiceState: (guildId: BigString, userId: BigString) => Promise<SetupDesiredProps<VoiceState, TProps>>;
+  getSticker: (stickerId: BigString) => Promise<SetupDesiredProps<Sticker, TProps>>;
   getThreadMember: (
     channelId: BigString,
     userId: BigString,
     options?: GetThreadMember,
     extra?: ThreadMemberTransformerExtra,
-  ) => Promise<SetupDesiredProps<ThreadMember, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ThreadMember, TProps>>;
   getThreadMembers: (
     channelId: BigString,
     options?: ListThreadMembers,
     extra?: ThreadMemberTransformerExtra,
-  ) => Promise<SetupDesiredProps<ThreadMember, TProps, TBehavior>[]>;
-  getReactions: (
-    channelId: BigString,
-    messageId: BigString,
-    reaction: string,
-    options?: GetReactions,
-  ) => Promise<SetupDesiredProps<User, TProps, TBehavior>[]>;
-  getUser: (id: BigString) => Promise<SetupDesiredProps<User, TProps, TBehavior>>;
-  getCurrentUser: (bearerToken: string) => Promise<SetupDesiredProps<User, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<ThreadMember, TProps>[]>;
+  getReactions: (channelId: BigString, messageId: BigString, reaction: string, options?: GetReactions) => Promise<SetupDesiredProps<User, TProps>[]>;
+  getUser: (id: BigString) => Promise<SetupDesiredProps<User, TProps>>;
+  getCurrentUser: (bearerToken: string) => Promise<SetupDesiredProps<User, TProps>>;
   getUserConnections: (bearerToken: string) => Promise<Camelize<DiscordConnection>[]>;
   getUserApplicationRoleConnection: (bearerToken: string, applicationId: BigString) => Promise<Camelize<DiscordApplicationRoleConnection>>;
   getVanityUrl: (guildId: BigString) => Promise<Camelize<DiscordVanityUrl>>;
-  getVoiceRegions: (guildId: BigString) => Promise<SetupDesiredProps<VoiceRegion, TProps, TBehavior>[]>;
-  getWebhook: (webhookId: BigString) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>>;
+  getVoiceRegions: (guildId: BigString) => Promise<SetupDesiredProps<VoiceRegion, TProps>[]>;
+  getWebhook: (webhookId: BigString) => Promise<SetupDesiredProps<Webhook, TProps>>;
   getWebhookMessage: (
     webhookId: BigString,
     token: string,
     messageId: BigString,
     options?: GetWebhookMessageOptions,
-  ) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  getWebhookWithToken: (webhookId: BigString, token: string) => Promise<SetupDesiredProps<Webhook, TProps, TBehavior>>;
-  getWelcomeScreen: (guildId: BigString) => Promise<SetupDesiredProps<WelcomeScreen, TProps, TBehavior>>;
-  getWidget: (guildId: BigString) => Promise<SetupDesiredProps<GuildWidget, TProps, TBehavior>>;
-  getWidgetSettings: (guildId: BigString) => Promise<SetupDesiredProps<GuildWidgetSettings, TProps, TBehavior>>;
-  publishMessage: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  sendMessage: (channelId: BigString, options: CreateMessageOptions) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  sendFollowupMessage: (token: string, options: InteractionCallbackData) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<Message, TProps>>;
+  getWebhookWithToken: (webhookId: BigString, token: string) => Promise<SetupDesiredProps<Webhook, TProps>>;
+  getWelcomeScreen: (guildId: BigString) => Promise<SetupDesiredProps<WelcomeScreen, TProps>>;
+  getWidget: (guildId: BigString) => Promise<SetupDesiredProps<GuildWidget, TProps>>;
+  getWidgetSettings: (guildId: BigString) => Promise<SetupDesiredProps<GuildWidgetSettings, TProps>>;
+  publishMessage: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps>>;
+  sendMessage: (channelId: BigString, options: CreateMessageOptions) => Promise<SetupDesiredProps<Message, TProps>>;
+  sendFollowupMessage: (token: string, options: InteractionCallbackData) => Promise<SetupDesiredProps<Message, TProps>>;
   startThreadWithMessage: (
     channelId: BigString,
     messageId: BigString,
     options: StartThreadWithMessage,
     reason?: string,
-  ) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<Channel, TProps>>;
   startThreadWithoutMessage: (
     channelId: BigString,
     options: StartThreadWithoutMessage,
     reason?: string,
-  ) => Promise<SetupDesiredProps<Channel, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<Channel, TProps>>;
   getPollAnswerVoters: (
     channelId: BigString,
     messageId: BigString,
     answerId: number,
     options?: GetPollAnswerVotes,
-  ) => Promise<{ users: SetupDesiredProps<User, TProps, TBehavior>[] }>;
-  endPoll: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps, TBehavior>>;
-  syncGuildTemplate: (guildId: BigString) => Promise<SetupDesiredProps<Template, TProps, TBehavior>>;
+  ) => Promise<{ users: SetupDesiredProps<User, TProps>[] }>;
+  endPoll: (channelId: BigString, messageId: BigString) => Promise<SetupDesiredProps<Message, TProps>>;
+  syncGuildTemplate: (guildId: BigString) => Promise<SetupDesiredProps<Template, TProps>>;
   upsertGlobalApplicationCommands: (
     commands: CreateApplicationCommand[],
     options?: UpsertGlobalApplicationCommandOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>[]>;
   upsertGuildApplicationCommands: (
     guildId: BigString,
     commands: CreateApplicationCommand[],
     options?: UpsertGuildApplicationCommandOptions,
-  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps, TBehavior>[]>;
-  editCurrentMember: (guildId: BigString, options: ModifyCurrentMember, reason?: string) => Promise<SetupDesiredProps<Member, TProps, TBehavior>>;
-  editMember: (
-    guildId: BigString,
-    userId: BigString,
-    options: ModifyGuildMember,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<Member, TProps, TBehavior>>;
-  getCurrentMember: (guildId: BigString, bearerToken: string) => Promise<SetupDesiredProps<Member, TProps, TBehavior>>;
-  getMember: (guildId: BigString, userId: BigString) => Promise<SetupDesiredProps<Member, TProps, TBehavior>>;
-  getMembers: (guildId: BigString, options: ListGuildMembers) => Promise<SetupDesiredProps<Member, TProps, TBehavior>[]>;
+  ) => Promise<SetupDesiredProps<ApplicationCommand, TProps>[]>;
+  editCurrentMember: (guildId: BigString, options: ModifyCurrentMember, reason?: string) => Promise<SetupDesiredProps<Member, TProps>>;
+  editMember: (guildId: BigString, userId: BigString, options: ModifyGuildMember, reason?: string) => Promise<SetupDesiredProps<Member, TProps>>;
+  getCurrentMember: (guildId: BigString, bearerToken: string) => Promise<SetupDesiredProps<Member, TProps>>;
+  getMember: (guildId: BigString, userId: BigString) => Promise<SetupDesiredProps<Member, TProps>>;
+  getMembers: (guildId: BigString, options: ListGuildMembers) => Promise<SetupDesiredProps<Member, TProps>[]>;
   pruneMembers: (guildId: BigString, options: BeginGuildPrune, reason?: string) => Promise<{ pruned: number | null }>;
-  searchMembers: (
-    guildId: BigString,
-    query: string,
-    options?: Omit<SearchMembers, 'query'>,
-  ) => Promise<SetupDesiredProps<Member, TProps, TBehavior>[]>;
+  searchMembers: (guildId: BigString, query: string, options?: Omit<SearchMembers, 'query'>) => Promise<SetupDesiredProps<Member, TProps>[]>;
   bulkBanMembers: (guildId: BigString, options: CreateGuildBulkBan, reason?: string) => Promise<{ bannedUsers: bigint[]; failedUsers: bigint[] }>;
   getApplicationActivityInstance: (applicationId: BigString, instanceId: string) => Promise<Camelize<DiscordActivityInstance>>;
   listApplicationRoleConnectionsMetadataRecords: (applicationId: BigString) => Promise<Camelize<DiscordApplicationRoleConnectionMetadata>[]>;
@@ -1280,14 +1227,14 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
     applicationId: BigString,
     options: Camelize<DiscordApplicationRoleConnectionMetadata>[],
   ) => Promise<Camelize<DiscordApplicationRoleConnectionMetadata>[]>;
-  createLobby: (options: CreateLobby) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
-  createOrJoinLobby: (options: CreateOrJoinLobby) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
-  getLobby: (lobbyId: BigString) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
-  modifyLobby: (lobbyId: BigString, options: ModifyLobby) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
-  addMemberToLobby: (lobbyId: BigString, userId: BigString, options: AddLobbyMember) => Promise<SetupDesiredProps<LobbyMember, TProps, TBehavior>>;
-  bulkUpdateLobbyMembers: (lobbyId: BigString, options: BulkUpdateLobbyMember[]) => Promise<SetupDesiredProps<LobbyMember, TProps, TBehavior>[]>;
-  linkChannelToLobby: (lobbyId: BigString, bearerToken: string, options: LinkChannelToLobby) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
-  unlinkChannelToLobby: (lobbyId: BigString, bearerToken: string) => Promise<SetupDesiredProps<Lobby, TProps, TBehavior>>;
+  createLobby: (options: CreateLobby) => Promise<SetupDesiredProps<Lobby, TProps>>;
+  createOrJoinLobby: (options: CreateOrJoinLobby) => Promise<SetupDesiredProps<Lobby, TProps>>;
+  getLobby: (lobbyId: BigString) => Promise<SetupDesiredProps<Lobby, TProps>>;
+  modifyLobby: (lobbyId: BigString, options: ModifyLobby) => Promise<SetupDesiredProps<Lobby, TProps>>;
+  addMemberToLobby: (lobbyId: BigString, userId: BigString, options: AddLobbyMember) => Promise<SetupDesiredProps<LobbyMember, TProps>>;
+  bulkUpdateLobbyMembers: (lobbyId: BigString, options: BulkUpdateLobbyMember[]) => Promise<SetupDesiredProps<LobbyMember, TProps>[]>;
+  linkChannelToLobby: (lobbyId: BigString, bearerToken: string, options: LinkChannelToLobby) => Promise<SetupDesiredProps<Lobby, TProps>>;
+  unlinkChannelToLobby: (lobbyId: BigString, bearerToken: string) => Promise<SetupDesiredProps<Lobby, TProps>>;
   updateLobbyMessageModerationMetadata: (lobbyId: BigString, messageId: BigString, options: Record<string, string>) => Promise<void>;
   getTargetUsers: (inviteCode: string) => Promise<string>;
   addTargetUser: (inviteCode: string, userId: BigString) => Promise<void>;
@@ -1296,18 +1243,10 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
   bulkDeleteTargetUsers: (inviteCode: string, options: BulkDeleteInviteTargetUsers) => Promise<void>;
   updateTargetUsers: (inviteCode: string, targetUsersFile: Blob) => Promise<void>;
   getTargetUsersJobStatus: (inviteCode: string) => Promise<Camelize<DiscordTargetUsersJobStatus>>;
-  sendLobbyMessage: (
-    bearerToken: string,
-    lobbyId: BigString,
-    options: SendLobbyMessage,
-  ) => Promise<SetupDesiredProps<LobbyMessage, TProps, TBehavior>>;
-  getLobbyMessages: (
-    bearerToken: string,
-    lobbyId: BigString,
-    options?: GetLobbyMessages,
-  ) => Promise<SetupDesiredProps<LobbyMessage, TProps, TBehavior>[]>;
-  createLobbyChannelInviteForSelf: (bearerToken: string, lobbyId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
-  createLobbyChannelInviteForUser: (lobbyId: BigString, userId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps, TBehavior>>;
+  sendLobbyMessage: (bearerToken: string, lobbyId: BigString, options: SendLobbyMessage) => Promise<SetupDesiredProps<LobbyMessage, TProps>>;
+  getLobbyMessages: (bearerToken: string, lobbyId: BigString, options?: GetLobbyMessages) => Promise<SetupDesiredProps<LobbyMessage, TProps>[]>;
+  createLobbyChannelInviteForSelf: (bearerToken: string, lobbyId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps>>;
+  createLobbyChannelInviteForUser: (lobbyId: BigString, userId: BigString) => Promise<SetupDesiredProps<LobbyInvite, TProps>>;
   updateApplicationIdentityProfile: (
     applicationId: BigString,
     userId: BigString,
@@ -1381,49 +1320,39 @@ export type BotHelpers<TProps extends TransformersDesiredProperties, TBehavior e
     token: string,
     options: InteractionResponse,
     params?: InteractionCallbackOptions,
-  ) => Promise<void | SetupDesiredProps<InteractionCallbackResponse, TProps, TBehavior>>;
+  ) => Promise<void | SetupDesiredProps<InteractionCallbackResponse, TProps>>;
   triggerTypingIndicator: (channelId: BigString) => Promise<void>;
   banMember: (guildId: BigString, userId: BigString, options?: CreateGuildBan, reason?: string) => Promise<void>;
   kickMember: (guildId: BigString, userId: BigString, reason?: string) => Promise<void>;
   pinMessage: (channelId: BigString, messageId: BigString, reason?: string) => Promise<void>;
   unbanMember: (guildId: BigString, userId: BigString, reason?: string) => Promise<void>;
   unpinMessage: (channelId: BigString, messageId: BigString, reason?: string) => Promise<void>;
-  getGuildOnboarding: (guildId: BigString) => Promise<SetupDesiredProps<GuildOnboarding, TProps, TBehavior>>;
-  editGuildOnboarding: (
-    guildId: BigString,
-    options: EditGuildOnboarding,
-    reason?: string,
-  ) => Promise<SetupDesiredProps<GuildOnboarding, TProps, TBehavior>>;
-  modifyGuildIncidentActions: (
-    guildId: BigString,
-    options: ModifyGuildIncidentActions,
-  ) => Promise<SetupDesiredProps<IncidentsData, TProps, TBehavior>>;
-  listEntitlements: (applicationId: BigString, options?: GetEntitlements) => Promise<SetupDesiredProps<Entitlement, TProps, TBehavior>[]>;
-  getEntitlement: (applicationId: BigString, entitlementId: BigString) => Promise<SetupDesiredProps<Entitlement, TProps, TBehavior>>;
-  createTestEntitlement: (
-    applicationId: BigString,
-    body: CreateTestEntitlement,
-  ) => Promise<Partial<SetupDesiredProps<Entitlement, TProps, TBehavior>>>;
+  getGuildOnboarding: (guildId: BigString) => Promise<SetupDesiredProps<GuildOnboarding, TProps>>;
+  editGuildOnboarding: (guildId: BigString, options: EditGuildOnboarding, reason?: string) => Promise<SetupDesiredProps<GuildOnboarding, TProps>>;
+  modifyGuildIncidentActions: (guildId: BigString, options: ModifyGuildIncidentActions) => Promise<SetupDesiredProps<IncidentsData, TProps>>;
+  listEntitlements: (applicationId: BigString, options?: GetEntitlements) => Promise<SetupDesiredProps<Entitlement, TProps>[]>;
+  getEntitlement: (applicationId: BigString, entitlementId: BigString) => Promise<SetupDesiredProps<Entitlement, TProps>>;
+  createTestEntitlement: (applicationId: BigString, body: CreateTestEntitlement) => Promise<Partial<SetupDesiredProps<Entitlement, TProps>>>;
   deleteTestEntitlement: (applicationId: BigString, entitlementId: BigString) => Promise<void>;
   consumeEntitlement: (applicationId: BigString, entitlementId: BigString) => Promise<void>;
-  listSkus: (applicationId: BigString) => Promise<SetupDesiredProps<Sku, TProps, TBehavior>[]>;
-  listSubscriptions: (skuId: BigString, options?: ListSkuSubscriptionsOptions) => Promise<SetupDesiredProps<Subscription, TProps, TBehavior>[]>;
-  getSubscription: (skuId: BigString, subscriptionId: BigString) => Promise<SetupDesiredProps<Subscription, TProps, TBehavior>>;
+  listSkus: (applicationId: BigString) => Promise<SetupDesiredProps<Sku, TProps>[]>;
+  listSubscriptions: (skuId: BigString, options?: ListSkuSubscriptionsOptions) => Promise<SetupDesiredProps<Subscription, TProps>[]>;
+  getSubscription: (skuId: BigString, subscriptionId: BigString) => Promise<SetupDesiredProps<Subscription, TProps>>;
   sendSoundboardSound: (channelId: BigString, options: SendSoundboardSound) => Promise<void>;
-  listDefaultSoundboardSounds: () => Promise<SetupDesiredProps<SoundboardSound, TProps, TBehavior>[]>;
-  listGuildSoundboardSounds: (guildId: BigString) => Promise<{ items: SetupDesiredProps<SoundboardSound, TProps, TBehavior>[] }>;
-  getGuildSoundboardSound: (guildId: BigString, soundId: BigString) => Promise<SetupDesiredProps<SoundboardSound, TProps, TBehavior>>;
+  listDefaultSoundboardSounds: () => Promise<SetupDesiredProps<SoundboardSound, TProps>[]>;
+  listGuildSoundboardSounds: (guildId: BigString) => Promise<{ items: SetupDesiredProps<SoundboardSound, TProps>[] }>;
+  getGuildSoundboardSound: (guildId: BigString, soundId: BigString) => Promise<SetupDesiredProps<SoundboardSound, TProps>>;
   createGuildSoundboardSound: (
     guildId: BigString,
     options: CreateGuildSoundboardSound,
     reason?: string,
-  ) => Promise<SetupDesiredProps<SoundboardSound, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<SoundboardSound, TProps>>;
   modifyGuildSoundboardSound: (
     guildId: BigString,
     soundId: BigString,
     options: ModifyGuildSoundboardSound,
     reason?: string,
-  ) => Promise<SetupDesiredProps<SoundboardSound, TProps, TBehavior>>;
+  ) => Promise<SetupDesiredProps<SoundboardSound, TProps>>;
   deleteGuildSoundboardSound: (guildId: BigString, soundId: BigString, reason?: string) => Promise<void>;
   deleteLobby: (lobbyId: BigString) => Promise<void>;
   removeMemberFromLobby: (lobbyId: BigString, userId: BigString) => Promise<void>;

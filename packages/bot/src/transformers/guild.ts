@@ -1,8 +1,7 @@
 import { ChannelTypes, type DiscordGuild } from '@discordeno/types';
 import { Collection, iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { GuildToggles } from './toggles/guild.js';
 import type { Channel, Guild } from './types.js';
 
@@ -26,7 +25,7 @@ export const baseGuild: Guild = {
 
 export function transformGuild(bot: Bot, payload: Partial<DiscordGuild>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.guild;
-  const guild: SetupDesiredProps<Guild, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseGuild);
+  const guild: TransformerDraft<Guild> = Object.create(baseGuild);
 
   const guildId = payload.id ? bot.transformers.snowflake(payload.id) : undefined;
 

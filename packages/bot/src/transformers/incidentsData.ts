@@ -1,12 +1,11 @@
 import type { DiscordIncidentsData } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { IncidentsData } from './types.js';
 
 export function transformIncidentsData(bot: Bot, payload: Partial<DiscordIncidentsData>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.incidentsData;
-  const incidentsData = {} as SetupDesiredProps<IncidentsData, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const incidentsData = {} as TransformerDraft<IncidentsData>;
 
   if (props.invitesDisabledUntil && payload.invites_disabled_until) incidentsData.invitesDisabledUntil = Date.parse(payload.invites_disabled_until);
   if (props.dmsDisabledUntil && payload.dms_disabled_until) incidentsData.dmsDisabledUntil = Date.parse(payload.dms_disabled_until);

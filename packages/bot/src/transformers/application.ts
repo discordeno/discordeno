@@ -1,14 +1,13 @@
 import { type DiscordApplication, DiscordApplicationIntegrationType } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { Application } from './types.js';
 
 export function transformApplication(bot: Bot, payload: Partial<DiscordApplication>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.application;
-  const application = {} as SetupDesiredProps<Application, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const application = {} as TransformerDraft<Application>;
 
   if (props.name && payload.name) application.name = payload.name;
   if (props.description && payload.description) application.description = payload.description;

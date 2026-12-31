@@ -1,13 +1,12 @@
 import type { DiscordScheduledEvent, DiscordScheduledEventRecurrenceRule } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { ScheduledEvent, ScheduledEventRecurrenceRule } from './types.js';
 
 export function transformScheduledEvent(bot: Bot, payload: Partial<DiscordScheduledEvent>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.scheduledEvent;
-  const scheduledEvent = {} as SetupDesiredProps<ScheduledEvent, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const scheduledEvent = {} as TransformerDraft<ScheduledEvent>;
 
   if (props.id && payload.id) scheduledEvent.id = bot.transformers.snowflake(payload.id);
   if (props.guildId && payload.guild_id) scheduledEvent.guildId = bot.transformers.snowflake(payload.guild_id);
@@ -39,7 +38,7 @@ export function transformScheduledEventRecurrenceRule(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.scheduledEventRecurrenceRule;
-  const recurrenceRule = {} as SetupDesiredProps<ScheduledEventRecurrenceRule, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const recurrenceRule = {} as TransformerDraft<ScheduledEventRecurrenceRule>;
 
   if (props.start && payload.start) recurrenceRule.start = Date.parse(payload.start);
   if (props.end && payload.end) recurrenceRule.end = Date.parse(payload.end);

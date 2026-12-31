@@ -1,13 +1,12 @@
 import type { DiscordIntegrationAccount, DiscordIntegrationApplication, DiscordIntegrationCreateUpdate } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Integration, IntegrationAccount, IntegrationApplication } from './types.js';
 
 export function transformIntegration(bot: Bot, payload: Partial<DiscordIntegrationCreateUpdate>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.integration;
-  const integration = {} as SetupDesiredProps<Integration, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const integration = {} as TransformerDraft<Integration>;
 
   if (props.guildId && payload.guild_id) integration.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.id && payload.id) integration.id = bot.transformers.snowflake(payload.id);
@@ -34,7 +33,7 @@ export function transformIntegration(bot: Bot, payload: Partial<DiscordIntegrati
 
 export function transformIntegrationAccount(bot: Bot, payload: Partial<DiscordIntegrationAccount>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.integrationAccount;
-  const integrationAccount = {} as SetupDesiredProps<IntegrationAccount, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const integrationAccount = {} as TransformerDraft<IntegrationAccount>;
 
   if (props.id && payload.id !== undefined) integrationAccount.id = payload.id;
   if (props.name && payload.name !== undefined) integrationAccount.name = payload.name;
@@ -46,7 +45,7 @@ export function transformIntegrationAccount(bot: Bot, payload: Partial<DiscordIn
 
 export function transformIntegrationApplication(bot: Bot, payload: Partial<DiscordIntegrationApplication>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.integrationApplication;
-  const integrationApplication = {} as SetupDesiredProps<IntegrationApplication, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const integrationApplication = {} as TransformerDraft<IntegrationApplication>;
 
   if (props.id && payload.id !== undefined) integrationApplication.id = bot.transformers.snowflake(payload.id);
   if (props.name && payload.name !== undefined) integrationApplication.name = payload.name;

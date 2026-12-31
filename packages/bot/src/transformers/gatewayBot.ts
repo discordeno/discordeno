@@ -1,12 +1,11 @@
 import type { DiscordGetGatewayBot, DiscordSessionStartLimit } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { GetGatewayBot, SessionStartLimit } from './types.js';
 
 export function transformGatewayBot(bot: Bot, payload: Partial<DiscordGetGatewayBot>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.gatewayBot;
-  const gatewayBot = {} as SetupDesiredProps<GetGatewayBot, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const gatewayBot = {} as TransformerDraft<GetGatewayBot>;
 
   if (props.url && payload.url) gatewayBot.url = payload.url;
   if (props.shards && payload.shards !== undefined) gatewayBot.shards = payload.shards;
@@ -20,7 +19,7 @@ export function transformGatewayBot(bot: Bot, payload: Partial<DiscordGetGateway
 
 export function transformSessionStartLimit(bot: Bot, payload: Partial<DiscordSessionStartLimit>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.sessionStartLimit;
-  const sessionStartLimit = {} as SetupDesiredProps<SessionStartLimit, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const sessionStartLimit = {} as TransformerDraft<SessionStartLimit>;
 
   if (props.total && payload.total !== undefined) sessionStartLimit.total = payload.total;
   if (props.remaining && payload.remaining !== undefined) sessionStartLimit.remaining = payload.remaining;

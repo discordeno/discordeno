@@ -1,12 +1,11 @@
 import type { DiscordGuildWidget } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { GuildWidget } from './types.js';
 
 export function transformGuildWidget(bot: Bot, payload: Partial<DiscordGuildWidget>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.guildWidget;
-  const guildWidget = {} as SetupDesiredProps<GuildWidget, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const guildWidget = {} as TransformerDraft<GuildWidget>;
 
   if (props.id && payload.id) guildWidget.id = bot.transformers.snowflake(payload.id);
   if (props.name && payload.name) guildWidget.name = payload.name;

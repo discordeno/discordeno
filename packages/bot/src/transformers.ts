@@ -114,9 +114,10 @@ import { bigintToSnowflake, snowflakeToBigint } from '@discordeno/utils';
 import type { Bot } from './bot.js';
 import {
   createDesiredPropertiesObject,
-  type DesiredPropertiesBehavior,
   type SetupDesiredProps,
+  type TransformerSymbol,
   type TransformersDesiredProperties,
+  type TransformProperty,
 } from './desiredProperties.js';
 import {
   transformActivity,
@@ -456,43 +457,40 @@ export type TransformerInformations = {
   welcomeScreenChannel: TransformerInformation<DiscordWelcomeScreenChannel, WelcomeScreenChannel>;
 };
 
-export type Transformers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = TransformerFunctions<
-  TProps,
-  TBehavior
-> & {
-  customizers: TransformerCustomizers<TProps, TBehavior>;
+export type Transformers<TProps extends TransformersDesiredProperties> = TransformerFunctions<TProps> & {
+  customizers: TransformerCustomizers<TProps>;
   desiredProperties: TProps;
   reverse: {
-    activity: (bot: Bot<TProps, TBehavior>, payload: Activity) => DiscordActivity;
-    activityAssets: (bot: Bot<TProps, TBehavior>, payload: ActivityAssets) => DiscordActivityAssets;
-    allowedMentions: (bot: Bot<TProps, TBehavior>, payload: AllowedMentions) => DiscordAllowedMentions;
-    application: (bot: Bot<TProps, TBehavior>, payload: Application) => DiscordApplication;
-    applicationCommand: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommand) => DiscordApplicationCommand;
-    applicationCommandOption: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOption) => DiscordApplicationCommandOption;
-    applicationCommandOptionChoice: (bot: Bot<TProps, TBehavior>, payload: ApplicationCommandOptionChoice) => DiscordApplicationCommandOptionChoice;
-    attachment: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Attachment, TProps, TBehavior>) => DiscordAttachment;
-    collapsibleItem: (bot: Bot<TProps, TBehavior>, payload: CollapsibleItem) => DiscordCollapsibleItem;
-    collectibles: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Collectibles, TProps, TBehavior>) => DiscordCollectibles;
-    component: (bot: Bot<TProps, TBehavior>, payload: Component) => DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse;
-    embed: (bot: Bot<TProps, TBehavior>, payload: Embed) => DiscordEmbed;
-    mediaGalleryItem: (bot: Bot<TProps, TBehavior>, payload: MediaGalleryItem) => DiscordMediaGalleryItem;
-    member: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Member, TProps, TBehavior>) => DiscordMember;
-    nameplate: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<Nameplate, TProps, TBehavior>) => DiscordNameplate;
-    overflowMenuGroup: (bot: Bot<TProps, TBehavior>, payload: OverflowMenuGroup) => DiscordOverflowMenuGroup;
+    activity: (bot: Bot<TProps>, payload: Activity) => DiscordActivity;
+    activityAssets: (bot: Bot<TProps>, payload: ActivityAssets) => DiscordActivityAssets;
+    allowedMentions: (bot: Bot<TProps>, payload: AllowedMentions) => DiscordAllowedMentions;
+    application: (bot: Bot<TProps>, payload: Application) => DiscordApplication;
+    applicationCommand: (bot: Bot<TProps>, payload: ApplicationCommand) => DiscordApplicationCommand;
+    applicationCommandOption: (bot: Bot<TProps>, payload: ApplicationCommandOption) => DiscordApplicationCommandOption;
+    applicationCommandOptionChoice: (bot: Bot<TProps>, payload: ApplicationCommandOptionChoice) => DiscordApplicationCommandOptionChoice;
+    attachment: (bot: Bot<TProps>, payload: SetupDesiredProps<Attachment, TProps>) => DiscordAttachment;
+    collapsibleItem: (bot: Bot<TProps>, payload: CollapsibleItem) => DiscordCollapsibleItem;
+    collectibles: (bot: Bot<TProps>, payload: SetupDesiredProps<Collectibles, TProps>) => DiscordCollectibles;
+    component: (bot: Bot<TProps>, payload: Component) => DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse;
+    embed: (bot: Bot<TProps>, payload: Embed) => DiscordEmbed;
+    mediaGalleryItem: (bot: Bot<TProps>, payload: MediaGalleryItem) => DiscordMediaGalleryItem;
+    member: (bot: Bot<TProps>, payload: SetupDesiredProps<Member, TProps>) => DiscordMember;
+    nameplate: (bot: Bot<TProps>, payload: SetupDesiredProps<Nameplate, TProps>) => DiscordNameplate;
+    overflowMenuGroup: (bot: Bot<TProps>, payload: OverflowMenuGroup) => DiscordOverflowMenuGroup;
     snowflake: (snowflake: BigString) => string;
-    team: (bot: Bot<TProps, TBehavior>, payload: Team) => DiscordTeam;
-    unfurledMediaItem: (bot: Bot<TProps, TBehavior>, payload: UnfurledMediaItem) => DiscordUnfurledMediaItem;
-    user: (bot: Bot<TProps, TBehavior>, payload: SetupDesiredProps<User, TProps, TBehavior>) => DiscordUser;
+    team: (bot: Bot<TProps>, payload: Team) => DiscordTeam;
+    unfurledMediaItem: (bot: Bot<TProps>, payload: UnfurledMediaItem) => DiscordUnfurledMediaItem;
+    user: (bot: Bot<TProps>, payload: SetupDesiredProps<User, TProps>) => DiscordUser;
   };
   snowflake: (snowflake: BigString) => bigint;
 };
 
 const defaultCustomizer = (_bot: unknown, _payload: unknown, structure: unknown) => structure;
 
-export function createTransformers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior>(
-  options: RecursivePartial<Transformers<TProps, TBehavior>>,
-): Transformers<TProps, TBehavior> {
-  const _options = options as RecursivePartial<Transformers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>>;
+export function createTransformers<TProps extends TransformersDesiredProperties>(
+  options: RecursivePartial<Transformers<TProps>>,
+): Transformers<TProps> {
+  const _options = options as RecursivePartial<Transformers<TransformersDesiredProperties>>;
 
   const transformers = {
     activity: _options.activity ?? transformActivity,
@@ -600,11 +598,11 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     webhook: _options.webhook ?? transformWebhook,
     welcomeScreen: _options.welcomeScreen ?? transformWelcomeScreen,
     welcomeScreenChannel: _options.welcomeScreenChannel ?? transformWelcomeScreenChannel,
-  } satisfies TransformerFunctions<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>;
+  } satisfies TransformerFunctions<TransformersDesiredProperties>;
 
   const customizers = Object.fromEntries(
     Object.keys(transformers).map((key) => [key, _options.customizers?.[key as keyof TransformerInformations] ?? defaultCustomizer]),
-  ) as TransformerCustomizers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>;
+  ) as TransformerCustomizers<TransformersDesiredProperties>;
 
   return {
     customizers,
@@ -634,7 +632,7 @@ export function createTransformers<TProps extends TransformersDesiredProperties,
     },
     snowflake: _options.snowflake ?? snowflakeToBigint,
     ...transformers,
-  } satisfies Transformers<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey> as unknown as Transformers<TProps, TBehavior>;
+  } satisfies Transformers<TransformersDesiredProperties> as unknown as Transformers<TProps>;
 }
 
 /**
@@ -654,38 +652,25 @@ export type TransformerInformation<TPayload, TTransformed, TExtra = {}> = {
  * A function that transforms a payload from Discord into a desired format.
  *
  * @typeParam TProps - The desired properties for the transformer.
- * @typeParam TBehavior - The behavior for handling desired properties.
  * @typeParam TPayload - The type of the payload received from Discord.
  * @typeParam TTransformed - The type of the transformed object returned by the transformer.
  * @typeParam TExtra - Additional extra information that might be needed for transformation.
  */
-export type TransformerFunction<
-  TProps extends TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior,
-  TPayload,
-  TTransformed,
-  TExtra = {},
-> =
+export type TransformerFunction<TProps extends TransformersDesiredProperties, TPayload, TTransformed, TExtra = {}> =
   // We use the method syntax for functions (...Params): ReturnType instead of the arrow syntax because it allows us to have overloads in the type
   {
-    (bot: Bot<TProps, TBehavior>, payload: TPayload, extra?: TExtra & { partial?: false }): SetupDesiredProps<TTransformed, TProps, TBehavior>;
-    (
-      bot: Bot<TProps, TBehavior>,
-      payload: Partial<TPayload>,
-      extra: TExtra & { partial: true },
-    ): Partial<SetupDesiredProps<TTransformed, TProps, TBehavior>>;
+    (bot: Bot<TProps>, payload: TPayload, extra?: TExtra & { partial?: false }): SetupDesiredProps<TTransformed, TProps>;
+    (bot: Bot<TProps>, payload: Partial<TPayload>, extra: TExtra & { partial: true }): Partial<SetupDesiredProps<TTransformed, TProps>>;
   };
 
 /**
  * A collection of transformer functions for various Discord entities.
  *
  * @typeParam TProps - The desired properties for the transformers.
- * @typeParam TBehavior - The behavior for handling desired properties.
  */
-export type TransformerFunctions<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
+export type TransformerFunctions<TProps extends TransformersDesiredProperties> = {
   [K in keyof TransformerInformations]: TransformerFunction<
     TProps,
-    TBehavior,
     TransformerInformations[K]['payload'],
     TransformerInformations[K]['transformed'],
     TransformerInformations[K]['extra']
@@ -696,30 +681,18 @@ export type TransformerFunctions<TProps extends TransformersDesiredProperties, T
  * A function that customizes the transformed object after the initial transformation.
  *
  * @typeParam TProps - The desired properties for the transformer.
- * @typeParam TBehavior - The behavior for handling desired properties.
  * @typeParam TPayload - The type of the payload received from Discord.
  * @typeParam TTransformed - The type of the transformed object returned by the transformer.
  * @typeParam TExtra - Additional extra information that might be needed for customization.
  */
-export type TransformerCustomizerFunction<
-  TProps extends TransformersDesiredProperties,
-  TBehavior extends DesiredPropertiesBehavior,
-  TPayload,
-  TTransformed,
-  TExtra = {},
-> =
+export type TransformerCustomizerFunction<TProps extends TransformersDesiredProperties, TPayload, TTransformed, TExtra = {}> =
   // We use the method syntax for functions (...Params): ReturnType instead of the arrow syntax because it allows us to have overloads in the type
   {
+    (bot: Bot<TProps>, payload: TPayload, transformed: SetupDesiredProps<TTransformed, TProps>, extra: TExtra & { partial: false }): any;
     (
-      bot: Bot<TProps, TBehavior>,
-      payload: TPayload,
-      transformed: SetupDesiredProps<TTransformed, TProps, TBehavior>,
-      extra: TExtra & { partial: false },
-    ): any;
-    (
-      bot: Bot<TProps, TBehavior>,
+      bot: Bot<TProps>,
       payload: Partial<TPayload>,
-      transformed: Partial<SetupDesiredProps<TTransformed, TProps, TBehavior>>,
+      transformed: Partial<SetupDesiredProps<TTransformed, TProps>>,
       extra: TExtra & { partial: true },
     ): any;
   };
@@ -728,12 +701,10 @@ export type TransformerCustomizerFunction<
  * A collection of transformer customizer functions for various Discord entities.
  *
  * @typeParam TProps - The desired properties for the transformers.
- * @typeParam TBehavior - The behavior for handling desired properties.
  */
-export type TransformerCustomizers<TProps extends TransformersDesiredProperties, TBehavior extends DesiredPropertiesBehavior> = {
+export type TransformerCustomizers<TProps extends TransformersDesiredProperties> = {
   [K in keyof TransformerInformations]: TransformerCustomizerFunction<
     TProps,
-    TBehavior,
     TransformerInformations[K]['payload'],
     TransformerInformations[K]['transformed'],
     BigStringsToBigints<TransformerInformations[K]['extra']>
@@ -770,8 +741,8 @@ export function callCustomizer<TInfo extends keyof TransformerInformations>(
   bot: Bot,
   payload: TransformerInformations[TInfo]['payload'] | Partial<TransformerInformations[TInfo]['payload']>,
   transformed:
-    | SetupDesiredProps<TransformerInformations[TInfo]['transformed'], TransformersDesiredProperties, DesiredPropertiesBehavior>
-    | Partial<SetupDesiredProps<TransformerInformations[TInfo]['transformed'], TransformersDesiredProperties, DesiredPropertiesBehavior>>,
+    | TransformerDraft<TransformerInformations[TInfo]['transformed']>
+    | Partial<TransformerDraft<TransformerInformations[TInfo]['transformed']>>,
   extra: TransformerInformations[TInfo]['extra'] & { partial: boolean },
 ): any {
   // The type of the customizer is not generalizable, so we use unknown, callCustomizer has the correct type and we cast it here
@@ -779,3 +750,8 @@ export function callCustomizer<TInfo extends keyof TransformerInformations>(
 
   return customizerFn(bot, payload, transformed, extra);
 }
+
+/** @private This is subject to breaking changes without notice. */
+export type TransformerDraft<T> = {
+  [Key in keyof T as Key extends typeof TransformerSymbol ? never : Key]?: TransformProperty<T[Key], TransformersDesiredProperties>;
+};

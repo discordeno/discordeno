@@ -1,12 +1,11 @@
 import type { DiscordSoundboardSound } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { SoundboardSound } from './types.js';
 
 export function transformSoundboardSound(bot: Bot, payload: Partial<DiscordSoundboardSound>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.soundboardSound;
-  const soundboardSound = {} as SetupDesiredProps<SoundboardSound, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const soundboardSound = {} as TransformerDraft<SoundboardSound>;
 
   if (props.name && payload.name) soundboardSound.name = payload.name;
   if (props.soundId && payload.sound_id) soundboardSound.soundId = bot.transformers.snowflake(payload.sound_id);

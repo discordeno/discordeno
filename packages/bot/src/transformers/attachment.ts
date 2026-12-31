@@ -1,12 +1,11 @@
 import type { DiscordAttachment } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Attachment } from './types.js';
 
 export function transformAttachment(bot: Bot, payload: Partial<DiscordAttachment>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.attachment;
-  const attachment = {} as SetupDesiredProps<Attachment, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const attachment = {} as TransformerDraft<Attachment>;
 
   if (props.id && payload.id) attachment.id = bot.transformers.snowflake(payload.id);
   if (props.filename && payload.filename) attachment.filename = payload.filename;

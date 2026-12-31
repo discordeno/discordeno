@@ -1,12 +1,11 @@
 import type { DiscordGuildOnboarding, DiscordGuildOnboardingPrompt, DiscordGuildOnboardingPromptOption } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { GuildOnboarding, GuildOnboardingPrompt, GuildOnboardingPromptOption } from './types.js';
 
 export function transformGuildOnboarding(bot: Bot, payload: Partial<DiscordGuildOnboarding>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.guildOnboarding;
-  const guildOnboarding = {} as SetupDesiredProps<GuildOnboarding, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const guildOnboarding = {} as TransformerDraft<GuildOnboarding>;
 
   if (props.guildId && payload.guild_id) guildOnboarding.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.defaultChannelIds && payload.default_channel_ids)
@@ -23,7 +22,7 @@ export function transformGuildOnboarding(bot: Bot, payload: Partial<DiscordGuild
 
 export function transformGuildOnboardingPrompt(bot: Bot, payload: Partial<DiscordGuildOnboardingPrompt>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.guildOnboardingPrompt;
-  const prompt = {} as SetupDesiredProps<GuildOnboardingPrompt, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const prompt = {} as TransformerDraft<GuildOnboardingPrompt>;
 
   if (props.id && payload.id) prompt.id = bot.transformers.snowflake(payload.id);
   if (props.inOnboarding && payload.in_onboarding) prompt.inOnboarding = payload.in_onboarding;
@@ -40,7 +39,7 @@ export function transformGuildOnboardingPrompt(bot: Bot, payload: Partial<Discor
 
 export function transformGuildOnboardingPromptOption(bot: Bot, payload: Partial<DiscordGuildOnboardingPromptOption>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.guildOnboardingPromptOption;
-  const option = {} as SetupDesiredProps<GuildOnboardingPromptOption, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const option = {} as TransformerDraft<GuildOnboardingPromptOption>;
 
   if (props.id && payload.id) option.id = bot.transformers.snowflake(payload.id);
   if (props.channelIds && payload.channel_ids) option.channelIds = payload.channel_ids.map(bot.transformers.snowflake);

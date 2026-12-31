@@ -1,13 +1,12 @@
 import type { DiscordWebhook } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Webhook } from './types.js';
 
 export function transformWebhook(bot: Bot, payload: Partial<DiscordWebhook>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.webhook;
-  const webhook = {} as SetupDesiredProps<Webhook, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const webhook = {} as TransformerDraft<Webhook>;
 
   if (props.id && payload.id) webhook.id = bot.transformers.snowflake(payload.id);
   if (props.type && payload.type) webhook.type = payload.type;

@@ -1,8 +1,7 @@
 import type { BigString, DiscordRole, DiscordRoleColors } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { Permissions } from './toggles/Permissions.js';
 import { RoleToggles } from './toggles/role.js';
 import type { Role, RoleColors } from './types.js';
@@ -48,7 +47,7 @@ export const baseRole: Role = {
 };
 
 export function transformRole(bot: Bot, payload: Partial<DiscordRole>, extra?: { guildId?: BigString; partial?: boolean }) {
-  const role: SetupDesiredProps<Role, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseRole);
+  const role: TransformerDraft<Role> = Object.create(baseRole);
   const props = bot.transformers.desiredProperties.role;
   if (props.id && payload.id) role.id = bot.transformers.snowflake(payload.id);
   // Role name can be an empty string
@@ -77,7 +76,7 @@ export function transformRole(bot: Bot, payload: Partial<DiscordRole>, extra?: {
 }
 
 export function transformRoleColors(bot: Bot, payload: Partial<DiscordRoleColors>, extra?: { partial?: boolean }) {
-  const roleColors = {} as SetupDesiredProps<RoleColors, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const roleColors = {} as TransformerDraft<RoleColors>;
   const props = bot.transformers.desiredProperties.roleColors;
 
   if (props.primaryColor && payload.primary_color !== undefined) roleColors.primaryColor = payload.primary_color;

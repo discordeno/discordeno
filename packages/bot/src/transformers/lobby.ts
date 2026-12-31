@@ -1,13 +1,12 @@
 import type { DiscordLobby, DiscordLobbyInvite, DiscordLobbyMember, DiscordLobbyMessage, DiscordLobbyMessageLobbyMember } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { Lobby, LobbyInvite, LobbyMember, LobbyMessage, LobbyMessageLobbyMember } from './types.js';
 
 export function transformLobby(bot: Bot, payload: Partial<DiscordLobby>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.lobby;
-  const lobby = {} as SetupDesiredProps<Lobby, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const lobby = {} as TransformerDraft<Lobby>;
 
   if (props.id && payload.id) lobby.id = bot.transformers.snowflake(payload.id);
   if (props.applicationId && payload.application_id) lobby.applicationId = bot.transformers.snowflake(payload.application_id);
@@ -22,7 +21,7 @@ export function transformLobby(bot: Bot, payload: Partial<DiscordLobby>, extra?:
 
 export function transformLobbyMember(bot: Bot, payload: Partial<DiscordLobbyMember>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.lobbyMember;
-  const lobbyMember = {} as SetupDesiredProps<LobbyMember, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const lobbyMember = {} as TransformerDraft<LobbyMember>;
 
   if (props.id && payload.id) lobbyMember.id = bot.transformers.snowflake(payload.id);
   if (props.metadata && payload.metadata) lobbyMember.metadata = payload.metadata;
@@ -36,7 +35,7 @@ export function transformLobbyMember(bot: Bot, payload: Partial<DiscordLobbyMemb
 
 export function transformLobbyMessage(bot: Bot, payload: Partial<DiscordLobbyMessage>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.lobbyMessage;
-  const lobbyMessage = {} as SetupDesiredProps<LobbyMessage, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const lobbyMessage = {} as TransformerDraft<LobbyMessage>;
 
   if (props.id && payload.id) lobbyMessage.id = bot.transformers.snowflake(payload.id);
   if (props.type && payload.type !== undefined) lobbyMessage.type = payload.type;
@@ -57,7 +56,7 @@ export function transformLobbyMessage(bot: Bot, payload: Partial<DiscordLobbyMes
 
 export function transformLobbyMessageLobbyMember(bot: Bot, payload: Partial<DiscordLobbyMessageLobbyMember>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.lobbyMessageLobbyMember;
-  const lobbyMessageLobbyMember = {} as SetupDesiredProps<LobbyMessageLobbyMember, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const lobbyMessageLobbyMember = {} as TransformerDraft<LobbyMessageLobbyMember>;
 
   if (props.additionalName && payload?.additional_name) lobbyMessageLobbyMember.additionalName = payload.additional_name;
 
@@ -68,7 +67,7 @@ export function transformLobbyMessageLobbyMember(bot: Bot, payload: Partial<Disc
 
 export function transformLobbyInvite(bot: Bot, payload: Partial<DiscordLobbyInvite>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.lobbyInvite;
-  const lobbyInvite = {} as SetupDesiredProps<LobbyInvite, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const lobbyInvite = {} as TransformerDraft<LobbyInvite>;
 
   if (props.code && payload.code) lobbyInvite.code = payload.code;
 
