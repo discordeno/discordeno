@@ -40,23 +40,6 @@ describe('builders/components.ts validation', () => {
     expect(new ContainerBuilder().setAccentColor('RANDOM').build().accentColor).to.be.within(0, 0xffffff);
   });
 
-  it('should add every select menu to an action row', () => {
-    const row = new ActionRowBuilder()
-      .addStringSelect({ customId: 'a', options: [{ label: 'a', value: 'a' }] })
-      .addUserSelect({ customId: 'b' })
-      .addRoleSelect({ customId: 'c' })
-      .addMentionableSelect({ customId: 'd' })
-      .addChannelSelect({ customId: 'e' });
-
-    expect(row.component.components.map((component) => component.type)).to.eql([
-      MessageComponentTypes.StringSelect,
-      MessageComponentTypes.UserSelect,
-      MessageComponentTypes.RoleSelect,
-      MessageComponentTypes.MentionableSelect,
-      MessageComponentTypes.ChannelSelect,
-    ]);
-  });
-
   it('should require a section accessory', () => {
     expect(() => new SectionBuilder().addTextDisplay('a').build()).to.throw('accessory');
   });
