@@ -207,10 +207,10 @@ export interface Application extends Transformed<'application'> {
   primarySkuId?: string;
   slug?: string;
   coverImage?: bigint;
-  owner?: User;
+  owner?: Partial<User>;
   team?: Team;
   guildId?: bigint;
-  guild?: Guild;
+  guild?: Partial<Guild>;
   id: bigint;
   name: string;
   description: string;
@@ -222,7 +222,7 @@ export interface Application extends Transformed<'application'> {
   approximateUserInstallCount?: number;
   approximateUserAuthorizationCount?: number;
   installParams?: ApplicationInstallParams;
-  bot?: User;
+  bot?: Partial<User>;
   redirectUris?: string[];
   interactionsEndpointUrl?: string;
   integrationTypesConfig?: Partial<Record<DiscordApplicationIntegrationType, ApplicationIntegrationTypeConfiguration>>;
@@ -1600,7 +1600,7 @@ export interface Message extends Transformed<'message'> {
    * Deprecated in favor of {@link interactionMetadata}
    */
   interaction?: MessageInteraction;
-  member?: Member;
+  member?: Partial<Member>;
   /** Users specifically mentioned in the message Note: The user objects in the mentions array will only have the partial member field present in MESSAGE_CREATE and MESSAGE_UPDATE events from text-based guild channels. */
   mentions?: User[];
   /** The type of channel the message was sent in. Only present when received from the gateway MESSAGE_CREATE event */
@@ -1698,7 +1698,7 @@ export interface MessageInteraction extends Transformed<'messageInteraction'> {
   /** Id of the interaction */
   id: bigint;
   /** The member who invoked the interaction in the guild */
-  member?: Member;
+  member?: Partial<Member>;
   /** The name of the ApplicationCommand including the name of the subcommand/subcommand group */
   name: string;
   /** The type of interaction */
