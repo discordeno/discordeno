@@ -1,4 +1,5 @@
 import {
+  type ActionRow,
   type CollapsibleComponent,
   type ContainerComponent,
   type DiscordenoCollapsibleItem,
@@ -7,6 +8,7 @@ import {
   type MediaGalleryComponent,
   type MessageComponent,
   MessageComponentTypes,
+  type SectionComponent,
   type SeparatorComponent,
   type TextDisplayComponent,
 } from '@discordeno/types';
@@ -18,13 +20,18 @@ export class BaseComponentsBuilder<T extends MessageComponent = ContainerCompone
   /**
    * Adds an action row.
    *
-   * @param build - Callback to fill the action row
+   * @param actionRow - The action row, or a callback to fill it
    */
-  addActionRow(build: (actionRow: ActionRowBuilder) => void): this {
-    const actionRow = new ActionRowBuilder();
+  addActionRow(actionRow: ActionRow | ((actionRow: ActionRowBuilder) => void)): this {
+    if (typeof actionRow === 'function') {
+      const builder = new ActionRowBuilder();
 
-    build(actionRow);
-    this.push(actionRow.build());
+      actionRow(builder);
+
+      return this.addActionRow(builder.build());
+    }
+
+    this.push(actionRow);
 
     return this;
   }
@@ -68,13 +75,18 @@ export class BaseComponentsBuilder<T extends MessageComponent = ContainerCompone
   /**
    * Adds a section.
    *
-   * @param build - Callback to fill the section
+   * @param section - The section, or a callback to fill it
    */
-  addSection(build: (section: SectionBuilder) => void): this {
-    const section = new SectionBuilder();
+  addSection(section: SectionComponent | ((section: SectionBuilder) => void)): this {
+    if (typeof section === 'function') {
+      const builder = new SectionBuilder();
 
-    build(section);
-    this.push(section.build());
+      section(builder);
+
+      return this.addSection(builder.build());
+    }
+
+    this.push(section);
 
     return this;
   }

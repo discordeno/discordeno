@@ -1,4 +1,4 @@
-import { ButtonStyles, MenuActionItemStyles, type MessageComponent, MessageComponentTypes } from '@discordeno/types';
+import { ButtonStyles, type ContainerComponent, MenuActionItemStyles, type MessageComponent, MessageComponentTypes } from '@discordeno/types';
 import { BaseComponentsBuilder } from './baseComponents.js';
 import { ContainerBuilder } from './container.js';
 
@@ -20,13 +20,18 @@ export class ComponentsBuilder extends BaseComponentsBuilder {
   /**
    * Adds a container, which visually groups components.
    *
-   * @param build - Callback to fill the container
+   * @param container - The container, or a callback to fill it
    */
-  addContainer(build: (container: ContainerBuilder) => void): this {
-    const container = new ContainerBuilder();
+  addContainer(container: ContainerComponent | ((container: ContainerBuilder) => void)): this {
+    if (typeof container === 'function') {
+      const builder = new ContainerBuilder();
 
-    build(container);
-    this.push(container.build());
+      container(builder);
+
+      return this.addContainer(builder.build());
+    }
+
+    this.push(container);
 
     return this;
   }
