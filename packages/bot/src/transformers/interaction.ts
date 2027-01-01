@@ -27,9 +27,9 @@ import type {
   InteractionResource,
 } from './types.js';
 
-export const baseInteraction: Required<TransformerDraft<Interaction>> = {
+export const baseInteraction: TransformerDraft<Interaction> = {
   // This allows typescript to still check for type errors on functions below
-  ...(undefined as unknown as Required<TransformerDraft<Interaction>>),
+  ...(undefined as unknown as TransformerDraft<Interaction>),
 
   async respond(response, options) {
     let type = InteractionResponseTypes.ChannelMessageWithSource;

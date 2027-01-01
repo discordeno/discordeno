@@ -177,7 +177,7 @@ type TransformersDesiredPropertiesMetadata = CompleteByKeys<
 
 export function createDesiredPropertiesObject<
   T extends RecursivePartial<BaseTransformersDesiredProperties>,
-  TBehavior extends DesiredPropertiesBehavior | undefined = DesiredPropertiesBehavior.RemoveKey,
+  TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
   TDefault extends boolean = false,
 >(desiredProperties: T, behavior?: TBehavior, defaultValue: TDefault = false as TDefault): CompleteDesiredProperties<T, TBehavior, TDefault> {
   return {

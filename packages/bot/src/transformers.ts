@@ -753,5 +753,5 @@ export function callCustomizer<TInfo extends keyof TransformerInformations>(
 
 /** @private This is subject to breaking changes without notice. */
 export type TransformerDraft<T> = {
-  [Key in keyof T as Key extends typeof TransformerSymbol ? never : Key]?: TransformProperty<T[Key], TransformersDesiredProperties>;
+  [Key in keyof T as Key extends typeof TransformerSymbol ? never : Key]: TransformProperty<T[Key], TransformersDesiredProperties>;
 };
