@@ -19,17 +19,17 @@
   },
   "dependencies": {
     "@discordeno/bot": "22.0.1-next.9832342",
-    "@fastify/multipart": "^10.1.9",
+    "@fastify/multipart": "^10.1.10",
     "@influxdata/influxdb-client": "^1.35.0",
-    "amqplib": "^2.4.2",
+    "amqplib": "^2.4.5",
     "chalk": "^6.0.1",
     "dotenv": "^18.0.10",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.10"
   },
   "devDependencies": {
     "@types/amqplib": "^2.2.1",
-    "@types/node": "^26.6.11",
-    "chokidar": "^6.0.0",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "chokidar": "^6.0.1",
+    "typescript": "^7.1.2"
   }
 }
