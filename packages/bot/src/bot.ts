@@ -6,7 +6,6 @@ import type { BigString, GatewayDispatchEventNames, GatewayIntents, RecursivePar
 import { createLogger, getBotIdFromToken, type logger } from '@discordeno/utils';
 import type {
   BaseTransformersDesiredProperties,
-  BehaviorSymbol,
   CompleteDesiredProperties,
   DesiredPropertiesBehavior,
   SetupDesiredProps,
@@ -25,9 +24,7 @@ import { createTransformers, type TransformerInformations, type Transformers } f
  */
 
 // Overloads to avoid adding CompleteDesiredProperties if we are given a complete object
-export function createBot<TProps extends TransformersDesiredProperties>(
-  options: CreateBotOptions<TProps, TProps[typeof BehaviorSymbol]>,
-): Bot<TProps>;
+export function createBot<TProps extends TransformersDesiredProperties>(options: CreateBotOptions<TProps, TProps['~behavior']>): Bot<TProps>;
 export function createBot<
   TProps extends RecursivePartial<BaseTransformersDesiredProperties>,
   TBehavior extends DesiredPropertiesBehavior | undefined = undefined,

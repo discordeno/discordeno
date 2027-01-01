@@ -4,16 +4,6 @@ import type { Bot } from './bot.js';
 import type { TransformerInformations } from './transformers.js';
 
 /**
- * The key that holds the behavior of the desired properties in {@link TransformersDesiredProperties}.
- *
- * @remarks
- * This is exported as a type because it does not exist at runtime.
- *
- * @private This is subject to breaking changes without notice.
- */
-declare const BehaviorSymbol: unique symbol;
-
-/**
  * The key that holds the name of the transformer in {@link Transformed}.
  *
  * @remarks
@@ -23,7 +13,7 @@ declare const BehaviorSymbol: unique symbol;
  */
 declare const TransformerSymbol: unique symbol;
 
-export type { BehaviorSymbol, TransformerSymbol };
+export type { TransformerSymbol };
 
 /**
  * The base of all the objects that support desired properties.
@@ -1490,9 +1480,9 @@ export type SetupDesiredProps<T, TProps extends TransformersDesiredProperties> =
   // Only treat ChangeType as ChangeType; RemoveKey and wider unions (including the base TransformersDesiredProperties) default to RemoveKey
   [Key in keyof T as Key extends typeof TransformerSymbol
     ? never
-    : TProps[typeof BehaviorSymbol] extends DesiredPropertiesBehavior.ChangeType
+    : TProps['~behavior'] extends DesiredPropertiesBehavior.ChangeType
       ? Key
-      : RemoveKeyIfUndesired<Key, T, TProps>]: TProps[typeof BehaviorSymbol] extends DesiredPropertiesBehavior.ChangeType
+      : RemoveKeyIfUndesired<Key, T, TProps>]: TProps['~behavior'] extends DesiredPropertiesBehavior.ChangeType
     ? GetErrorWhenUndesired<Key, T, TProps>
     : TransformProperty<T[Key], TProps>;
 };
@@ -1510,11 +1500,15 @@ export type TransformersDesiredProperties = BaseTransformersDesiredProperties & 
    * The behavior to use when resolving an undesired property.
    *
    * @remarks
-   * This property only exists in TypeScript. It is not included in the runtime object returned by {@link createDesiredPropertiesObject}.
+   * This is a type-only property, it does not exist at runtime.
+   *
+   * It begins with `~` to sort it last in autocomplete.
+   *
+   * @private This is subject to breaking changes without notice.
    *
    * @default DesiredPropertiesBehavior.RemoveKey
    */
-  [BehaviorSymbol]: DesiredPropertiesBehavior;
+  '~behavior': DesiredPropertiesBehavior;
 };
 
 /** @private This is subject to breaking changes without notices */
@@ -1525,9 +1519,9 @@ export type CompleteDesiredProperties<
 > = {
   [K in keyof BaseTransformersDesiredProperties]: Complete<Partial<BaseTransformersDesiredProperties[K]> & T[K], TTDefault>;
 } & {
-  [BehaviorSymbol]: [TBehavior] extends [DesiredPropertiesBehavior]
+  '~behavior': [TBehavior] extends [DesiredPropertiesBehavior]
     ? TBehavior
-    : T extends { [BehaviorSymbol]: infer B extends DesiredPropertiesBehavior }
+    : T extends { '~behavior': infer B extends DesiredPropertiesBehavior }
       ? B
       : DesiredPropertiesBehavior.RemoveKey;
 };
