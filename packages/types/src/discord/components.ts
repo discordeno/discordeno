@@ -47,6 +47,14 @@ export enum MessageComponentTypes {
   CheckboxGroup = 22,
   /** A single interactive component for yes/no style questions */
   Checkbox = 23,
+  /** Expandable group of components */
+  Collapsible = 24,
+  /** Menu for additional actions */
+  OverflowMenu = 25,
+  /** Action item for an Overflow Menu */
+  MenuActionItem = 26,
+  /** Color selection input */
+  ColorPicker = 28,
 }
 
 export type DiscordMessageComponents = DiscordMessageComponent[];
@@ -70,7 +78,11 @@ export type DiscordMessageComponent =
   | DiscordFileUploadComponent
   | DiscordRadioGroupComponent
   | DiscordCheckboxGroupComponent
-  | DiscordCheckboxComponent;
+  | DiscordCheckboxComponent
+  | DiscordCollapsibleComponent
+  | DiscordOverflowMenuComponent
+  | DiscordMenuActionItemComponent
+  | DiscordColorPickerComponent;
 
 export type DiscordMessageComponentFromModalInteractionResponse =
   | DiscordTextInputInteractionResponse
@@ -79,6 +91,7 @@ export type DiscordMessageComponentFromModalInteractionResponse =
   | DiscordRadioGroupInteractionResponse
   | DiscordCheckboxGroupInteractionResponse
   | DiscordCheckboxInteractionResponse
+  | DiscordColorPickerInteractionResponse
   | DiscordRoleSelectInteractionResponseFromModal
   | DiscordUserSelectInteractionResponseFromModal
   | DiscordStringSelectInteractionResponseFromModal
@@ -108,13 +121,14 @@ export interface DiscordActionRow extends DiscordBaseComponent {
    * The components in this row
    *
    * @remarks
-   * Up to 5 button components, a single select component or a single text input component
+   * Maximum 5 button and overflow menu components, a single select component or a single text input component.
    *
    * Using a {@link DiscordTextInputComponent} inside the Action Row is deprecated,
-   * use a {@link DiscordLabelComponent} for modals
+   * use a {@link DiscordLabelComponent} for modals.
    */
   components: (
     | DiscordButtonComponent
+    | DiscordOverflowMenuComponent
     | DiscordStringSelectComponent
     | DiscordUserSelectComponent
     | DiscordRoleSelectComponent
@@ -134,38 +148,41 @@ export interface DiscordButtonComponent extends DiscordBaseComponent {
    * Text that appears on the button
    *
    * @remarks
-   * A label can have a max of 80 characters
-   * A button of style {@link ButtonStyles.Premium | Premium} cannot have a label
+   * Maximum 80 characters.
+   *
+   * A button of style {@link ButtonStyles.Premium | Premium} cannot have a label.
    */
   label?: string;
   /**
    * Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis.
    *
    * @remarks
-   * A button of style {@link ButtonStyles.Premium | Premium} cannot have an emoji
+   * A button of style {@link ButtonStyles.Premium | Premium} cannot have an emoji.
    */
   emoji?: Partial<Pick<DiscordEmoji, 'id' | 'name' | 'animated'>>;
   /**
-   * A dev-defined unique string sent on click (max 100 characters).
+   * A dev-defined unique string sent on click
    *
    * @remarks
-   * A button of style {@link ButtonStyles.Link | Link} or {@link ButtonStyles.Premium | Premium} cannot have a custom_id
+   * Between 1-100 characters.
+   *
+   * A button of style {@link ButtonStyles.Link | Link} or {@link ButtonStyles.Premium | Premium} cannot have a custom_id.
    */
   custom_id?: string;
   /**
    * Identifier for a purchasable SKU
    *
    * @remarks
-   * Buttons of style {@link ButtonStyles.Premium | Premium} must have a sku_id, any other button with a different style can not have a a sku_id
+   * Buttons of style {@link ButtonStyles.Premium | Premium} must have a sku_id, any other button with a different style can not have a sku_id.
    */
   sku_id?: string;
   /**
    * Url for {@link ButtonStyles.Link | link} buttons that can navigate a user to the web.
    *
    * @remarks
-   * Buttons of style {@link ButtonStyles.Link | Link} must have an url, any other button with a different style can not have an url
-   *
    * Maximum 512 characters.
+   *
+   * Buttons of style {@link ButtonStyles.Link | Link} must have an url, any other button with a different style can not have an url.
    */
   url?: string;
   /** Whether or not this button is disabled */
@@ -192,30 +209,52 @@ export enum ButtonStyles {
 export interface DiscordStringSelectComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.StringSelect;
 
-  /** A custom identifier for this component. Maximum 100 characters. */
+  /**
+   * A custom identifier for this component.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** The choices! Maximum of 25 items. */
+  /**
+   * The choices!
+   *
+   * @remarks
+   * Maximum 25 items.
+   */
   options: DiscordSelectOption[];
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
   /**
    * The minimum number of items that must be chosen.
-   *
-   * @default 1
    *
    * @remarks
    * Between 0-25.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** The maximum number of items that can be chosen. Default 1. Max 25. */
+  /**
+   * The maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Maximum 25.
+   *
+   * @default 1
+   */
   max_values?: number;
   /**
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for string select menus in modals.
    *
    * @default true
    */
@@ -224,7 +263,7 @@ export interface DiscordStringSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -233,11 +272,26 @@ export interface DiscordStringSelectComponent extends DiscordBaseComponent {
 
 /** https://docs.discord.com/developers/components/reference#string-select-select-option-structure */
 export interface DiscordSelectOption {
-  /** The user-facing name of the option. Maximum 25 characters. */
+  /**
+   * The user-facing name of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   label: string;
-  /** The dev-defined value of the option. Maximum 100 characters. */
+  /**
+   * The dev-defined value of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   value: string;
-  /** An additional description of the option. Maximum 50 characters. */
+  /**
+   * An additional description of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   description?: string;
   /** The id, name, and animated properties of an emoji. */
   emoji?: Partial<Pick<DiscordEmoji, 'id' | 'name' | 'animated'>>;
@@ -249,12 +303,12 @@ export interface DiscordSelectOption {
 export interface DiscordStringSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.StringSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.StringSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -277,7 +331,12 @@ export type DiscordStringSelectInteractionResponseFromMessageComponent = Require
 export interface DiscordTextInputComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.TextInput;
 
-  /** The customId of the InputText */
+  /**
+   * The customId of the InputText
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /** The style of the InputText */
   style: TextStyles;
@@ -285,7 +344,7 @@ export interface DiscordTextInputComponent extends DiscordBaseComponent {
    * The label of the InputText.
    *
    * @remarks
-   * Maximum 45 characters
+   * Maximum 45 characters.
    *
    * @deprecated Use the `label` and `description` from the {@link DiscordLabelComponent}
    */
@@ -294,7 +353,11 @@ export interface DiscordTextInputComponent extends DiscordBaseComponent {
   min_length?: number;
   /** The maximum length of the text the user has to provide */
   max_length?: number;
-  /** whether this component is required to be filled, default true */
+  /**
+   * Whether this component is required to be filled
+   *
+   * @default true
+   */
   required?: boolean;
   /** Pre-filled value for input text. */
   value?: string;
@@ -325,33 +388,52 @@ export interface DiscordTextInputInteractionResponse {
 export interface DiscordUserSelectComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.UserSelect;
 
-  /** A custom identifier for this component. Maximum 100 characters. */
+  /**
+   * A custom identifier for this component.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
   /**
    * List of default values for auto-populated select menu components
-   * The number of default values must be in the range defined by minValues and maxValues
+   *
+   * @remarks
+   * The number of default values must be in the range defined by `min_values` and `max_values`.
    */
   default_values?: DiscordSelectMenuDefaultValue[];
   /**
    * The minimum number of items that must be chosen.
    *
-   * @default 1
-   *
    * @remarks
    * Between 0-25.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** The maximum number of items that can be chosen. Default 1. Max 25. */
+  /**
+   * The maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Maximum 25.
+   *
+   * @default 1
+   */
   max_values?: number;
   /**
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for user select menus in modals.
    *
    * @default true
    */
@@ -360,7 +442,7 @@ export interface DiscordUserSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -379,12 +461,12 @@ export interface DiscordSelectMenuDefaultValue {
 export interface DiscordUserSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.UserSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.UserSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -406,33 +488,52 @@ export type DiscordUserSelectInteractionResponseFromMessageComponent = Require<O
 export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.RoleSelect;
 
-  /** A custom identifier for this component. Maximum 100 characters. */
+  /**
+   * A custom identifier for this component.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
   /**
    * List of default values for auto-populated select menu components
-   * The number of default values must be in the range defined by minValues and maxValues
+   *
+   * @remarks
+   * The number of default values must be in the range defined by `min_values` and `max_values`.
    */
   default_values?: DiscordSelectMenuDefaultValue[];
   /**
    * The minimum number of items that must be chosen.
    *
-   * @default 1
-   *
    * @remarks
    * Between 0-25.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** The maximum number of items that can be chosen. Default 1. Max 25. */
+  /**
+   * The maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Maximum 25.
+   *
+   * @default 1
+   */
   max_values?: number;
   /**
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for role select menus in modals.
    *
    * @default true
    */
@@ -441,7 +542,7 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -452,12 +553,12 @@ export interface DiscordRoleSelectComponent extends DiscordBaseComponent {
 export interface DiscordRoleSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.RoleSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.RoleSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -479,33 +580,52 @@ export type DiscordRoleSelectInteractionResponseFromMessageComponent = Require<O
 export interface DiscordMentionableSelectComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.MentionableSelect;
 
-  /** A custom identifier for this component. Maximum 100 characters. */
+  /**
+   * A custom identifier for this component.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
   /**
    * List of default values for auto-populated select menu components
-   * The number of default values must be in the range defined by minValues and maxValues
+   *
+   * @remarks
+   * The number of default values must be in the range defined by `min_values` and `max_values`.
    */
   default_values?: DiscordSelectMenuDefaultValue[];
   /**
    * The minimum number of items that must be chosen.
    *
-   * @default 1
-   *
    * @remarks
    * Between 0-25.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** The maximum number of items that can be chosen. Default 1. Max 25. */
+  /**
+   * The maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Maximum 25.
+   *
+   * @default 1
+   */
   max_values?: number;
   /**
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for mentionable select menus in modals.
    *
    * @default true
    */
@@ -514,7 +634,7 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -525,12 +645,12 @@ export interface DiscordMentionableSelectComponent extends DiscordBaseComponent 
 export interface DiscordMentionableSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.MentionableSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.MentionableSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -558,35 +678,54 @@ export type DiscordMentionableSelectInteractionResponseFromMessageComponent = Re
 export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.ChannelSelect;
 
-  /** A custom identifier for this component. Maximum 100 characters. */
+  /**
+   * A custom identifier for this component.
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /** List of channel types to include in the options list */
   channel_types?: ChannelTypes[];
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
   /**
    * List of default values for auto-populated select menu components
-   * The number of default values must be in the range defined by minValues and maxValues
+   *
+   * @remarks
+   * The number of default values must be in the range defined by `min_values` and `max_values`.
    */
   default_values?: DiscordSelectMenuDefaultValue[];
   /**
    * The minimum number of items that must be chosen.
    *
-   * @default 1
-   *
    * @remarks
    * Between 0-25.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** The maximum number of items that can be chosen. Default 1. Max 25. */
+  /**
+   * The maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Maximum 25.
+   *
+   * @default 1
+   */
   max_values?: number;
   /**
    * Whether this component is required to be filled
    *
    * @remarks
-   * This value is only valid for string select menus in modals
+   * This value is only valid for channel select menus in modals.
    *
    * @default true
    */
@@ -595,7 +734,7 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
    * Whether select menu is disabled
    *
    * @remarks
-   * This value cannot be set for select menus in modals
+   * This value cannot be set for select menus in modals.
    *
    * @default false
    */
@@ -606,12 +745,12 @@ export interface DiscordChannelSelectComponent extends DiscordBaseComponent {
 export interface DiscordChannelSelectInteractionResponse {
   /**
    * @remarks
-   * This is only returned for interaction responses from modals
+   * This is only returned for interaction responses from modals.
    */
   type?: MessageComponentTypes.ChannelSelect;
   /**
    * @remarks
-   * This is only returned for interaction responses from message interactions
+   * This is only returned for interaction responses from message interactions.
    */
   component_type?: MessageComponentTypes.ChannelSelect;
   /** 32 bit integer used as an optional identifier for component */
@@ -638,8 +777,8 @@ export interface DiscordSectionComponent extends DiscordBaseComponent {
 
   /** One to three text components */
   components: DiscordTextDisplayComponent[];
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
-  accessory: DiscordButtonComponent | DiscordThumbnailComponent;
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
+  accessory: DiscordButtonComponent | DiscordThumbnailComponent | DiscordOverflowMenuComponent;
 }
 
 /**
@@ -655,7 +794,7 @@ export interface DiscordTextDisplayComponent extends DiscordBaseComponent {
    * Text that will be displayed similar to a message
    *
    * @remarks
-   * Up to 4000 characters
+   * Maximum 4000 characters.
    */
   content: string;
 }
@@ -672,17 +811,51 @@ export interface DiscordThumbnailComponent extends DiscordBaseComponent {
 
   /** A url or attachment */
   media: DiscordUnfurledMediaItem;
-  /** Alt text for the media, max 1024 characters */
+  /**
+   * Alt text for the media
+   *
+   * @remarks
+   * Maximum 1024 characters.
+   */
   description?: string | null;
-  /** Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the thumbnail should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
+  /**
+   * A thumbnail size
+   *
+   * @default 0
+   */
+  size?: ThumbnailSizes;
+}
+
+/**
+ * https://docs.discord.com/developers/components/reference#thumbnail-thumbnail-sizes
+ *
+ * @remarks
+ * Thumbnails are square. Responsive sizes switch to a smaller size when the message has less room to display.
+ */
+export enum ThumbnailSizes {
+  LargeResponsive,
+  Large,
+  MediumResponsive,
+  Medium,
+  Small,
 }
 
 /** https://docs.discord.com/developers/components/reference#media-gallery-media-gallery-structure */
 export interface DiscordMediaGalleryComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.MediaGallery;
 
-  /** 1 to 10 media gallery items */
+  /**
+   * Media gallery items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
   items: DiscordMediaGalleryItem[];
 }
 
@@ -690,9 +863,18 @@ export interface DiscordMediaGalleryComponent extends DiscordBaseComponent {
 export interface DiscordMediaGalleryItem {
   /** A url or attachment */
   media: DiscordUnfurledMediaItem;
-  /** Alt text for the media, max 1024 characters */
+  /**
+   * Alt text for the media
+   *
+   * @remarks
+   * Maximum 1024 characters.
+   */
   description?: string | null;
-  /** Whether the media should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the media should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
 }
 
@@ -702,7 +884,11 @@ export interface DiscordFileComponent extends DiscordBaseComponent {
 
   /** This unfurled media item is unique in that it only supports attachment references using the attachment://<filename> syntax */
   file: DiscordUnfurledMediaItem;
-  /** Whether the media should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the media should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
   /** The name of the file. This field is ignored and provided by the API as part of the response */
   name?: string;
@@ -714,9 +900,17 @@ export interface DiscordFileComponent extends DiscordBaseComponent {
 export interface DiscordSeparatorComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.Separator;
 
-  /** Whether a visual divider should be displayed in the component. Defaults to `true` */
+  /**
+   * Whether a visual divider should be displayed in the component.
+   *
+   * @default true
+   */
   divider?: boolean;
-  /** Size of separator padding — `1` for small padding, `2` for large padding. Defaults to `1` */
+  /**
+   * Size of separator padding — `1` for small padding, `2` for large padding.
+   *
+   * @default 1
+   */
   spacing?: SeparatorSpacingSize;
 }
 
@@ -730,7 +924,7 @@ export enum SeparatorSpacingSize {
 export interface DiscordContainerComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.Container;
 
-  /** Components of the type action row, text display, section, media gallery, separator, or file */
+  /** Components of the type action row, text display, section, media gallery, separator, file, or collapsible */
   components: Array<
     | DiscordActionRow
     | DiscordTextDisplayComponent
@@ -738,11 +932,72 @@ export interface DiscordContainerComponent extends DiscordBaseComponent {
     | DiscordMediaGalleryComponent
     | DiscordSeparatorComponent
     | DiscordFileComponent
+    | DiscordCollapsibleComponent
   >;
   /** Color for the accent on the container as RGB from 0x000000 to 0xFFFFFF */
   accent_color?: number | null;
-  /** Whether the container should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the container should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#collapsible-collapsible-structure */
+export interface DiscordCollapsibleComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.Collapsible;
+
+  /**
+   * Collapsible items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
+  items: DiscordCollapsibleItem[];
+}
+
+/**
+ * https://docs.discord.com/developers/components/reference#collapsible-collapsible-item-structure
+ *
+ * @remarks
+ * The `label` and `description` are displayed as plain text and don't support markdown. Long labels are truncated to one line and descriptions to two lines.
+ */
+export interface DiscordCollapsibleItem {
+  /**
+   * Text displayed for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  label: string;
+  /**
+   * Text displayed below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /**
+   * Components shown when the item is expanded
+   *
+   * @remarks
+   * At least 1 component.
+   */
+  components: (
+    | DiscordActionRow
+    | DiscordSectionComponent
+    | DiscordTextDisplayComponent
+    | DiscordMediaGalleryComponent
+    | DiscordFileComponent
+    | DiscordSeparatorComponent
+  )[];
 }
 
 /** https://docs.discord.com/developers/components/reference#label-label-structure */
@@ -753,14 +1008,14 @@ export interface DiscordLabelComponent extends DiscordBaseComponent {
    * The label text
    *
    * @remarks
-   * Max 45 characters.
+   * Maximum 45 characters.
    */
   label: string;
   /**
    * An optional description text for the label
    *
    * @remarks
-   * Max 100 characters.
+   * Maximum 100 characters.
    */
   description?: string;
   /** The component within the label */
@@ -775,7 +1030,8 @@ export interface DiscordLabelComponent extends DiscordBaseComponent {
     | DiscordRoleSelectComponent
     | DiscordMentionableSelectComponent
     | DiscordChannelSelectComponent
-    | DiscordFileUploadComponent;
+    | DiscordFileUploadComponent
+    | DiscordColorPickerComponent;
 }
 
 /** https://docs.discord.com/developers/components/reference#label-label-interaction-response-structure */
@@ -794,30 +1050,37 @@ export interface DiscordLabelInteractionResponse {
     | DiscordFileUploadInteractionResponse
     | DiscordRadioGroupInteractionResponse
     | DiscordCheckboxGroupInteractionResponse
-    | DiscordCheckboxInteractionResponse;
+    | DiscordCheckboxInteractionResponse
+    | DiscordColorPickerInteractionResponse;
 }
 
 /** https://docs.discord.com/developers/components/reference#file-upload-file-upload-structure */
 export interface DiscordFileUploadComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.FileUpload;
 
-  /** The custom id for the file upload */
+  /**
+   * The custom id for the file upload
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /**
    * The minimum number of files that must be uploaded
    *
    * @remarks
-   * Between 0-10
+   * Between 0-10.
+   *
+   * Must be either omitted or at least `1` if `required` is omitted or `true`.
    *
    * @default 1
    */
   min_values?: number;
-  /** The maximum number of files that can be uploaded
+  /**
+   * The maximum number of files that can be uploaded
    *
    * @remarks
-   * Between 1-10
-   *
-   * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   * Between 1-10.
    *
    * @default 1
    */
@@ -832,7 +1095,9 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    * The accepted file types for the file upload
    *
    * @remarks
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * Maximum 10 file types.
+   *
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -842,8 +1107,6 @@ export interface DiscordFileUploadComponent extends DiscordBaseComponent {
    *
    * This feature only checks the file extension against the filename and does not inspect the file contents.
    * You are still responsible for validating the actual contents of the file.
-   *
-   * Up to 10 file types.
    */
   file_types?: string[];
 }
@@ -863,21 +1126,50 @@ export interface DiscordFileUploadInteractionResponse {
 /** https://docs.discord.com/developers/components/reference#radio-group-structure */
 export interface DiscordRadioGroupComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.RadioGroup;
-  /** A dev-defined unique string for the component; 1-100 characters. */
+  /**
+   * A dev-defined unique string for the component
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** List of options to show; min 2, max 10. */
+  /**
+   * List of options to show
+   *
+   * @remarks
+   * Between 2-10.
+   */
   options: DiscordRadioGroupOption[];
-  /** Whether a selection is required to submit the modal. Defaults to `true`. */
+  /**
+   * Whether a selection is required to submit the modal.
+   *
+   * @default true
+   */
   required?: boolean;
 }
 
 /** https://docs.discord.com/developers/components/reference#radio-group-option-structure */
 export interface DiscordRadioGroupOption {
-  /** The dev-defined value of the option. Maximum 100 characters. */
+  /**
+   * The dev-defined value of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   value: string;
-  /** The user-facing label of the option. Maximum 100 characters. */
+  /**
+   * The user-facing label of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   label: string;
-  /** An optional description for the option. Maximum 100 characters. */
+  /**
+   * An optional description for the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   description?: string;
   /** Will render this option as already-selected by default. */
   default?: boolean;
@@ -897,34 +1189,70 @@ export interface DiscordRadioGroupInteractionResponse {
 /** https://docs.discord.com/developers/components/reference#checkbox-group-structure */
 export interface DiscordCheckboxGroupComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.CheckboxGroup;
-  /** A dev-defined unique string for the component; 1-100 characters. */
+  /**
+   * A dev-defined unique string for the component
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
-  /** List of options to show; min 1, max 10. */
+  /**
+   * List of options to show
+   *
+   * @remarks
+   * Between 1-10.
+   */
   options: DiscordCheckboxGroupOption[];
   /**
    * Minimum number of items that must be chosen.
    *
-   * @default 1
-   *
    * @remarks
-   * Between 0-25.
+   * Between 0-10.
    *
    * Must be either omitted or at least `1` if `required` is omitted or `true`.
+   *
+   * @default 1
    */
   min_values?: number;
-  /** Maximum number of items that can be chosen; min 1, max 10. Defaults to the number of options. */
+  /**
+   * Maximum number of items that can be chosen.
+   *
+   * @remarks
+   * Between 1-10.
+   *
+   * @default the number of options
+   */
   max_values?: number;
-  /** Whether selecting within the group is required. Defaults to `true`. */
+  /**
+   * Whether selecting within the group is required.
+   *
+   * @default true
+   */
   required?: boolean;
 }
 
 /** https://docs.discord.com/developers/components/reference#checkbox-group-option-structure */
 export interface DiscordCheckboxGroupOption {
-  /** The dev-defined value of the option. Maximum 100 characters. */
+  /**
+   * The dev-defined value of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   value: string;
-  /** The user-facing label of the option. Maximum 100 characters. */
+  /**
+   * The user-facing label of the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   label: string;
-  /** An optional description for the option. Maximum 100 characters. */
+  /**
+   * An optional description for the option.
+   *
+   * @remarks
+   * Maximum 100 characters.
+   */
   description?: string;
   /** Will render this option as already-selected by default. */
   default?: boolean;
@@ -944,7 +1272,12 @@ export interface DiscordCheckboxGroupInteractionResponse {
 /** https://docs.discord.com/developers/components/reference#checkbox-structure */
 export interface DiscordCheckboxComponent extends DiscordBaseComponent {
   type: MessageComponentTypes.Checkbox;
-  /** A dev-defined unique string for the component; 1-100 characters. */
+  /**
+   * A dev-defined unique string for the component
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   custom_id: string;
   /** Whether the checkbox is selected by default. */
   default?: boolean;
@@ -959,6 +1292,144 @@ export interface DiscordCheckboxInteractionResponse {
   custom_id: string;
   /** The state of the checkbox (true if checked, false if unchecked) */
   value: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-structure */
+export interface DiscordOverflowMenuComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.OverflowMenu;
+
+  /**
+   * Overflow Menu Groups
+   *
+   * @remarks
+   * Between 1-8 groups.
+   *
+   * Maximum 8 Menu Action Items across all groups.
+   */
+  groups: DiscordOverflowMenuGroup[];
+}
+
+/** https://docs.discord.com/developers/components/reference#overflow-menu-overflow-menu-group-structure */
+export interface DiscordOverflowMenuGroup {
+  /**
+   * Header text displayed above the group
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label?: string;
+  /**
+   * Menu Action Items
+   *
+   * @remarks
+   * Between 1-8 Menu Action Items.
+   */
+  components: DiscordMenuActionItemComponent[];
+}
+
+/** https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-structure */
+export interface DiscordMenuActionItemComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.MenuActionItem;
+
+  /**
+   * Developer-defined identifier for the item
+   *
+   * @remarks
+   * Between 1-100 characters.
+   *
+   * Non-link items must have a `custom_id`. Items of style {@link MenuActionItemStyles.Link | Link} cannot have a `custom_id`.
+   */
+  custom_id?: string;
+  /**
+   * Text that appears on the item
+   *
+   * @remarks
+   * Between 1-80 characters.
+   */
+  label: string;
+  /**
+   * A menu action item style
+   *
+   * @default 1
+   */
+  style?: MenuActionItemStyles;
+  /**
+   * Text that appears below the label
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  description?: string;
+  /**
+   * URL for link-style items
+   *
+   * @remarks
+   * Maximum 512 characters.
+   *
+   * Items of style {@link MenuActionItemStyles.Link | Link} must have a `url`. Non-link items cannot have a `url`.
+   */
+  url?: string;
+  /** Partial emoji with `name`, `id`, and `animated` */
+  emoji?: Partial<Pick<DiscordEmoji, 'id' | 'name' | 'animated'>>;
+  /**
+   * Whether the item is disabled
+   *
+   * @default false
+   */
+  disabled?: boolean;
+}
+
+/** https://docs.discord.com/developers/components/reference#menu-action-item-menu-action-item-styles */
+export enum MenuActionItemStyles {
+  /** A standard action */
+  Default = 1,
+  /** An action with irreversible consequences */
+  Danger,
+  /** Navigates to a URL */
+  Link,
+}
+
+/** https://docs.discord.com/developers/components/reference#color-picker-color-picker-structure */
+export interface DiscordColorPickerComponent extends DiscordBaseComponent {
+  type: MessageComponentTypes.ColorPicker;
+
+  /**
+   * Developer-defined identifier for the input
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  custom_id: string;
+  /**
+   * Whether a color is required to submit the modal
+   *
+   * @default true
+   */
+  required?: boolean;
+  /**
+   * Color that is pre-selected when the modal opens
+   *
+   * @remarks
+   * From `0x000000` (`0`) to `0xFFFFFF` (`16777215`).
+   */
+  default?: number;
+}
+
+/** https://docs.discord.com/developers/components/reference#color-picker-color-picker-interaction-response-structure */
+export interface DiscordColorPickerInteractionResponse {
+  type: MessageComponentTypes.ColorPicker;
+
+  /** Unique identifier for the component */
+  id: number;
+  /**
+   * Developer-defined identifier for the input
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
+  custom_id: string;
+  /** The selected color as an RGB integer, or `null` if `required` is `false` and no color is selected */
+  value: number | null;
 }
 
 /** https://docs.discord.com/developers/components/reference#unfurled-media-item-unfurled-media-item-structure */
@@ -981,7 +1452,7 @@ export interface DiscordUnfurledMediaItem {
    * Unfurled media item flags combined as a bitfield
    *
    * @remarks
-   * This field is ignored and provided by the API as part of the response
+   * This field is ignored and provided by the API as part of the response.
    *
    * @see {@link DiscordUnfurledMediaItemFlags}
    */

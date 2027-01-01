@@ -14,25 +14,30 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * The id of the guild
    *
    * @remarks
-   * May be missing for some channel object received over gateway guild dispatches
+   * May be missing for some channel object received over gateway guild dispatches.
    */
   guild_id?: string;
   /**
    * Sorting position of the channel
    *
    * @remarks
-   * Channels with the same position are sorted by id
+   * Channels with the same position are sorted by id.
    */
   position?: number;
   /** Explicit permission overwrites for members and roles */
   permission_overwrites?: DiscordOverwrite[];
-  /** The name of the channel (1-100 characters) */
+  /**
+   * The name of the channel
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   name?: string;
   /**
    * The channel topic
    *
    * @remarks
-   * The limit is max of 4096 characters for GUILD_FORUM channels and a max of 1024 characters for all others channel types
+   * Between 0-4096 characters for `GUILD_FORUM` and `GUILD_MEDIA` channels, 0-1024 characters for all others.
    */
   topic?: string | null;
   /** Whether the channel is age-restricted */
@@ -44,10 +49,13 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
   /** The user limit of the voice or stage channel */
   user_limit?: number;
   /**
-   * Amount of seconds a user has to wait before sending another message (0-21600)
+   * Amount of seconds a user has to wait before sending another message
    *
    * @remarks
-   * Bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected
+   * Between 0-21600.
+   *
+   * Bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected.
+   *
    * `rate_limit_per_user` also applies to thread creation. Users can send one message and create one thread during each `rate_limit_per_user` interval.
    */
   rate_limit_per_user?: number;
@@ -99,14 +107,14 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity.
    *
    * @remarks
-   * Can be set to: 60, 1440, 4320, 10080
+   * Can be set to: 60, 1440, 4320, 10080.
    */
   default_auto_archive_duration?: number;
   /**
    * Computed permissions for the invoking user in the channel.
    *
    * @remarks
-   * This does not include implicit permissions, which may need to be checked separately
+   * This does not include implicit permissions, which may need to be checked separately.
    *
    * Only presented when part of `resolved` data received on an interaction.
    */
@@ -115,7 +123,7 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * computed permissions for the bot user in the channel, including overwrites.
    *
    * @remarks
-   * This does not include implicit permissions, which may need to be checked separately
+   * This does not include implicit permissions, which may need to be checked separately.
    *
    * Only included when part of the `resolved` data received on an interaction.
    */
@@ -137,9 +145,23 @@ export interface DiscordChannel extends Partial<DiscordThreadCreateExtra> {
    * This field is copied to the thread at creation time and does not live update.
    */
   default_thread_rate_limit_per_user?: number;
-  /** the default sort order type used to order posts in GUILD_FORUM channels. Defaults to null, which indicates a preferred sort order hasn't been set by a channel admin */
+  /**
+   * The default sort order type used to order posts in `GUILD_FORUM` and `GUILD_MEDIA` channels.
+   *
+   * @remarks
+   * A `null` value indicates a preferred sort order hasn't been set by a channel admin.
+   *
+   * @default null
+   */
   default_sort_order?: SortOrderTypes | null;
-  /** the default forum layout view used to display posts in `GUILD_FORUM` channels. Defaults to `0`, which indicates a layout view has not been set by a channel admin */
+  /**
+   * The default forum layout view used to display posts in `GUILD_FORUM` channels.
+   *
+   * @remarks
+   * A value of `0` indicates a layout view has not been set by a channel admin.
+   *
+   * @default 0
+   */
   default_forum_layout?: ForumLayout;
 }
 
@@ -153,7 +175,12 @@ export enum ChannelTypes {
   GuildVoice,
   /** A direct message between multiple users */
   GroupDm,
-  /** An organizational category that contains up to 50 channels */
+  /**
+   * An organizational category that contains channels
+   *
+   * @remarks
+   * Maximum 50 channels.
+   */
   GuildCategory,
   /** A channel that users can follow and crosspost into their own server */
   GuildAnnouncement,
@@ -202,7 +229,7 @@ export enum ChannelFlags {
    *
    * @remarks
    * Can be set on all textual guild channels and voice channels (not `GUILD_STAGE`).
-   * Can only be set if channel's `nsfw` is false
+   * Can only be set if channel's `nsfw` is false.
    */
   IsSpoilerChannel = 1 << 21,
 }
@@ -273,14 +300,14 @@ export interface DiscordThreadMember {
    * The id of the thread
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    */
   id: string;
   /**
    * The id of the user
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    */
   user_id: string;
   /** The time the current user last joined the thread */
@@ -291,9 +318,9 @@ export interface DiscordThreadMember {
    * The member object of the user
    *
    * @remarks
-   * This value is omtted when sent from a `GUILD_CREATE` event
+   * This value is omitted when sent from a `GUILD_CREATE` event.
    *
-   * Only present when `with_member` is true when calling the List Thread Members and Get Thread Member endpoints,
+   * Only present when `with_member` is true when calling the List Thread Members and Get Thread Member endpoints.
    */
   member?: DiscordMember;
 }
@@ -313,13 +340,28 @@ export interface DiscordDefaultReactionEmoji {
 export interface DiscordForumTag {
   /** The id of the tag */
   id: string;
-  /** The name of the tag (0-20 characters) */
+  /**
+   * The name of the tag
+   *
+   * @remarks
+   * Between 0-20 characters.
+   */
   name: string;
   /** Whether this tag can only be added to or removed from threads by a member with the MANAGE_THREADS permission */
   moderated: boolean;
-  /** The id of a guild's custom emoji. At most one of emoji_id and emoji_name may be set. */
+  /**
+   * The id of a guild's custom emoji
+   *
+   * @remarks
+   * At most one of `emoji_id` and `emoji_name` may be set.
+   */
   emoji_id: string | null;
-  /** The unicode character of the emoji. At most one of emoji_id and emoji_name may be set. */
+  /**
+   * The unicode character of the emoji
+   *
+   * @remarks
+   * At most one of `emoji_id` and `emoji_name` may be set.
+   */
   emoji_name: string | null;
 }
 

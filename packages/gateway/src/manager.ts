@@ -458,6 +458,9 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
     async requestMembers(guildId, options) {
       const shardId = gateway.calculateShardId(guildId);
 
+      // The limit and nonce set below must not end up in the object of the caller, which may be used for further requests.
+      options &&= { ...options };
+
       if (options?.userIds?.length) {
         gateway.logger.debug(`[Gateway] requestMembers guildId: ${guildId} -> setting user limit based on userIds length: ${options.userIds.length}`);
 
@@ -593,31 +596,37 @@ export function createGatewayManager(options: CreateGatewayManagerOptions): Gate
 export interface CreateGatewayManagerOptions {
   /**
    * Id of the first Shard which should get controlled by this manager.
+   *
    * @default 0
    */
   firstShardId?: number;
   /**
    * Id of the last Shard which should get controlled by this manager.
-   * @default 0
+   *
+   * @default totalShards - 1
    */
   lastShardId?: number;
   /**
    * Delay in milliseconds to wait before spawning next shard. OPTIMAL IS ABOVE 5100. YOU DON'T WANT TO HIT THE RATE LIMIT!!!
+   *
    * @default 5300
    */
   spawnShardDelay?: number;
   /**
    * Total amount of shards your bot uses. Useful for zero-downtime updates or resharding.
+   *
    * @default 1
    */
   totalShards?: number;
   /**
    * The amount of shards to load per worker.
+   *
    * @default 25
    */
   shardsPerWorker?: number;
   /**
    * The total amount of workers to use for your bot.
+   *
    * @default 4
    */
   totalWorkers?: number;
@@ -685,6 +694,7 @@ export interface CreateGatewayManagerOptions {
     requestMembers?: {
       /**
        * Whether or not request member requests should be cached.
+       *
        * @default false
        */
       enabled?: boolean;
@@ -692,20 +702,25 @@ export interface CreateGatewayManagerOptions {
   };
   /**
    * The logger that the gateway manager will use.
-   * @default logger // The logger exported by `@discordeno/utils`
+   *
+   * @remarks
+   * The default is the logger exported by `@discordeno/utils`.
+   *
+   * @default logger
    */
   logger?: Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
   /**
    * Make the presence for when the bot connects to the gateway
    *
    * @remarks
-   * This function will be called each time a Shard is going to identify
+   * This function will be called each time a Shard is going to identify.
    */
   makePresence?: () => Promise<DiscordUpdatePresence | undefined>;
   /** Options related to resharding. */
   resharding?: {
     /**
      * Whether or not automated resharding should be enabled.
+     *
      * @default true
      */
     enabled: boolean;
@@ -714,13 +729,14 @@ export interface CreateGatewayManagerOptions {
      *
      * @remarks
      * We use discord recommended shard value to get an **approximation** of the shard full percentage to compare with this value so the bot may not reshard at the exact percentage provided but may reshard when it is a bit higher than the provided percentage.
-     * For accurate calculation, you may override the `checkIfReshardingIsNeeded` function
+     * For accurate calculation, you may override the `checkIfReshardingIsNeeded` function.
      *
-     * @default 80 as in 80%
+     * @default 80
      */
     shardsFullPercentage: number;
     /**
      * The interval in milliseconds, of how often to check whether resharding is needed and reshard automatically. Set to -1 to disable auto resharding.
+     *
      * @default 28800000 (8 hours)
      */
     checkInterval: number;
@@ -766,7 +782,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
      *
      * @remarks
      * This handler works in the same way as the {@link tellWorkerToIdentify} handler.
-     * So you should wait for the worker to have identified the shard before resolving the promise
+     * So you should wait for the worker to have identified the shard before resolving the promise.
      */
     tellWorkerToPrepare: (workerId: number, shardId: number, bucketId: number) => Promise<void>;
     /**
@@ -792,7 +808,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
    * For example using redis pubsub to talk to other servers.
    *
    * @remarks
-   * This should wait for the worker to have identified the shard before resolving the returned promise
+   * This should wait for the worker to have identified the shard before resolving the returned promise.
    */
   tellWorkerToIdentify: (workerId: number, shardId: number, bucketId: number) => Promise<void>;
   /** Tell the manager to identify a Shard. If this Shard is not already managed this will also add the Shard to the manager. */
@@ -901,7 +917,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
    * - The bot is not in the server provided
    * - The shard the message has been sent from does not receive events for the specified guild
    *
-   * To avoid this Discordeno will automatically try to group the ids based on what shard they will need to be sent, but this involves sending multiple messages in multiple shards
+   * To avoid this Discordeno will automatically try to group the ids based on what shard they will need to be sent, but this involves sending multiple messages in multiple shards.
    *
    * @see {@link https://docs.discord.com/developers/events/gateway-events#request-soundboard-sounds}
    */
@@ -911,6 +927,7 @@ export interface GatewayManager extends Required<CreateGatewayManagerOptions> {
     requestMembers: {
       /**
        * Whether or not request member requests should be cached.
+       *
        * @default false
        */
       enabled: boolean;

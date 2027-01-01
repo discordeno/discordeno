@@ -13,7 +13,7 @@ export function createOAuth2Link(options: CreateOAuth2LinkOptions): string {
   if (options.permissions) url += `&permissions=${Array.isArray(options.permissions) ? calculateBits(options.permissions) : options.permissions}`;
   if (options.guildId) url += `&guild_id=${options.guildId}`;
   if (options.disableGuildSelect !== undefined) url += `&disable_guild_select=${options.disableGuildSelect}`;
-  if (options.integrationType) url += `&integration_type=${options.integrationType}`;
+  if (options.integrationType !== undefined) url += `&integration_type=${options.integrationType}`;
 
   // Options defined by RFC 7636 (https://datatracker.ietf.org/doc/html/rfc7636)
   if (options.codeChallenge) url += `&code_challenge=${options.codeChallenge}`;
@@ -59,7 +59,7 @@ export interface CreateOAuth2LinkOptions {
    * The type of response
    *
    * @remarks
-   * Should be defined only if using either OAuth2 authorization, implicit or not, or [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization)
+   * Should be defined only if using either OAuth2 authorization, implicit or not, or [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization).
    */
   responseType?: 'code' | 'token';
   /** The id of the application */
@@ -76,7 +76,7 @@ export interface CreateOAuth2LinkOptions {
    * The redirect uri for after the authentication
    *
    * @remarks
-   * Should be defined only if using either OAuth2 authorization, implicit or not, or [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization)
+   * Should be defined only if using either OAuth2 authorization, implicit or not, or [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization).
    */
   redirectUri?: string;
   /**
@@ -91,21 +91,21 @@ export interface CreateOAuth2LinkOptions {
    * The permissions of the invited bot
    *
    * @remarks
-   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow) or with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization)
+   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow) or with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization).
    */
   permissions?: BigString | PermissionStrings[];
   /**
    * Pre-fills the dropdown picker with a guild for the user
    *
    * @remarks
-   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow) or with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization) or with the `webhook.incoming` scope
+   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow) or with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization) or with the `webhook.incoming` scope.
    */
   guildId?: BigString;
   /**
    * Disallows the user from changing the guild dropdown if set to true
    *
    * @remarks
-   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow), with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization) or with the `webhook.incoming` scope
+   * Should be defined only in a [bot authorization flow](https://docs.discord.com/developers/topics/oauth2#bot-authorization-flow), with [advanced bot authorization](https://docs.discord.com/developers/topics/oauth2#advanced-bot-authorization) or with the `webhook.incoming` scope.
    */
   disableGuildSelect?: boolean;
   /**
@@ -129,7 +129,7 @@ export interface CreateOAuth2LinkOptions {
    * The challenge method used to generate the code challenge
    *
    * @remarks
-   * While the RFC allows for the 'plain' value to be set, discord does not allow it
+   * While the RFC allows for the 'plain' value to be set, discord does not allow it.
    *
    * @see https://datatracker.ietf.org/doc/html/rfc7636#section-4.2
    */

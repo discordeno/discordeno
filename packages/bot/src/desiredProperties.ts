@@ -1,139 +1,46 @@
 import type { RecursivePartial } from '@discordeno/types';
 import type { Collection } from '@discordeno/utils';
 import type { Bot } from './bot.js';
-import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from './commandOptionsParser.js';
-import type {
-  ActivityInstance,
-  ActivityLocation,
-  Attachment,
-  AvatarDecorationData,
-  Channel,
-  ChannelInfo,
-  ChannelInfoData,
-  ChannelMention,
-  Collectibles,
-  Component,
-  DefaultReactionEmoji,
-  Emoji,
-  Entitlement,
-  ForumTag,
-  Guild,
-  GuildOnboarding,
-  GuildOnboardingPrompt,
-  GuildOnboardingPromptOption,
-  IncidentsData,
-  Interaction,
-  InteractionCallback,
-  InteractionCallbackResponse,
-  InteractionResource,
-  Invite,
-  InviteStageInstance,
-  Lobby,
-  LobbyInvite,
-  LobbyMember,
-  LobbyMessage,
-  LobbyMessageLobbyMember,
-  MediaGalleryItem,
-  Member,
-  Message,
-  MessageActivity,
-  MessageCall,
-  MessageInteraction,
-  MessageInteractionMetadata,
-  MessagePin,
-  MessageReference,
-  MessageSnapshot,
-  Nameplate,
-  Poll,
-  PollAnswer,
-  PollAnswerCount,
-  PollMedia,
-  PollResult,
-  Role,
-  RoleColors,
-  ScheduledEvent,
-  ScheduledEventRecurrenceRule,
-  SharedClientTheme,
-  Sku,
-  SoundboardSound,
-  StageInstance,
-  Sticker,
-  Subscription,
-  UnfurledMediaItem,
-  User,
-  UserPrimaryGuild,
-  VoiceState,
-  Webhook,
-} from './transformers/types.js';
+import type { TransformerInformations } from './transformers.js';
 
 /**
- * All the objects that support desired properties
+ * The key that holds the name of the transformer in {@link Transformed}.
  *
- * @private This is subject to breaking changes at any time
+ * @remarks
+ * This is exported as a type because it does not exist at runtime.
+ *
+ * @private This is subject to breaking changes without notice.
  */
-export interface TransformersObjects {
-  activityInstance: ActivityInstance;
-  activityLocation: ActivityLocation;
-  attachment: Attachment;
-  avatarDecorationData: AvatarDecorationData;
-  channel: Channel;
-  channelInfo: ChannelInfo;
-  channelInfoData: ChannelInfoData;
-  channelMention: ChannelMention;
-  collectibles: Collectibles;
-  component: Component;
-  defaultReactionEmoji: DefaultReactionEmoji;
-  emoji: Emoji;
-  entitlement: Entitlement;
-  forumTag: ForumTag;
-  guild: Guild;
-  guildOnboarding: GuildOnboarding;
-  guildOnboardingPrompt: GuildOnboardingPrompt;
-  guildOnboardingPromptOption: GuildOnboardingPromptOption;
-  incidentsData: IncidentsData;
-  interaction: Interaction;
-  interactionCallback: InteractionCallback;
-  interactionCallbackResponse: InteractionCallbackResponse;
-  interactionResource: InteractionResource;
-  invite: Invite;
-  inviteStageInstance: InviteStageInstance;
-  lobby: Lobby;
-  lobbyMember: LobbyMember;
-  lobbyMessage: LobbyMessage;
-  lobbyMessageLobbyMember: LobbyMessageLobbyMember;
-  lobbyInvite: LobbyInvite;
-  mediaGalleryItem: MediaGalleryItem;
-  member: Member;
-  message: Message;
-  messageActivity: MessageActivity;
-  messageCall: MessageCall;
-  messageInteraction: MessageInteraction;
-  messageInteractionMetadata: MessageInteractionMetadata;
-  messagePin: MessagePin;
-  messageReference: MessageReference;
-  messageSnapshot: MessageSnapshot;
-  nameplate: Nameplate;
-  poll: Poll;
-  pollAnswer: PollAnswer;
-  pollAnswerCount: PollAnswerCount;
-  pollMedia: PollMedia;
-  pollResult: PollResult;
-  role: Role;
-  roleColors: RoleColors;
-  scheduledEvent: ScheduledEvent;
-  scheduledEventRecurrenceRule: ScheduledEventRecurrenceRule;
-  sharedClientTheme: SharedClientTheme;
-  sku: Sku;
-  soundboardSound: SoundboardSound;
-  stageInstance: StageInstance;
-  sticker: Sticker;
-  subscription: Subscription;
-  unfurledMediaItem: UnfurledMediaItem;
-  user: User;
-  userPrimaryGuild: UserPrimaryGuild;
-  voiceState: VoiceState;
-  webhook: Webhook;
+declare const TransformerSymbol: unique symbol;
+
+export type { TransformerSymbol };
+
+/**
+ * The base of all the objects that support desired properties.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+export interface Transformed<TKey extends keyof TransformerInformations> {
+  /**
+   * The name of the transformer of this object, used to find its desired properties.
+   *
+   * @remarks
+   * This only exists in the types, the objects do not have it.
+   */
+  [TransformerSymbol]?: TKey;
 }
+
+/**
+ * All the objects that support desired properties.
+ *
+ * @private This is subject to breaking changes at any time.
+ */
+type TransformersObjects = CheckTransformerKeys<{
+  [K in keyof TransformerInformations]: TransformerInformations[K]['transformed'];
+}>;
+
+/** Gives a type error when an object does not extend {@link Transformed} with the name of its transformer, as its desired properties would be ignored. */
+type CheckTransformerKeys<T extends { [K in keyof T]: Transformed<K & keyof TransformerInformations> }> = T;
 
 /**
  * Metadata for typescript to create the correct types for desired properties
@@ -263,6 +170,43 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
   defaultValue: TDefault = false as TDefault,
 ): CompleteDesiredProperties<T, TDefault> {
   return {
+    activity: {
+      name: defaultValue,
+      type: defaultValue,
+      url: defaultValue,
+      createdAt: defaultValue,
+      timestamps: defaultValue,
+      applicationId: defaultValue,
+      statusDisplayType: defaultValue,
+      details: defaultValue,
+      detailsUrl: defaultValue,
+      state: defaultValue,
+      stateUrl: defaultValue,
+      emoji: defaultValue,
+      party: defaultValue,
+      assets: defaultValue,
+      secrets: defaultValue,
+      instance: defaultValue,
+      flags: defaultValue,
+      buttons: defaultValue,
+      ...desiredProperties.activity,
+    },
+    activityAssets: {
+      largeImage: defaultValue,
+      largeText: defaultValue,
+      largeUrl: defaultValue,
+      smallImage: defaultValue,
+      smallText: defaultValue,
+      smallUrl: defaultValue,
+      inviteCoverImage: defaultValue,
+      ...desiredProperties.activityAssets,
+    },
+    activityEmoji: {
+      id: defaultValue,
+      animated: defaultValue,
+      name: defaultValue,
+      ...desiredProperties.activityEmoji,
+    },
     activityInstance: {
       applicationId: defaultValue,
       instanceId: defaultValue,
@@ -277,6 +221,87 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       id: defaultValue,
       kind: defaultValue,
       ...desiredProperties.activityLocation,
+    },
+    application: {
+      flags: defaultValue,
+      flagsNew: defaultValue,
+      icon: defaultValue,
+      rpcOrigins: defaultValue,
+      termsOfServiceUrl: defaultValue,
+      privacyPolicyUrl: defaultValue,
+      primarySkuId: defaultValue,
+      slug: defaultValue,
+      coverImage: defaultValue,
+      owner: defaultValue,
+      team: defaultValue,
+      guildId: defaultValue,
+      guild: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      description: defaultValue,
+      botPublic: defaultValue,
+      botRequireCodeGrant: defaultValue,
+      verifyKey: defaultValue,
+      customInstallUrl: defaultValue,
+      approximateGuildCount: defaultValue,
+      approximateUserInstallCount: defaultValue,
+      approximateUserAuthorizationCount: defaultValue,
+      installParams: defaultValue,
+      bot: defaultValue,
+      redirectUris: defaultValue,
+      interactionsEndpointUrl: defaultValue,
+      integrationTypesConfig: defaultValue,
+      roleConnectionsVerificationUrl: defaultValue,
+      tags: defaultValue,
+      eventWebhooksUrl: defaultValue,
+      eventWebhooksStatus: defaultValue,
+      eventWebhooksTypes: defaultValue,
+      ...desiredProperties.application,
+    },
+    applicationCommand: {
+      options: defaultValue,
+      description: defaultValue,
+      guildId: defaultValue,
+      nameLocalizations: defaultValue,
+      descriptionLocalizations: defaultValue,
+      defaultMemberPermissions: defaultValue,
+      type: defaultValue,
+      version: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      applicationId: defaultValue,
+      dmPermission: defaultValue,
+      ...desiredProperties.applicationCommand,
+    },
+    applicationCommandOption: {
+      type: defaultValue,
+      name: defaultValue,
+      nameLocalizations: defaultValue,
+      description: defaultValue,
+      descriptionLocalizations: defaultValue,
+      required: defaultValue,
+      choices: defaultValue,
+      options: defaultValue,
+      channelTypes: defaultValue,
+      minValue: defaultValue,
+      maxValue: defaultValue,
+      minLength: defaultValue,
+      maxLength: defaultValue,
+      autocomplete: defaultValue,
+      fileTypes: defaultValue,
+      ...desiredProperties.applicationCommandOption,
+    },
+    applicationCommandOptionChoice: {
+      nameLocalizations: defaultValue,
+      name: defaultValue,
+      value: defaultValue,
+      ...desiredProperties.applicationCommandOptionChoice,
+    },
+    applicationCommandPermissions: {
+      id: defaultValue,
+      type: defaultValue,
+      permission: defaultValue,
+      ...desiredProperties.applicationCommandPermissions,
     },
     attachment: {
       id: defaultValue,
@@ -299,6 +324,64 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       placeholder: defaultValue,
       placeholderVersion: defaultValue,
       ...desiredProperties.attachment,
+    },
+    auditLogEntry: {
+      id: defaultValue,
+      userId: defaultValue,
+      reason: defaultValue,
+      changes: defaultValue,
+      targetId: defaultValue,
+      actionType: defaultValue,
+      options: defaultValue,
+      ...desiredProperties.auditLogEntry,
+    },
+    autoModerationAction: {
+      type: defaultValue,
+      metadata: defaultValue,
+      ...desiredProperties.autoModerationAction,
+    },
+    autoModerationActionExecution: {
+      channelId: defaultValue,
+      messageId: defaultValue,
+      alertSystemMessageId: defaultValue,
+      guildId: defaultValue,
+      userId: defaultValue,
+      content: defaultValue,
+      action: defaultValue,
+      ruleTriggerType: defaultValue,
+      ruleId: defaultValue,
+      matchedKeyword: defaultValue,
+      matchedContent: defaultValue,
+      ...desiredProperties.autoModerationActionExecution,
+    },
+    autoModerationActionMetadata: {
+      customMessage: defaultValue,
+      durationSeconds: defaultValue,
+      channelId: defaultValue,
+      ...desiredProperties.autoModerationActionMetadata,
+    },
+    autoModerationRule: {
+      triggerMetadata: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      guildId: defaultValue,
+      eventType: defaultValue,
+      triggerType: defaultValue,
+      enabled: defaultValue,
+      creatorId: defaultValue,
+      exemptRoles: defaultValue,
+      exemptChannels: defaultValue,
+      actions: defaultValue,
+      ...desiredProperties.autoModerationRule,
+    },
+    autoModerationRuleTriggerMetadata: {
+      keywordFilter: defaultValue,
+      regexPatterns: defaultValue,
+      presets: defaultValue,
+      allowList: defaultValue,
+      mentionTotalLimit: defaultValue,
+      mentionRaidProtectionEnabled: defaultValue,
+      ...desiredProperties.autoModerationRuleTriggerMetadata,
     },
     channel: {
       type: defaultValue,
@@ -397,7 +480,71 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       values: defaultValue,
       resolved: defaultValue,
       fileTypes: defaultValue,
+      groups: defaultValue,
       ...desiredProperties.component,
+    },
+    embed: {
+      description: defaultValue,
+      type: defaultValue,
+      url: defaultValue,
+      image: defaultValue,
+      video: defaultValue,
+      audio: defaultValue,
+      title: defaultValue,
+      timestamp: defaultValue,
+      color: defaultValue,
+      footer: defaultValue,
+      thumbnail: defaultValue,
+      provider: defaultValue,
+      author: defaultValue,
+      fields: defaultValue,
+      components: defaultValue,
+      flags: defaultValue,
+      ...desiredProperties.embed,
+    },
+    embedAudio: {
+      url: defaultValue,
+      proxyUrl: defaultValue,
+      contentType: defaultValue,
+      description: defaultValue,
+      ...desiredProperties.embedAudio,
+    },
+    embedAuthor: {
+      url: defaultValue,
+      iconUrl: defaultValue,
+      proxyIconUrl: defaultValue,
+      name: defaultValue,
+      ...desiredProperties.embedAuthor,
+    },
+    embedFooter: {
+      iconUrl: defaultValue,
+      proxyIconUrl: defaultValue,
+      text: defaultValue,
+      ...desiredProperties.embedFooter,
+    },
+    embedImage: {
+      proxyUrl: defaultValue,
+      height: defaultValue,
+      width: defaultValue,
+      url: defaultValue,
+      contentType: defaultValue,
+      placeholder: defaultValue,
+      placeholderVersion: defaultValue,
+      description: defaultValue,
+      flags: defaultValue,
+      ...desiredProperties.embedImage,
+    },
+    embedVideo: {
+      proxyUrl: defaultValue,
+      height: defaultValue,
+      width: defaultValue,
+      url: defaultValue,
+      contentType: defaultValue,
+      placeholder: defaultValue,
+      placeholderVersion: defaultValue,
+      description: defaultValue,
+      flags: defaultValue,
+      ...desiredProperties.embedVideo,
     },
     forumTag: {
       emojiId: defaultValue,
@@ -406,6 +553,12 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       moderated: defaultValue,
       name: defaultValue,
       ...desiredProperties.forumTag,
+    },
+    gatewayBot: {
+      url: defaultValue,
+      shards: defaultValue,
+      sessionStartLimit: defaultValue,
+      ...desiredProperties.gatewayBot,
     },
     emoji: {
       id: defaultValue,
@@ -475,12 +628,66 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       incidentsData: defaultValue,
       ...desiredProperties.guild,
     },
+    guildApplicationCommandPermissions: {
+      id: defaultValue,
+      guildId: defaultValue,
+      applicationId: defaultValue,
+      permissions: defaultValue,
+      ...desiredProperties.guildApplicationCommandPermissions,
+    },
+    guildWidget: {
+      id: defaultValue,
+      name: defaultValue,
+      members: defaultValue,
+      channels: defaultValue,
+      instantInvite: defaultValue,
+      presenceCount: defaultValue,
+      ...desiredProperties.guildWidget,
+    },
+    guildWidgetSettings: {
+      channelId: defaultValue,
+      enabled: defaultValue,
+      ...desiredProperties.guildWidgetSettings,
+    },
     incidentsData: {
       dmSpamDetectedAt: defaultValue,
       dmsDisabledUntil: defaultValue,
       invitesDisabledUntil: defaultValue,
       raidDetectedAt: defaultValue,
       ...desiredProperties.incidentsData,
+    },
+    integration: {
+      user: defaultValue,
+      enabled: defaultValue,
+      syncing: defaultValue,
+      roleId: defaultValue,
+      enableEmoticons: defaultValue,
+      expireBehavior: defaultValue,
+      expireGracePeriod: defaultValue,
+      syncedAt: defaultValue,
+      subscriberCount: defaultValue,
+      revoked: defaultValue,
+      application: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      guildId: defaultValue,
+      type: defaultValue,
+      account: defaultValue,
+      scopes: defaultValue,
+      ...desiredProperties.integration,
+    },
+    integrationAccount: {
+      id: defaultValue,
+      name: defaultValue,
+      ...desiredProperties.integrationAccount,
+    },
+    integrationApplication: {
+      bot: defaultValue,
+      icon: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      description: defaultValue,
+      ...desiredProperties.integrationApplication,
     },
     interaction: {
       id: defaultValue,
@@ -518,6 +725,36 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       interaction: defaultValue,
       resource: defaultValue,
       ...desiredProperties.interactionCallbackResponse,
+    },
+    interactionDataOption: {
+      focused: defaultValue,
+      name: defaultValue,
+      type: defaultValue,
+      value: defaultValue,
+      options: defaultValue,
+      ...desiredProperties.interactionDataOption,
+    },
+    interactionData: {
+      components: defaultValue,
+      customId: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      options: defaultValue,
+      resolved: defaultValue,
+      targetId: defaultValue,
+      type: defaultValue,
+      values: defaultValue,
+      componentType: defaultValue,
+      ...desiredProperties.interactionData,
+    },
+    interactionDataResolved: {
+      users: defaultValue,
+      members: defaultValue,
+      roles: defaultValue,
+      channels: defaultValue,
+      messages: defaultValue,
+      attachments: defaultValue,
+      ...desiredProperties.interactionDataResolved,
     },
     interactionResource: {
       type: defaultValue,
@@ -638,6 +875,8 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       messageId: defaultValue,
       channelId: defaultValue,
       guildId: defaultValue,
+      failIfNotExists: defaultValue,
+      type: defaultValue,
       ...desiredProperties.messageReference,
     },
     messageCall: {
@@ -651,6 +890,33 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       label: defaultValue,
       palette: defaultValue,
       ...desiredProperties.nameplate,
+    },
+    optionalAuditEntryInfo: {
+      applicationId: defaultValue,
+      autoModerationRuleName: defaultValue,
+      autoModerationRuleTriggerType: defaultValue,
+      channelId: defaultValue,
+      count: defaultValue,
+      deleteMemberDays: defaultValue,
+      id: defaultValue,
+      membersRemoved: defaultValue,
+      messageId: defaultValue,
+      roleName: defaultValue,
+      type: defaultValue,
+      integrationType: defaultValue,
+      status: defaultValue,
+      ...desiredProperties.optionalAuditEntryInfo,
+    },
+    presence: {
+      desktop: defaultValue,
+      mobile: defaultValue,
+      web: defaultValue,
+      vr: defaultValue,
+      user: defaultValue,
+      guildId: defaultValue,
+      status: defaultValue,
+      activities: defaultValue,
+      ...desiredProperties.presence,
     },
     role: {
       name: defaultValue,
@@ -706,6 +972,13 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       count: defaultValue,
       ...desiredProperties.scheduledEventRecurrenceRule,
     },
+    sessionStartLimit: {
+      total: defaultValue,
+      remaining: defaultValue,
+      resetAfter: defaultValue,
+      maxConcurrency: defaultValue,
+      ...desiredProperties.sessionStartLimit,
+    },
     sharedClientTheme: {
       colors: defaultValue,
       baseMix: defaultValue,
@@ -734,6 +1007,18 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       spoiler: defaultValue,
       ...desiredProperties.mediaGalleryItem,
     },
+    collapsibleItem: {
+      label: defaultValue,
+      description: defaultValue,
+      expanded: defaultValue,
+      components: defaultValue,
+      ...desiredProperties.collapsibleItem,
+    },
+    overflowMenuGroup: {
+      label: defaultValue,
+      components: defaultValue,
+      ...desiredProperties.overflowMenuGroup,
+    },
     sticker: {
       id: defaultValue,
       packId: defaultValue,
@@ -747,6 +1032,57 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       user: defaultValue,
       sortValue: defaultValue,
       ...desiredProperties.sticker,
+    },
+    stickerPack: {
+      coverStickerId: defaultValue,
+      bannerAssetId: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      description: defaultValue,
+      stickers: defaultValue,
+      skuId: defaultValue,
+      ...desiredProperties.stickerPack,
+    },
+    team: {
+      icon: defaultValue,
+      id: defaultValue,
+      name: defaultValue,
+      ownerUserId: defaultValue,
+      members: defaultValue,
+      ...desiredProperties.team,
+    },
+    teamMember: {
+      membershipState: defaultValue,
+      teamId: defaultValue,
+      user: defaultValue,
+      role: defaultValue,
+      ...desiredProperties.teamMember,
+    },
+    template: {
+      description: defaultValue,
+      isDirty: defaultValue,
+      name: defaultValue,
+      creatorId: defaultValue,
+      createdAt: defaultValue,
+      code: defaultValue,
+      usageCount: defaultValue,
+      creator: defaultValue,
+      updatedAt: defaultValue,
+      sourceGuildId: defaultValue,
+      serializedSourceGuild: defaultValue,
+      ...desiredProperties.template,
+    },
+    threadMember: {
+      flags: defaultValue,
+      id: defaultValue,
+      userId: defaultValue,
+      joinTimestamp: defaultValue,
+      member: defaultValue,
+      ...desiredProperties.threadMember,
+    },
+    threadMemberGuildCreate: {
+      joinTimestamp: defaultValue,
+      ...desiredProperties.threadMemberGuildCreate,
     },
     unfurledMediaItem: {
       url: defaultValue,
@@ -791,6 +1127,14 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       asset: defaultValue,
       skuId: defaultValue,
       ...desiredProperties.avatarDecorationData,
+    },
+    voiceRegion: {
+      id: defaultValue,
+      name: defaultValue,
+      custom: defaultValue,
+      optimal: defaultValue,
+      deprecated: defaultValue,
+      ...desiredProperties.voiceRegion,
     },
     webhook: {
       id: defaultValue,
@@ -956,16 +1300,30 @@ export function createDesiredPropertiesObject<T extends RecursivePartial<Transfo
       code: defaultValue,
       ...desiredProperties.lobbyInvite,
     },
+    welcomeScreen: {
+      description: defaultValue,
+      welcomeChannels: defaultValue,
+      ...desiredProperties.welcomeScreen,
+    },
+    welcomeScreenChannel: {
+      channelId: defaultValue,
+      description: defaultValue,
+      emojiId: defaultValue,
+      emojiName: defaultValue,
+      ...desiredProperties.welcomeScreenChannel,
+    },
   } satisfies TransformersDesiredProperties as CompleteDesiredProperties<T, TDefault>;
 }
 
-/** @private This is subject to breaking changes without notices */
-export type Equals<T1, T2> = Required<T1> extends Required<T2> ? (Required<T2> extends Required<T1> ? true : false) : false;
-
-/** @private This is subject to breaking changes without notices */
-export type KeyByValue<TObj, TValue> = {
-  [Key in keyof TObj]: Equals<TObj[Key], TValue> extends true ? Key : never;
-}[keyof TObj];
+/**
+ * Get the name of the transformer of an object, or never if it is not a transformed object.
+ *
+ * @remarks
+ * `Required` is needed because `TransformerSymbol` is optional, and an optional property does not match a required one.
+ *
+ * @private This is subject to breaking changes without notice.
+ */
+export type TransformerKey<T> = Required<T> extends { [TransformerSymbol]: infer K extends keyof TransformersObjects } ? K : never;
 
 /** @private This is subject to breaking changes without notices */
 export type Complete<TObj, TDefault> = {
@@ -994,13 +1352,15 @@ export type DesiredPropertiesMetadata = {
   };
 };
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type DesirableProperties<T extends TransformersObjects[keyof TransformersObjects]> = Exclude<
   keyof T,
+  // Exclude the name of the transformer
+  | typeof TransformerSymbol
   // Exclude the props that depend on something else from the desirable properties
-  | keyof TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies']
+  | keyof TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies']
   // Exclude the props that are always present
-  | TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['alwaysPresents'][number]
+  | TransformersDesiredPropertiesMetadata[TransformerKey<T>]['alwaysPresents'][number]
 >;
 
 /** @private This is subject to breaking changes without notices */
@@ -1020,8 +1380,8 @@ export type AreDependenciesSatisfied<T, TDependencies extends Record<string, str
   [K in keyof T]: IsKeyDesired<T[K], TDependencies, TProps> extends true ? true : false;
 };
 
-/** @private This is subject to breaking changes without notices */
-export type IsKeyDesired<TKey, TDependencies extends Record<string, string[]> | undefined, TProps> = TProps extends never // If the props are never, all props are allowed
+/** @private This is subject to breaking changes without notice. */
+export type IsKeyDesired<TKey, TDependencies extends Record<string, string[]> | undefined, TProps> = [TProps] extends [never] // If the props are never, all props are allowed
   ? true
   : TKey extends keyof TProps // The key has a desired props?
     ? // Yes, is it true?
@@ -1049,28 +1409,18 @@ export enum DesiredPropertiesBehavior {
   ChangeType,
 }
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type RemoveKeyIfUndesired<Key, T, TProps extends TransformersDesiredProperties> =
-  IsKeyDesired<
-    Key,
-    TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies'],
-    TProps[KeyByValue<TransformersObjects, T>]
-  > extends true
-    ? Key
-    : never;
+  IsKeyDesired<Key, TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies'], TProps[TransformerKey<T>]> extends true ? Key : never;
 
-/** @private This is subject to breaking changes without notices */
+/** @private This is subject to breaking changes without notice. */
 export type GetErrorWhenUndesired<
   Key extends keyof T,
   T,
   TProps extends TransformersDesiredProperties,
   TBehavior extends DesiredPropertiesBehavior,
   // This generic value is used as an alias
-  TIsDesired = IsKeyDesired<
-    Key,
-    TransformersDesiredPropertiesMetadata[KeyByValue<TransformersObjects, T>]['dependencies'],
-    TProps[KeyByValue<TransformersObjects, T>]
-  >,
+  TIsDesired = IsKeyDesired<Key, TransformersDesiredPropertiesMetadata[TransformerKey<T>]['dependencies'], TProps[TransformerKey<T>]>,
 > = TIsDesired extends true ? TransformProperty<T[Key], TProps, TBehavior> : TIsDesired;
 
 /** @private This is subject to breaking changes without notices */
@@ -1081,9 +1431,8 @@ export type IsObject<T> = T extends object ? (T extends Function ? false : true)
 //      - Is it an array?
 //      - Is it a collection?
 //      - Is it a bot?
+//      - Is it an async function?
 //      - Is it a transformed object?
-//      - Is it an interaction resolved data member?
-//      - Is it an interaction resolved data channel?
 //      - Is it an object?
 //      - It's not an object
 
@@ -1099,47 +1448,45 @@ export type TransformProperty<T, TProps extends TransformersDesiredProperties, T
       ? // Yes, check for nested proprieties
         Collection<U, TransformProperty<UObj, TProps, TBehavior>>
       : // No, is it a Bot?
-        Equals<T, Bot> extends true
+        T extends Bot
         ? // Yes, return a bot with the correct set of props & behavior
-          Bot<TProps, TBehavior>
-        : // No, is it a transformed object?
-          T extends TransformersObjects[keyof TransformersObjects]
-          ? // Yes, apply the desired props
-            SetupDesiredProps<T, TProps, TBehavior>
-          : // No, is it an interaction resolved data member? | We need to check this here because the type itself has not way of getting the desired props
-            Equals<T, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
+          Bot extends T
+          ? Bot<TProps, TBehavior>
+          : // It has more properties than the bot, keep them
+            Bot<TProps, TBehavior> & Omit<T, keyof Bot>
+        : // No, is it an async function?
+          T extends (...args: infer P) => Promise<infer R>
+          ? // Yes, we need to ensure we transform the return type as well
+            (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
+          : // No, is it a transformed object?
+            Required<T> extends { [TransformerSymbol]: keyof TransformersObjects }
             ? // Yes, apply the desired props
-              InteractionResolvedDataMember<TProps, TBehavior>
-            : // No, is it an interaction resolved data channel? | We need to check this here because the type itself has not way of getting the desired props
-              Equals<T, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>> extends true
-              ? // Yes, apply the desired props
-                InteractionResolvedDataChannel<TProps, TBehavior>
-              : // Is it a function?
-                T extends (...args: infer P) => Promise<infer R>
-                ? // Yes, we need to ensure we transform the return type as well
-                  (...args: P) => Promise<TransformProperty<R, TProps, TBehavior>>
-                : // Is it an object?
-                  IsObject<T> extends true
-                  ? // Yes, we need to ensure we transform the nested properties as well
-                    { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
-                  : // No, this is a normal value such as string / bigint / number
-                    T;
+              SetupDesiredProps<T, TProps, TBehavior>
+            : // No, is it an object?
+              IsObject<T> extends true
+              ? // Yes, we need to ensure we transform the nested properties as well
+                { [K in keyof T]: TransformProperty<T[K], TProps, TBehavior> }
+              : // No, this is a normal value such as string / bigint / number
+                T;
 
 /**
  * Apply desired properties to an object.
  *
  * @remarks
- * If the object is not a transformed object that supports desired properties this function behaves the same as TransformProperty on the entire object
+ * If the object is not a transformed object that supports desired properties this function behaves the same as TransformProperty on the entire object.
  */
 export type SetupDesiredProps<
   T,
   TProps extends TransformersDesiredProperties,
   TBehavior extends DesiredPropertiesBehavior = DesiredPropertiesBehavior.RemoveKey,
 > = {
+  // The name of the transformer is always removed, as the objects do not have it
   // When the behavior is to remove the key we use the RemoveKeyIfUndesired type helper else return the Key as is
-  [Key in keyof T as TBehavior extends DesiredPropertiesBehavior.RemoveKey
-    ? RemoveKeyIfUndesired<Key, T, TProps>
-    : Key]: // When the behavior is to change the type we use the GetErrorWhenUndesired type helper else apply the desired props to the key and return
+  [Key in keyof T as Key extends typeof TransformerSymbol
+    ? never
+    : TBehavior extends DesiredPropertiesBehavior.RemoveKey
+      ? RemoveKeyIfUndesired<Key, T, TProps>
+      : Key]: // When the behavior is to change the type we use the GetErrorWhenUndesired type helper else apply the desired props to the key and return
   TBehavior extends DesiredPropertiesBehavior.ChangeType
     ? GetErrorWhenUndesired<Key, T, TProps, TBehavior>
     : TransformProperty<T[Key], TProps, TBehavior>;

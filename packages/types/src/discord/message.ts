@@ -237,9 +237,7 @@ export enum MessageFlags {
 
 /** https://docs.discord.com/developers/resources/message#message-interaction-metadata-object */
 export type DiscordMessageInteractionMetadata =
-  | DiscordApplicationCommandInteractionMetadata
-  | DiscordMessageComponentInteractionMetadata
-  | DiscordModalSubmitInteractionMetadata;
+  DiscordApplicationCommandInteractionMetadata | DiscordMessageComponentInteractionMetadata | DiscordModalSubmitInteractionMetadata;
 
 /** https://docs.discord.com/developers/resources/message#message-interaction-metadata-object-application-command-interaction-metadata-structure */
 export interface DiscordApplicationCommandInteractionMetadata {
@@ -312,7 +310,11 @@ export interface DiscordMessageReference {
   channel_id?: string;
   /** id of the originating message's guild */
   guild_id?: string;
-  /** When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message, default true */
+  /**
+   * When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message
+   *
+   * @default true
+   */
   fail_if_not_exists?: boolean;
 }
 
@@ -322,14 +324,14 @@ export enum DiscordMessageReferenceType {
    * A standard reference used by replies.
    *
    * @remarks
-   * When the type is set to this value, the field referenced_message on the message will be present
+   * When the type is set to this value, the field referenced_message on the message will be present.
    */
   Default,
   /**
    * Reference used to point to a message at a point in time.
    *
    * @remarks
-   * When the type is set to this value, the field message_snapshot on the message will be present
+   * When the type is set to this value, the field message_snapshot on the message will be present.
    *
    * This value can only be used for basic messages;
    * i.e. messages which do not have strong bindings to a non global entity.
@@ -415,7 +417,8 @@ export interface DiscordEmbed {
   /**
    * Components that make up the embed
    *
-   * @remarks Only present on `components` type embeds.
+   * @remarks
+   * Only present on `components` type embeds.
    */
   components?: DiscordMessageComponents;
   /**
@@ -559,7 +562,12 @@ export interface DiscordAttachment {
   filename: string;
   /** The title of the file */
   title?: string;
-  /** description for the file (max 1024 characters) */
+  /**
+   * Description for the file
+   *
+   * @remarks
+   * Maximum 1024 characters.
+   */
   description?: string;
   /** The attachment's [media type](https://en.wikipedia.org/wiki/Media_type) */
   content_type?: string;
@@ -654,11 +662,25 @@ export enum AllowedMentionsTypes {
 export interface DiscordAllowedMentions {
   /** An array of allowed mention types to parse from the content. */
   parse?: AllowedMentionsTypes[];
-  /** Array of role_ids to mention (Max size of 100) */
+  /**
+   * Array of role_ids to mention
+   *
+   * @remarks
+   * Maximum 100.
+   */
   roles?: string[];
-  /** Array of user_ids to mention (Max size of 100) */
+  /**
+   * Array of user_ids to mention
+   *
+   * @remarks
+   * Maximum 100.
+   */
   users?: string[];
-  /** For replies, whether to mention the author of the message being replied to (default false) */
+  /**
+   * For replies, whether to mention the author of the message being replied to
+   *
+   * @default false
+   */
   replied_user?: boolean;
 }
 
@@ -684,11 +706,26 @@ export interface DiscordMessagePin {
 
 /** https://docs.discord.com/developers/resources/message#shared-client-theme-object-shared-client-theme-object-structure */
 export interface DiscordSharedClientTheme {
-  /** The hexadecimal-encoded colors of the theme (max of 5) */
+  /**
+   * The hexadecimal-encoded colors of the theme
+   *
+   * @remarks
+   * Maximum 5.
+   */
   colors: string[];
-  /** The direction of the theme's colors (max of 360) */
+  /**
+   * The direction of the theme's colors
+   *
+   * @remarks
+   * Maximum 360.
+   */
   gradient_angle: number;
-  /** The intensity of the theme's colors (max of 100) */
+  /**
+   * The intensity of the theme's colors
+   *
+   * @remarks
+   * Maximum 100.
+   */
   base_mix: number;
   /** The mode of the theme */
   base_theme?: DiscordBaseTheme | null;

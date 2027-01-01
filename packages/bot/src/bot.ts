@@ -136,9 +136,9 @@ export interface CreateBotOptions<TProps extends RecursivePartial<TransformersDe
    * This factory will be invoked to create the logger for gateway, rest and bot
    *
    * @remarks
-   * If not provided the default logger will be used with rest and gateway sharing the same logger
+   * If not provided the default logger will be used with rest and gateway sharing the same logger.
    *
-   * This function will be invoked 3 times, one with the name of `REST`, one with `GATEWAY` and the third one with name `BOT`
+   * This function will be invoked 3 times, one with the name of `REST`, one with `GATEWAY` and the third one with name `BOT`.
    */
   loggerFactory?: (name: 'REST' | 'GATEWAY' | 'BOT') => Pick<typeof logger, 'debug' | 'info' | 'warn' | 'error' | 'fatal'>;
 }

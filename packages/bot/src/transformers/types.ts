@@ -33,6 +33,7 @@ import type {
   DiscordGuildOnboardingPromptType,
   DiscordInteractionContextType,
   DiscordInviteType,
+  DiscordMessageReferenceType,
   DiscordPollLayoutType,
   DiscordScheduledEventRecurrenceRuleFrequency,
   DiscordScheduledEventRecurrenceRuleMonth,
@@ -55,6 +56,7 @@ import type {
   InteractionResponseTypes,
   InteractionTypes,
   Localization,
+  MenuActionItemStyles,
   MessageActivityTypes,
   MessageComponentTypes,
   MessageFlags,
@@ -80,14 +82,15 @@ import type {
   TargetTypes,
   TeamMembershipStates,
   TextStyles,
+  ThumbnailSizes,
   VerificationLevels,
   VideoQualityModes,
   WebhookTypes,
 } from '@discordeno/types';
 import type { Collection, ImageOptions } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { InteractionResolvedDataChannel, InteractionResolvedDataMember } from '../commandOptionsParser.js';
-import type { DesiredPropertiesBehavior, TransformersDesiredProperties } from '../desiredProperties.js';
+import type { InteractionResolvedDataChannelKeys } from '../commandOptionsParser.js';
+import type { Transformed, TransformerSymbol } from '../desiredProperties.js';
 import type { ChannelToggles } from './toggles/channel.js';
 import type { EmojiToggles } from './toggles/emoji.js';
 import type { GuildFeatureKeys, GuildToggles } from './toggles/guild.js';
@@ -98,7 +101,7 @@ import type { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { UserToggles } from './toggles/user.js';
 import type { VoiceStateToggles } from './toggles/voice.js';
 
-export interface Activity {
+export interface Activity extends Transformed<'activity'> {
   /** The activity's name */
   name: string;
   /** Activity type */
@@ -133,17 +136,22 @@ export interface Activity {
   instance?: boolean;
   /** Activity flags `OR`d together, describes what the payload includes */
   flags?: number;
-  /** The custom buttons shown in the Rich Presence (max 2) */
+  /**
+   * The custom buttons shown in the Rich Presence
+   *
+   * @remarks
+   * Maximum 2.
+   */
   buttons?: ActivityButton[];
 }
 
-export interface ActivityEmoji {
+export interface ActivityEmoji extends Transformed<'activityEmoji'> {
   id?: bigint;
   animated?: boolean;
   name: string;
 }
 
-export interface ActivityAssets {
+export interface ActivityAssets extends Transformed<'activityAssets'> {
   /** The id for a large asset of the activity, usually a snowflake */
   largeImage?: string;
   /** Text displayed when hovering over the large image of the activity */
@@ -165,7 +173,7 @@ export interface ActivityButton {
   label: string;
 }
 
-export interface ActivityInstance {
+export interface ActivityInstance extends Transformed<'activityInstance'> {
   /** Application ID */
   applicationId: bigint;
   /** Activity Instance ID */
@@ -178,7 +186,7 @@ export interface ActivityInstance {
   users: bigint[];
 }
 
-export interface ActivityLocation {
+export interface ActivityLocation extends Transformed<'activityLocation'> {
   /** The unique identifier for the location */
   id: string;
   /** Enum describing kind of location */
@@ -189,7 +197,7 @@ export interface ActivityLocation {
   guildId?: bigint;
 }
 
-export interface Application {
+export interface Application extends Transformed<'application'> {
   flags?: ApplicationFlags;
   flagsNew?: ToggleBitfield;
   icon?: bigint;
@@ -199,10 +207,10 @@ export interface Application {
   primarySkuId?: string;
   slug?: string;
   coverImage?: bigint;
-  owner?: User;
+  owner?: Partial<User>;
   team?: Team;
   guildId?: bigint;
-  guild?: Guild;
+  guild?: Partial<Guild>;
   id: bigint;
   name: string;
   description: string;
@@ -214,7 +222,7 @@ export interface Application {
   approximateUserInstallCount?: number;
   approximateUserAuthorizationCount?: number;
   installParams?: ApplicationInstallParams;
-  bot?: User;
+  bot?: Partial<User>;
   redirectUris?: string[];
   interactionsEndpointUrl?: string;
   integrationTypesConfig?: Partial<Record<DiscordApplicationIntegrationType, ApplicationIntegrationTypeConfiguration>>;
@@ -237,7 +245,7 @@ export interface ApplicationInstallParams {
   permissions: bigint;
 }
 
-export interface ApplicationCommand {
+export interface ApplicationCommand extends Transformed<'applicationCommand'> {
   options?: ApplicationCommandOption[];
   description: string;
   guildId?: bigint;
@@ -252,18 +260,36 @@ export interface ApplicationCommand {
   dmPermission: boolean;
 }
 
-export interface ApplicationCommandOption {
+export interface ApplicationCommandOption extends Transformed<'applicationCommandOption'> {
   /** Value of Application Command Option Type */
   type: ApplicationCommandOptionTypes;
-  /** 1-32 character name matching lowercase `^[\w-]{1,32}$` */
+  /**
+   * Name of the option
+   *
+   * @remarks
+   * Between 1-32 characters.
+   *
+   * {@link ApplicationCommandTypes.ChatInput | ChatInput} command names and command option names must match the following regex `^[-_\u02BC\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$` with the unicode flag set.
+   * If there is a lowercase variant of any letters used, you must use those.
+   * Characters with no lowercase variants and/or uncased letters are still allowed.
+   */
   name: string;
   /** Localization object for the `name` field. Values follow the same restrictions as `name` */
   nameLocalizations?: Localization;
-  /** 1-100 character description */
+  /**
+   * Description of the command option
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   description: string;
   /** Localization object for the `description` field. Values follow the same restrictions as `description` */
   descriptionLocalizations?: Localization;
-  /** If the parameter is required or optional--default `false` */
+  /**
+   * If the parameter is required or optional
+   *
+   * @default false
+   */
   required?: boolean;
   /** Choices for `string` and `int` types for the user to pick from */
   choices?: ApplicationCommandOptionChoice[];
@@ -285,7 +311,9 @@ export interface ApplicationCommandOption {
    * The accepted file types for the file upload
    *
    * @remarks
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * Maximum 10 file types.
+   *
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -295,26 +323,24 @@ export interface ApplicationCommandOption {
    *
    * This feature only checks the file extension against the filename and does not inspect the file contents.
    * You are still responsible for validating the actual contents of the file.
-   *
-   * Up to 10 file types.
    */
   fileTypes?: string[];
 }
 
-export interface ApplicationCommandOptionChoice {
+export interface ApplicationCommandOptionChoice extends Transformed<'applicationCommandOptionChoice'> {
   nameLocalizations?: Localization;
   name: string;
   value: string | number;
 }
 
-export interface GuildApplicationCommandPermissions {
+export interface GuildApplicationCommandPermissions extends Transformed<'guildApplicationCommandPermissions'> {
   id: bigint;
   guildId: bigint;
   applicationId: bigint;
   permissions: ApplicationCommandPermissions[];
 }
 
-export interface ApplicationCommandPermissions {
+export interface ApplicationCommandPermissions extends Transformed<'applicationCommandPermissions'> {
   /** The id of the role or user */
   id: bigint;
   /** Role or User */
@@ -323,7 +349,7 @@ export interface ApplicationCommandPermissions {
   permission: boolean;
 }
 
-export interface Attachment {
+export interface Attachment extends Transformed<'attachment'> {
   /** Name of file attached */
   filename: string;
   /** The title of the file */
@@ -343,7 +369,12 @@ export interface Attachment {
   proxyUrl: string;
   /** Attachment id */
   id: bigint;
-  /** description for the file (max 1024 characters) */
+  /**
+   * Description for the file
+   *
+   * @remarks
+   * Maximum 1024 characters.
+   */
   description?: string;
   /** Height of file (if image or video) */
   height?: number;
@@ -374,7 +405,7 @@ export interface Attachment {
   application?: Application;
 }
 
-export interface AuditLogEntry {
+export interface AuditLogEntry extends Transformed<'auditLogEntry'> {
   id: bigint;
   userId?: bigint;
   reason?: string;
@@ -384,7 +415,7 @@ export interface AuditLogEntry {
   options?: OptionalAuditEntryInfo;
 }
 
-export interface OptionalAuditEntryInfo {
+export interface OptionalAuditEntryInfo extends Transformed<'optionalAuditEntryInfo'> {
   applicationId?: bigint;
   autoModerationRuleName?: string;
   autoModerationRuleTriggerType?: string;
@@ -400,7 +431,7 @@ export interface OptionalAuditEntryInfo {
   status?: string;
 }
 
-export interface AutoModerationActionExecution {
+export interface AutoModerationActionExecution extends Transformed<'autoModerationActionExecution'> {
   channelId?: bigint;
   messageId?: bigint;
   alertSystemMessageId?: bigint;
@@ -414,18 +445,18 @@ export interface AutoModerationActionExecution {
   matchedContent: string;
 }
 
-export interface AutoModerationAction {
+export interface AutoModerationAction extends Transformed<'autoModerationAction'> {
   type: AutoModerationActionType;
   metadata?: AutoModerationActionMetadata;
 }
 
-export interface AutoModerationActionMetadata {
+export interface AutoModerationActionMetadata extends Transformed<'autoModerationActionMetadata'> {
   customMessage?: string;
   durationSeconds?: number;
   channelId?: bigint;
 }
 
-export interface AutoModerationRule {
+export interface AutoModerationRule extends Transformed<'autoModerationRule'> {
   triggerMetadata?: AutoModerationRuleTriggerMetadata;
   id: bigint;
   name: string;
@@ -439,7 +470,7 @@ export interface AutoModerationRule {
   actions: AutoModerationAction[];
 }
 
-export interface AutoModerationRuleTriggerMetadata {
+export interface AutoModerationRuleTriggerMetadata extends Transformed<'autoModerationRuleTriggerMetadata'> {
   /**
    * Substrings which will be searched for in content.
    *
@@ -479,9 +510,9 @@ export interface AutoModerationRuleTriggerMetadata {
    * Total number of unique role and user mentions allowed per message.
    *
    * @remarks
-   * Only present with {@link AutoModerationTriggerTypes.MentionSpam}.
+   * Maximum 50.
    *
-   * Maximum of 50
+   * Only present with {@link AutoModerationTriggerTypes.MentionSpam}.
    */
   mentionTotalLimit?: number;
   /**
@@ -493,14 +524,14 @@ export interface AutoModerationRuleTriggerMetadata {
   mentionRaidProtectionEnabled?: boolean;
 }
 
-export interface AvatarDecorationData {
+export interface AvatarDecorationData extends Transformed<'avatarDecorationData'> {
   /** the avatar decoration hash */
   asset: bigint;
   /** id of the avatar decoration's SKU */
   skuId: bigint;
 }
 
-export interface Channel {
+export interface Channel extends Transformed<'channel'> {
   /** The id of the channel */
   id: bigint;
   /** The compressed form of all the boolean values on this channel. */
@@ -511,9 +542,19 @@ export interface Channel {
   guildId?: bigint;
   /** Sorting position of the channel */
   position?: number;
-  /** The name of the channel (1-100 characters) */
+  /**
+   * The name of the channel
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   name?: string;
-  /** The channel topic (0-4096 characters for GUILD_FORUM channels, 0-1024 characters for all others) */
+  /**
+   * The channel topic
+   *
+   * @remarks
+   * Between 0-4096 characters for `GUILD_FORUM` and `GUILD_MEDIA` channels, 0-1024 characters for all others.
+   */
   topic?: string;
   /** The id of the last message sent in this channel (may not point to an existing or valid message) */
   lastMessageId?: bigint;
@@ -521,11 +562,23 @@ export interface Channel {
   bitrate?: number;
   /** The user limit of the voice or stage channel */
   userLimit?: number;
-  /** Amount of seconds a user has to wait before sending another message (0-21600); bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected */
+  /**
+   * Amount of seconds a user has to wait before sending another message
+   *
+   * @remarks
+   * Between 0-21600.
+   *
+   * Bots, as well as users with the permission `BYPASS_SLOWMODE`, are unaffected.
+   */
   rateLimitPerUser?: number;
   /** Id of the creator of the thread */
   ownerId?: bigint;
-  /** For guild channels: Id of the parent category for a channel (each parent category can contain up to 50 channels), for threads: id of the text channel this thread was created */
+  /**
+   * For guild channels: Id of the parent category for a channel, for threads: id of the text channel this thread was created
+   *
+   * @remarks
+   * Each parent category can contain up to 50 channels.
+   */
   parentId?: bigint;
   /** When the last pinned message was pinned. This may be null in events such as GUILD_CREATE when a message is not pinned. */
   lastPinTimestamp?: number;
@@ -545,7 +598,12 @@ export interface Channel {
    */
   internalThreadMetadata?: InternalChannelThreadMetadata;
   member?: ThreadMember;
-  /** Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity, can be set to: 60, 1440, 4320, 10080 */
+  /**
+   * Default duration for newly created threads, in minutes, to automatically archive the thread after recent activity.
+   *
+   * @remarks
+   * Can be set to: 60, 1440, 4320, 10080.
+   */
   defaultAutoArchiveDuration?: number;
   /** computed permissions for the invoking user in the channel, including overwrites, only included when part of the resolved data received on an interaction. This does not include implicit permissions, which may need to be checked separately. */
   permissions?: Permissions;
@@ -576,7 +634,14 @@ export interface Channel {
   defaultReactionEmoji?: DefaultReactionEmoji;
   /** the initial `rateLimitPerUser` to set on newly created threads in a channel. this field is copied to the thread at creation time and does not live update. */
   defaultThreadRateLimitPerUser?: number;
-  /** The default sort order type used to order posts in `GUILD_FORUM` and `GUILD_MEDIA` channels. Defaults to null, which indicates a preferred sort order hasn't been set by a channel admin */
+  /**
+   * The default sort order type used to order posts in `GUILD_FORUM` and `GUILD_MEDIA` channels.
+   *
+   * @remarks
+   * A `null` value indicates a preferred sort order hasn't been set by a channel admin.
+   *
+   * @default null
+   */
   defaultSortOrder?: SortOrderTypes | null;
   defaultForumLayout?: ForumLayout;
   /** Whether the channel is age-restricted */
@@ -606,7 +671,7 @@ export interface Channel {
   }[];
 }
 
-export interface ChannelMention {
+export interface ChannelMention extends Transformed<'channelMention'> {
   /** Id of the channel */
   id: bigint;
   /** Id of the guild containing the channel */
@@ -617,14 +682,24 @@ export interface ChannelMention {
   name: string;
 }
 
-export interface ForumTag {
+export interface ForumTag extends Transformed<'forumTag'> {
   /** The id of the tag */
   id: bigint;
-  /** The name of the tag (0-20 characters) */
+  /**
+   * The name of the tag
+   *
+   * @remarks
+   * Between 0-20 characters.
+   */
   name: string;
   /** Whether this tag can only be added to or removed from threads by a member with the MANAGE_THREADS permission */
   moderated: boolean;
-  /** The id of a guild's custom emoji At most one of emoji_id and emoji_name may be set. */
+  /**
+   * The id of a guild's custom emoji
+   *
+   * @remarks
+   * At most one of `emojiId` and `emojiName` may be set.
+   */
   emojiId: bigint;
   /** The unicode character of the emoji */
   emojiName: string | null;
@@ -658,66 +733,144 @@ export interface ChannelThreadMetadata {
   archived: boolean;
 }
 
-export interface Component {
+export interface Component extends Transformed<'component'> {
   /** component type */
   type: MessageComponentTypes;
-  /** a developer-defined identifier for the component, max 100 characters */
+  /**
+   * A developer-defined identifier for the component
+   *
+   * @remarks
+   * Between 1-100 characters.
+   */
   customId?: string;
-  /** whether this component is required to be filled, default true */
+  /**
+   * Whether this component is required to be filled
+   *
+   * @default true
+   */
   required?: boolean;
-  /** whether the component is disabled, default false */
+  /**
+   * Whether the component is disabled
+   *
+   * @default false
+   */
   disabled?: boolean;
-  /** For different styles/colors of the buttons */
-  style?: ButtonStyles | TextStyles;
-  /** text that appears on the button (max 80 characters) */
+  /** For different styles/colors of the buttons, text inputs and menu action items */
+  style?: ButtonStyles | TextStyles | MenuActionItemStyles;
+  /**
+   * Text that appears on the button
+   *
+   * @remarks
+   * Maximum 80 characters.
+   */
   label?: string;
-  /** the dev-define value of the option, max 100 characters for select or 4000 for input; or boolean for checkbox response. */
-  value?: string | boolean;
+  /**
+   * The dev-define value of the option; or boolean for checkbox response; or RGB integer for color picker response.
+   *
+   * @remarks
+   * Maximum 100 characters for select or 4000 for input.
+   */
+  value?: string | boolean | number;
   /** Emoji object that includes fields of name, id, and animated supporting unicode and custom emojis. */
-  emoji?: Pick<Partial<Emoji>, 'id' | 'name' | 'animated'>;
-  /** optional url for link-style buttons that can navigate a user to the web. Only type 5 Link buttons can have a url */
+  emoji?: Partial<Pick<Emoji, 'id' | 'name' | 'animated' | typeof TransformerSymbol>>;
+  /** optional url for link-style buttons and menu action items that can navigate a user to the web. Only Link buttons and Link menu action items can have a url */
   url?: string;
   /** List of channel types to include in a channel select menu options list */
   channelTypes?: ChannelTypes[];
-  /** The choices! Maximum of 25 items. */
-  /** The string select options or the radio or checkbox group options */
+  /**
+   * The string select options or the radio or checkbox group options
+   *
+   * @remarks
+   * Maximum 25 items for string selects.
+   */
   options?: SelectOption[] | RadioGroupOption[] | CheckboxGroupOption[];
-  /** A custom placeholder text if nothing is selected. Maximum 150 characters. */
+  /**
+   * A custom placeholder text if nothing is selected.
+   *
+   * @remarks
+   * Maximum 150 characters.
+   */
   placeholder?: string;
-  /** The minimum number of items that must be selected. Default 1. Between 1-25. */
+  /**
+   * The minimum number of items that must be selected.
+   *
+   * @remarks
+   * Between 0-25.
+   *
+   * @default 1
+   */
   minValues?: number;
-  /** The maximum number of items that can be selected. Default 1. Between 1-25. */
+  /**
+   * The maximum number of items that can be selected.
+   *
+   * @remarks
+   * Between 1-25.
+   *
+   * @default 1
+   */
   maxValues?: number;
-  /** The minimum input length for a text input. Between 0-4000. */
+  /**
+   * The minimum input length for a text input.
+   *
+   * @remarks
+   * Between 0-4000.
+   */
   minLength?: number;
-  /** The maximum input length for a text input. Between 1-4000. */
+  /**
+   * The maximum input length for a text input.
+   *
+   * @remarks
+   * Between 1-4000.
+   */
   maxLength?: number;
   /** a list of child components */
   components?: Component[];
-  /** List of default values for auto-populated select menu components; number of default values must be in the range defined by min_values and max_values */
+  /**
+   * List of default values for auto-populated select menu components
+   *
+   * @remarks
+   * The number of default values must be in the range defined by `minValues` and `maxValues`.
+   */
   defaultValues?: ComponentDefaultValue[];
   /** Identifier for a purchasable SKU, only available when using premium-style buttons */
   skuId?: bigint;
   /** Optional identifier for component */
   id?: number;
-  /** A thumbnail or a button component, with a future possibility of adding more compatible components */
+  /** A thumbnail, a button or an overflow menu component, with a future possibility of adding more compatible components */
   accessory?: Component;
   /**
    * Text that will be displayed similar to a message
    *
    * @remarks
-   * Up to 4000 characters
+   * Maximum 4000 characters.
    */
   content?: string;
   /** Alt text for the media */
   description?: string;
-  /** Whether the thumbnail should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the thumbnail should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
-  /** 1 to 10 media gallery items */
-  items?: MediaGalleryItem[];
-  /** Whether a visual divider should be displayed in the component. Defaults to `true` */
+  /**
+   * Media gallery items or collapsible items
+   *
+   * @remarks
+   * Between 1-10 items.
+   */
+  items?: MediaGalleryItem[] | CollapsibleItem[];
+  /**
+   * Whether a visual divider should be displayed in the component.
+   *
+   * @default true
+   */
   divider?: boolean;
-  /** Size of separator padding — `1` for small padding, `2` for large padding. Defaults to `1` */
+  /**
+   * Size of separator padding — `1` for small padding, `2` for large padding.
+   *
+   * @default 1
+   */
   spacing?: SeparatorSpacingSize;
   /** This unfurled media item is unique in that it only supports attachment references using the attachment://<filename> syntax */
   file?: UnfurledMediaItem;
@@ -727,21 +880,28 @@ export interface Component {
   accentColor?: number;
   /** The name of the file. This field is ignored and provided by the API as part of the response */
   name?: string;
-  /** The size of the file in bytes. This field is ignored and provided by the API as part of the response */
-  size?: number;
+  /**
+   * The size of the file in bytes, or the {@link ThumbnailSizes | size} of the thumbnail
+   *
+   * @remarks
+   * For files, this field is ignored and provided by the API as part of the response.
+   */
+  size?: number | ThumbnailSizes;
   /** The component within the label */
   component?: Component;
   /** The text of the selected options */
   values?: string[];
-  /** Whether the checkbox is selected by default (Checkbox component). */
-  default?: boolean;
+  /** Whether the checkbox is selected by default (Checkbox component), or the color that is pre-selected when the modal opens (Color Picker component). */
+  default?: boolean | number;
   /** Resolved entities from selected options */
   resolved?: InteractionDataResolved;
   /**
    * The accepted file types for the file upload
    *
    * @remarks
-   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`)
+   * Maximum 10 file types.
+   *
+   * The supported values are `image`, `video`, `audio` or any dot prefixed extension (e.g. `.pdf`).
    *
    * Extensions are case-insensitive and are normalized to lowercase, so `.PDF` and `.pdf` are equivalent.
    *
@@ -751,13 +911,18 @@ export interface Component {
    *
    * This feature only checks the file extension against the filename and does not inspect the file contents.
    * You are still responsible for validating the actual contents of the file.
-   *
-   * Up to 10 file types.
    */
   fileTypes?: string[];
+  /**
+   * Overflow menu groups
+   *
+   * @remarks
+   * Between 1-8 groups.
+   */
+  groups?: OverflowMenuGroup[];
 }
 
-export interface UnfurledMediaItem {
+export interface UnfurledMediaItem extends Transformed<'unfurledMediaItem'> {
   /** Supports arbitrary urls and attachment://<filename> references */
   url: string;
   /** The proxied url of the media item. This field is ignored and provided by the API as part of the response */
@@ -776,7 +941,7 @@ export interface UnfurledMediaItem {
    * Unfurled media item flags combined as a bitfield
    *
    * @remarks
-   * This field is ignored and provided by the API as part of the response
+   * This field is ignored and provided by the API as part of the response.
    *
    * @see {@link DiscordUnfurledMediaItemFlags}
    */
@@ -787,13 +952,39 @@ export interface UnfurledMediaItem {
   attachmentId?: bigint;
 }
 
-export interface MediaGalleryItem {
+export interface MediaGalleryItem extends Transformed<'mediaGalleryItem'> {
   /** A url or attachment */
   media: UnfurledMediaItem;
   /** Alt text for the media */
   description?: string;
-  /** Whether the media should be a spoiler (or blurred out). Defaults to `false` */
+  /**
+   * Whether the media should be a spoiler (or blurred out).
+   *
+   * @default false
+   */
   spoiler?: boolean;
+}
+
+export interface CollapsibleItem extends Transformed<'collapsibleItem'> {
+  /** Text displayed for the item */
+  label: string;
+  /** Text displayed below the label */
+  description?: string;
+  /**
+   * Whether the item is expanded when the message is first displayed
+   *
+   * @default false
+   */
+  expanded?: boolean;
+  /** Components shown when the item is expanded */
+  components: Component[];
+}
+
+export interface OverflowMenuGroup extends Transformed<'overflowMenuGroup'> {
+  /** Header text displayed above the group */
+  label?: string;
+  /** Menu Action Items */
+  components: Component[];
 }
 
 export interface ComponentDefaultValue {
@@ -803,7 +994,7 @@ export interface ComponentDefaultValue {
   type: 'user' | 'role' | 'channel';
 }
 
-export interface Embed {
+export interface Embed extends Transformed<'embed'> {
   description?: string;
   type?: EmbedTypes;
   url?: string;
@@ -823,7 +1014,7 @@ export interface Embed {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedImage {
+export interface EmbedImage extends Transformed<'embedImage'> {
   proxyUrl?: string;
   height?: number;
   width?: number;
@@ -840,7 +1031,7 @@ export interface EmbedImage {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedVideo {
+export interface EmbedVideo extends Transformed<'embedVideo'> {
   url?: string;
   proxyUrl?: string;
   height?: number;
@@ -857,14 +1048,14 @@ export interface EmbedVideo {
   flags?: ToggleBitfield;
 }
 
-export interface EmbedAudio {
+export interface EmbedAudio extends Transformed<'embedAudio'> {
   url?: string;
   proxyUrl?: string;
   contentType?: string;
   description?: string;
 }
 
-export interface EmbedFooter {
+export interface EmbedFooter extends Transformed<'embedFooter'> {
   iconUrl?: string;
   proxyIconUrl?: string;
   text: string;
@@ -875,7 +1066,7 @@ export interface EmbedProvider {
   url?: string;
 }
 
-export interface EmbedAuthor {
+export interface EmbedAuthor extends Transformed<'embedAuthor'> {
   url?: string;
   iconUrl?: string;
   proxyIconUrl?: string;
@@ -888,7 +1079,7 @@ export interface EmbedField {
   value: string;
 }
 
-export interface Emoji {
+export interface Emoji extends Transformed<'emoji'> {
   /** Emoji name (can only be null in reaction emoji objects) */
   name?: string;
   /** Emoji id */
@@ -908,14 +1099,14 @@ export interface Emoji {
   toggles: EmojiToggles;
 }
 
-export interface DefaultReactionEmoji {
+export interface DefaultReactionEmoji extends Transformed<'defaultReactionEmoji'> {
   /** The id of a guild's custom emoji */
   emojiId: bigint;
   /** The unicode character of the emoji */
   emojiName?: string;
 }
 
-export interface Entitlement {
+export interface Entitlement extends Transformed<'entitlement'> {
   /** ID of the entitlement */
   id: bigint;
   /** ID of the SKU */
@@ -938,21 +1129,26 @@ export interface Entitlement {
   consumed?: boolean;
 }
 
-export interface GetGatewayBot {
+export interface GetGatewayBot extends Transformed<'gatewayBot'> {
   url: string;
   shards: number;
   sessionStartLimit: SessionStartLimit;
 }
 
-export interface SessionStartLimit {
+export interface SessionStartLimit extends Transformed<'sessionStartLimit'> {
   total: number;
   remaining: number;
   resetAfter: number;
   maxConcurrency: number;
 }
 
-export interface Guild {
-  /** Guild name (2-100 characters, excluding trailing and leading whitespace) */
+export interface Guild extends Transformed<'guild'> {
+  /**
+   * Guild name
+   *
+   * @remarks
+   * Between 2-100 characters, excluding trailing and leading whitespace.
+   */
   name: string;
   /** True if the user is the owner of the guild */
   owner?: boolean;
@@ -978,7 +1174,12 @@ export interface Guild {
   unavailable?: boolean;
   /** Total number of members in this guild */
   memberCount: number;
-  /** The maximum number of presences for the guild (the default value, currently 25000, is in effect when null is returned) */
+  /**
+   * The maximum number of presences for the guild
+   *
+   * @remarks
+   * This is `undefined` apart from the largest of guilds, as Discord returns `null` for all others.
+   */
   maxPresences?: number;
   /** The maximum number of members for the guild */
   maxMembers?: number;
@@ -1046,7 +1247,11 @@ export interface Guild {
   presences?: Partial<PresenceUpdate>[];
   /** Banner hash */
   banner?: bigint;
-  /** The preferred locale of a Community guild; used in server discovery and notices from Discord; defaults to "en-US" */
+  /**
+   * The preferred locale of a Community guild; used in server discovery and notices from Discord
+   *
+   * @default "en-US"
+   */
   preferredLocale: string;
   /** The id of the channel where admins and moderators of Community guilds receive notices from Discord */
   publicUpdatesChannelId?: bigint;
@@ -1062,7 +1267,7 @@ export interface Guild {
   incidentsData: IncidentsData;
 }
 
-export interface IncidentsData {
+export interface IncidentsData extends Transformed<'incidentsData'> {
   /** When invites get enabled again */
   invitesDisabledUntil?: number;
   /** When direct messages get enabled again */
@@ -1073,7 +1278,7 @@ export interface IncidentsData {
   raidDetectedAt?: number;
 }
 
-export interface Integration {
+export interface Integration extends Transformed<'integration'> {
   user?: User;
   enabled?: boolean;
   syncing?: boolean;
@@ -1093,7 +1298,7 @@ export interface Integration {
   scopes: OAuth2Scope[];
 }
 
-export interface IntegrationApplication {
+export interface IntegrationApplication extends Transformed<'integrationApplication'> {
   bot?: User;
   icon?: bigint;
   id: bigint;
@@ -1101,12 +1306,12 @@ export interface IntegrationApplication {
   description: string;
 }
 
-export interface IntegrationAccount {
+export interface IntegrationAccount extends Transformed<'integrationAccount'> {
   id: string;
   name: string;
 }
 
-export interface Interaction {
+export interface Interaction extends Transformed<'interaction'> {
   /** The bot object */
   bot: Bot;
   /** Whether or not this interaction has been responded to. */
@@ -1198,14 +1403,14 @@ export interface Interaction {
   delete: (messageId?: BigString) => Promise<void>;
 }
 
-export interface InteractionCallbackResponse {
+export interface InteractionCallbackResponse extends Transformed<'interactionCallbackResponse'> {
   /** The interaction object associated with the interaction response */
   interaction: InteractionCallback;
   /** The resource that was created by the interaction response. */
   resource?: InteractionResource;
 }
 
-export interface InteractionCallback {
+export interface InteractionCallback extends Transformed<'interactionCallback'> {
   id: bigint;
   type: InteractionTypes;
   /** Instance ID of the Activity if one was launched or joined */
@@ -1218,7 +1423,7 @@ export interface InteractionCallback {
   responseMessageEphemeral?: boolean;
 }
 
-export interface InteractionResource {
+export interface InteractionResource extends Transformed<'interactionResource'> {
   type: InteractionResponseTypes;
   /**
    * Represents the Activity launched by this interaction.
@@ -1236,7 +1441,7 @@ export interface InteractionResource {
   message?: Message;
 }
 
-export interface InteractionData {
+export interface InteractionData extends Transformed<'interactionData'> {
   type?: ApplicationCommandTypes;
   componentType?: MessageComponentTypes;
   customId?: string;
@@ -1249,16 +1454,16 @@ export interface InteractionData {
   targetId?: bigint;
 }
 
-export interface InteractionDataResolved {
+export interface InteractionDataResolved extends Transformed<'interactionDataResolved'> {
   messages?: Collection<bigint, Partial<Message>>;
   users?: Collection<bigint, User>;
-  members?: Collection<bigint, InteractionResolvedDataMember<TransformersDesiredProperties, DesiredPropertiesBehavior>>;
+  members?: Collection<bigint, Omit<Member, 'user' | 'deaf' | 'mute'>>;
   roles?: Collection<bigint, Role>;
-  channels?: Collection<bigint, InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior>>;
+  channels?: Collection<bigint, Pick<Channel, InteractionResolvedDataChannelKeys>>;
   attachments?: Collection<bigint, Attachment>;
 }
 
-export interface InteractionDataOption {
+export interface InteractionDataOption extends Transformed<'interactionDataOption'> {
   name: string;
   type: ApplicationCommandOptionTypes;
   value?: string | number | boolean;
@@ -1266,7 +1471,7 @@ export interface InteractionDataOption {
   focused?: boolean;
 }
 
-export interface Invite {
+export interface Invite extends Transformed<'invite'> {
   /** The type of invite */
   type: DiscordInviteType;
   /** The channel the invite is for */
@@ -1306,10 +1511,10 @@ export interface Invite {
   /**
    * The roles assigned to the user upon accepting the invite
    */
-  roles?: Pick<Role, 'id' | 'name' | 'position' | 'color' | 'colors' | 'icon' | 'unicodeEmoji'>[];
+  roles?: Pick<Role, 'id' | 'name' | 'position' | 'color' | 'colors' | 'icon' | 'unicodeEmoji' | typeof TransformerSymbol>[];
 }
 
-export interface Member {
+export interface Member extends Transformed<'member'> {
   /** The user id of the member. */
   id: bigint;
   /** The compressed form of all the boolean values on this user. */
@@ -1319,7 +1524,7 @@ export interface Member {
    *
    * @remarks
    * This will always be present unless the member object is from thread member object.
-   * */
+   */
   guildId?: bigint;
   /** The user this guild member represents */
   user?: User;
@@ -1361,7 +1566,7 @@ export interface Member {
   collectibles?: Collectibles;
 }
 
-export interface Message {
+export interface Message extends Transformed<'message'> {
   /** Sent with Rich Presence-related chat embeds */
   activity?: MessageActivity;
   /** Sent with Rich Presence-related chat embeds */
@@ -1395,7 +1600,7 @@ export interface Message {
    * Deprecated in favor of {@link interactionMetadata}
    */
   interaction?: MessageInteraction;
-  member?: Member;
+  member?: Partial<Member>;
   /** Users specifically mentioned in the message Note: The user objects in the mentions array will only have the partial member field present in MESSAGE_CREATE and MESSAGE_UPDATE events from text-based guild channels. */
   mentions?: User[];
   /** The type of channel the message was sent in. Only present when received from the gateway MESSAGE_CREATE event */
@@ -1482,18 +1687,18 @@ export interface Message {
   resolved?: InteractionDataResolved;
 }
 
-export interface MessageActivity {
+export interface MessageActivity extends Transformed<'messageActivity'> {
   /** Type of message activity */
   type: MessageActivityTypes;
   /** party_id from a Rich Presence event */
   partyId?: string;
 }
 
-export interface MessageInteraction {
+export interface MessageInteraction extends Transformed<'messageInteraction'> {
   /** Id of the interaction */
   id: bigint;
   /** The member who invoked the interaction in the guild */
-  member?: Member;
+  member?: Partial<Member>;
   /** The name of the ApplicationCommand including the name of the subcommand/subcommand group */
   name: string;
   /** The type of interaction */
@@ -1502,16 +1707,24 @@ export interface MessageInteraction {
   user: User;
 }
 
-export interface MessageReference {
+export interface MessageReference extends Transformed<'messageReference'> {
   /** id of the originating message's channel Note: channel_id is optional when creating a reply, but will always be present when receiving an event/response that includes this data model. */
   channelId?: bigint;
   /** id of the originating message's guild */
   guildId?: bigint;
   /** id of the originating message */
   messageId?: bigint;
+  /** Type of reference */
+  type?: DiscordMessageReferenceType;
+  /**
+   * When sending, whether to error if the referenced message doesn't exist instead of sending as a normal (non-reply) message
+   *
+   * @default true
+   */
+  failIfNotExists?: boolean;
 }
 
-export interface MessageSnapshot {
+export interface MessageSnapshot extends Transformed<'messageSnapshot'> {
   /** Minimal subset of fields in the forwarded message */
   message: Pick<
     Message,
@@ -1526,10 +1739,11 @@ export interface MessageSnapshot {
     | 'mentionedRoleIds'
     | 'stickerItems'
     | 'components'
+    | typeof TransformerSymbol
   >;
 }
 
-export interface MessageInteractionMetadata {
+export interface MessageInteractionMetadata extends Transformed<'messageInteractionMetadata'> {
   /** Id of the interaction */
   id: bigint;
   /** The type of interaction */
@@ -1544,52 +1758,67 @@ export interface MessageInteractionMetadata {
    * The user the command was run on, present only on user command interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about an application command
+   * Only present when the interaction metadata is about an application command.
    */
   targetUser?: User;
   /**
    * The ID of the message the command was run on, present only on message command interactions. The original response message will also have message_reference and referenced_message pointing to this message.
    *
    * @remarks
-   * Only present when the interaction metadata is about an application command
+   * Only present when the interaction metadata is about an application command.
    */
   targetMessageId?: bigint;
   /**
    * ID of the message that contained interactive component, present only on messages created from component interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about a message component
+   * Only present when the interaction metadata is about a message component.
    */
   interactedMessageId?: bigint;
   /**
    * Metadata for the interaction that was used to open the modal, present only on modal submit interactions
    *
    * @remarks
-   * Only present when the interaction metadata is about a modal submit
+   * Only present when the interaction metadata is about a modal submit.
    */
   triggeringInteractionMetadata?: MessageInteractionMetadata;
 }
 
-export interface MessageCall {
+export interface MessageCall extends Transformed<'messageCall'> {
   /** Array of user object ids that participated in the call */
   participants: bigint[];
   /** Time when call ended */
   endedTimestamp: number;
 }
 
-export interface MessagePin {
+export interface MessagePin extends Transformed<'messagePin'> {
   /** the time the message was pinned */
   pinnedAt: number;
   /** the pinned message */
   message: Message;
 }
 
-export interface SharedClientTheme {
-  /** The hexadecimal-encoded colors of the theme (max of 5) */
+export interface SharedClientTheme extends Transformed<'sharedClientTheme'> {
+  /**
+   * The hexadecimal-encoded colors of the theme
+   *
+   * @remarks
+   * Maximum 5.
+   */
   colors: string[];
-  /** The direction of the theme's colors (max of 360) */
+  /**
+   * The direction of the theme's colors
+   *
+   * @remarks
+   * Maximum 360.
+   */
   gradientAngle: number;
-  /** The intensity of the theme's colors (max of 100) */
+  /**
+   * The intensity of the theme's colors
+   *
+   * @remarks
+   * Maximum 100.
+   */
   baseMix: number;
   /** The mode of the theme */
   baseTheme?: DiscordBaseTheme;
@@ -1616,7 +1845,7 @@ export interface ReactionCountDetails {
   normal: number;
 }
 
-export interface GuildOnboarding {
+export interface GuildOnboarding extends Transformed<'guildOnboarding'> {
   /** ID of the guild this onboarding is part of */
   guildId: bigint;
   /** Prompts shown during onboarding and in customize community */
@@ -1629,7 +1858,7 @@ export interface GuildOnboarding {
   mode: DiscordGuildOnboardingMode;
 }
 
-export interface GuildOnboardingPrompt {
+export interface GuildOnboardingPrompt extends Transformed<'guildOnboardingPrompt'> {
   /** ID of the prompt */
   id: bigint;
   /** Type of prompt */
@@ -1646,7 +1875,7 @@ export interface GuildOnboardingPrompt {
   inOnboarding: boolean;
 }
 
-export interface GuildOnboardingPromptOption {
+export interface GuildOnboardingPromptOption extends Transformed<'guildOnboardingPromptOption'> {
   /** ID of the prompt option */
   id: bigint;
   /** IDs for channels a member is added to when the option is selected */
@@ -1661,10 +1890,15 @@ export interface GuildOnboardingPromptOption {
   description?: string;
 }
 
-export interface Poll {
+export interface Poll extends Transformed<'poll'> {
   /** The question of the poll. Only `text` is supported. */
   question: PollMedia;
-  /** Each of the answers available in the poll. There is a maximum of 10 answers per poll. */
+  /**
+   * Each of the answers available in the poll.
+   *
+   * @remarks
+   * Maximum 10 answers per poll.
+   */
   answers: PollAnswer[];
   /**
    * The time when the poll ends.
@@ -1681,13 +1915,13 @@ export interface Poll {
    * The results of the poll
    *
    * @remarks
-   * This value will not be sent by discord under specific conditions where they don't fetch them on their backend. When this value is missing it should be interpreted as "Unknown results" and not as "No results"
-   * The results may not be totally accurate while the poll has not ended. When it ends discord will re-calculate all the results and set is_finalized to true
+   * This value will not be sent by discord under specific conditions where they don't fetch them on their backend. When this value is missing it should be interpreted as "Unknown results" and not as "No results".
+   * The results may not be totally accurate while the poll has not ended. When it ends discord will re-calculate all the results and set is_finalized to true.
    */
   results?: PollResult;
 }
 
-export interface PollMedia {
+export interface PollMedia extends Transformed<'pollMedia'> {
   /**
    * The text of the field
    *
@@ -1705,7 +1939,7 @@ export interface PollMedia {
   emoji?: Partial<Emoji>;
 }
 
-export interface PollAnswer {
+export interface PollAnswer extends Transformed<'pollAnswer'> {
   /**
    * The id of the answer
    *
@@ -1717,14 +1951,14 @@ export interface PollAnswer {
   pollMedia: PollMedia;
 }
 
-export interface PollResult {
+export interface PollResult extends Transformed<'pollResult'> {
   /** Whether the votes have been precisely counted */
   isFinalized: boolean;
   /** The counts for each answer */
   answerCounts: PollAnswerCount[];
 }
 
-export interface PollAnswerCount {
+export interface PollAnswerCount extends Transformed<'pollAnswerCount'> {
   /** The {@link PollAnswer.answerId | answerId} */
   id: number;
   /** The number of votes for this answer */
@@ -1733,7 +1967,7 @@ export interface PollAnswerCount {
   meVoted: boolean;
 }
 
-export interface PresenceUpdate {
+export interface PresenceUpdate extends Transformed<'presence'> {
   desktop?: string;
   mobile?: string;
   web?: string;
@@ -1744,7 +1978,7 @@ export interface PresenceUpdate {
   activities: Activity[];
 }
 
-export interface Role {
+export interface Role extends Transformed<'role'> {
   /** Role id */
   id: bigint;
   /** The guild id where this role is located. */
@@ -1819,7 +2053,7 @@ export interface RoleTags {
   premiumSubscriber?: boolean;
 }
 
-export interface RoleColors {
+export interface RoleColors extends Transformed<'roleColors'> {
   /** The primary color for the role */
   primaryColor: number;
   /** The secondary color for the role, this will make the role a gradient between the other provided colors */
@@ -1828,7 +2062,7 @@ export interface RoleColors {
   tertiaryColor?: number;
 }
 
-export interface ScheduledEvent {
+export interface ScheduledEvent extends Transformed<'scheduledEvent'> {
   /** the id of the scheduled event */
   id: bigint;
   /** the guild id which the scheduled event belongs to */
@@ -1865,7 +2099,7 @@ export interface ScheduledEvent {
   recurrenceRule?: ScheduledEventRecurrenceRule;
 }
 
-export interface ScheduledEventRecurrenceRule {
+export interface ScheduledEventRecurrenceRule extends Transformed<'scheduledEventRecurrenceRule'> {
   /** Starting time of the recurrence interval */
   start: number;
   /** Ending time of the recurrence interval */
@@ -1882,13 +2116,18 @@ export interface ScheduledEventRecurrenceRule {
   byMonth: DiscordScheduledEventRecurrenceRuleMonth[] | null;
   /** Set of specific dates within a month to recur on */
   byMonthDay: number[] | null;
-  /** Set of days within a year to recur on (1-364) */
+  /**
+   * Set of days within a year to recur on
+   *
+   * @remarks
+   * Between 1-364.
+   */
   byYearDay: number[] | null;
   /** The total amount of times that the event is allowed to recur before stopping */
   count: number | null;
 }
 
-export interface Sku {
+export interface Sku extends Transformed<'sku'> {
   /** ID of SKU */
   id: bigint;
   /** Type of SKU */
@@ -1903,8 +2142,13 @@ export interface Sku {
   flags: SkuFlags;
 }
 
-export interface StageInstance {
-  /** The topic of the Stage instance (1-120 characters) */
+export interface StageInstance extends Transformed<'stageInstance'> {
+  /**
+   * The topic of the Stage instance
+   *
+   * @remarks
+   * Between 1-120 characters.
+   */
   topic: string;
   /** The id of this Stage instance */
   id: bigint;
@@ -1916,18 +2160,23 @@ export interface StageInstance {
   guildScheduledEventId?: bigint;
 }
 
-export interface InviteStageInstance {
+export interface InviteStageInstance extends Transformed<'inviteStageInstance'> {
   /** The members speaking in the Stage */
   members: Partial<Member>[];
   /** The number of users in the Stage */
   participantCount: number;
   /** The number of users speaking in the Stage */
   speakerCount: number;
-  /** The topic of the Stage instance (1-120 characters) */
+  /**
+   * The topic of the Stage instance
+   *
+   * @remarks
+   * Between 1-120 characters.
+   */
   topic: string;
 }
 
-export interface Sticker {
+export interface Sticker extends Transformed<'sticker'> {
   /** [Id of the sticker](https://docs.discord.com/developers/reference#image-formatting) */
   id: bigint;
   /** Id of the pack the sticker is from */
@@ -1952,7 +2201,7 @@ export interface Sticker {
   sortValue?: number;
 }
 
-export interface StickerPack {
+export interface StickerPack extends Transformed<'stickerPack'> {
   coverStickerId?: bigint;
   bannerAssetId?: bigint;
   id: bigint;
@@ -1962,7 +2211,7 @@ export interface StickerPack {
   skuId: bigint;
 }
 
-export interface Team {
+export interface Team extends Transformed<'team'> {
   icon?: bigint;
   id: bigint;
   name: string;
@@ -1970,14 +2219,14 @@ export interface Team {
   members: TeamMember[];
 }
 
-export interface TeamMember {
+export interface TeamMember extends Transformed<'teamMember'> {
   membershipState: TeamMembershipStates;
   teamId: bigint;
   user: User;
   role: DiscordTeamMemberRole;
 }
 
-export interface Template {
+export interface Template extends Transformed<'template'> {
   description?: string | null;
   isDirty?: boolean;
   name: string;
@@ -1991,7 +2240,7 @@ export interface Template {
   serializedSourceGuild: DiscordTemplateSerializedSourceGuild;
 }
 
-export interface ThreadMember {
+export interface ThreadMember extends Transformed<'threadMember'> {
   /** Any user-thread settings, currently only used for notifications */
   flags: number;
   /** The id of the thread */
@@ -2004,11 +2253,11 @@ export interface ThreadMember {
   member?: Member;
 }
 
-export interface ThreadMemberGuildCreate {
+export interface ThreadMemberGuildCreate extends Transformed<'threadMemberGuildCreate'> {
   joinTimestamp: number;
 }
 
-export interface User {
+export interface User extends Transformed<'user'> {
   /** Compressed version of all the booleans on a user. */
   toggles?: UserToggles;
   /** The user's username, not unique across the platform */
@@ -2071,12 +2320,12 @@ export interface User {
   displayAvatarUrl: (options?: ImageOptions) => string;
 }
 
-export interface Collectibles {
+export interface Collectibles extends Transformed<'collectibles'> {
   /** object mapping of nameplate data */
   nameplate?: Nameplate;
 }
 
-export interface Nameplate {
+export interface Nameplate extends Transformed<'nameplate'> {
   /** the nameplate's id */
   skuId: bigint;
   /** path to the nameplate asset */
@@ -2087,7 +2336,7 @@ export interface Nameplate {
   palette: string;
 }
 
-export interface UserPrimaryGuild {
+export interface UserPrimaryGuild extends Transformed<'userPrimaryGuild'> {
   /** The id of the primary guild */
   identityGuildId?: bigint;
   /**
@@ -2098,13 +2347,18 @@ export interface UserPrimaryGuild {
    * This will be `false` if the user manually removes their tag.
    */
   identityEnabled?: boolean;
-  /** The text of the user's server tag. Limited to 4 characters */
+  /**
+   * The text of the user's server tag.
+   *
+   * @remarks
+   * Maximum 4 characters.
+   */
   tag?: string;
   /** The server tag badge hash */
   badge?: bigint;
 }
 
-export interface VoiceRegion {
+export interface VoiceRegion extends Transformed<'voiceRegion'> {
   id: string;
   name: string;
   custom: boolean;
@@ -2112,7 +2366,7 @@ export interface VoiceRegion {
   deprecated: boolean;
 }
 
-export interface VoiceState {
+export interface VoiceState extends Transformed<'voiceState'> {
   requestToSpeakTimestamp?: number;
   channelId?: bigint;
   guildId: bigint;
@@ -2121,7 +2375,7 @@ export interface VoiceState {
   userId: bigint;
 }
 
-export interface Webhook {
+export interface Webhook extends Transformed<'webhook'> {
   /** The type of the webhook */
   type: WebhookTypes;
   /** The secure token of the webhook (returned for Incoming Webhooks) */
@@ -2143,24 +2397,24 @@ export interface Webhook {
   /** The bot/OAuth2 application that created this webhook */
   applicationId?: bigint;
   /** The guild of the channel that this webhook is following (returned for Channel Follower Webhooks) */
-  sourceGuild?: Partial<Guild>;
+  sourceGuild?: Pick<Guild, 'id' | 'name' | 'icon'>;
   /** The channel that this webhook is following (returned for Channel Follower Webhooks) */
   sourceChannel?: Partial<Channel>;
 }
 
-export interface WelcomeScreen {
+export interface WelcomeScreen extends Transformed<'welcomeScreen'> {
   description?: string;
   welcomeChannels: WelcomeScreenChannel[];
 }
 
-export interface WelcomeScreenChannel {
+export interface WelcomeScreenChannel extends Transformed<'welcomeScreenChannel'> {
   channelId: bigint;
   description: string;
   emojiId?: bigint;
   emojiName?: string;
 }
 
-export interface GuildWidget {
+export interface GuildWidget extends Transformed<'guildWidget'> {
   id: bigint;
   name: string;
   members: Partial<User>[];
@@ -2169,12 +2423,12 @@ export interface GuildWidget {
   presenceCount: number;
 }
 
-export interface GuildWidgetSettings {
+export interface GuildWidgetSettings extends Transformed<'guildWidgetSettings'> {
   channelId?: string;
   enabled: boolean;
 }
 
-export interface Subscription {
+export interface Subscription extends Transformed<'subscription'> {
   /** ID of the subscription */
   id: bigint;
   /** ID of the user who is subscribed */
@@ -2198,12 +2452,17 @@ export interface Subscription {
 }
 
 /** https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object-soundboard-sound-structure */
-export interface SoundboardSound {
+export interface SoundboardSound extends Transformed<'soundboardSound'> {
   /** The name of this sound */
   name: string;
   /** The id of this sound */
   soundId: bigint;
-  /** The volume of this sound, from 0 to 1 */
+  /**
+   * The volume of this sound
+   *
+   * @remarks
+   * Between 0-1.
+   */
   volume: number;
   /** The id of this sound's custom emoji */
   emojiId?: bigint;
@@ -2218,12 +2477,17 @@ export interface SoundboardSound {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-object-lobby-structure */
-export interface Lobby {
+export interface Lobby extends Transformed<'lobby'> {
   /** The id of this channel */
   id: bigint;
   /** application that created the lobby */
   applicationId: bigint;
-  /** dictionary of string key/value pairs. The max total length is 1000. */
+  /**
+   * Dictionary of string key/value pairs.
+   *
+   * @remarks
+   * Maximum total length 1000.
+   */
   metadata?: Record<string, string>;
   /** members of the lobby */
   members: LobbyMember[];
@@ -2232,15 +2496,23 @@ export interface Lobby {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-member-object-lobby-member-structure */
-export interface LobbyMember {
+export interface LobbyMember extends Transformed<'lobbyMember'> {
   /** The id of the user */
   id: bigint;
-  /** dictionary of string key/value pairs. The max total length is 1000. */
+  /**
+   * Dictionary of string key/value pairs.
+   *
+   * @remarks
+   * Maximum total length 1000.
+   */
   metadata?: Record<string, string>;
   /** lobby member flags combined as as bitfield */
   flags?: ToggleBitfield;
   /**
-   * An additional 1-80 character display name for the member, such as an in-game character name.
+   * An additional display name for the member, such as an in-game character name.
+   *
+   * @remarks
+   * Between 1-80 characters.
    *
    * Can only be set via Add a Member to a Lobby or Bulk Update Lobby Members.
    */
@@ -2248,7 +2520,7 @@ export interface LobbyMember {
 }
 
 /** https://docs.discord.com/developers/events/gateway-events#channel-info-channel-info-structure */
-export interface ChannelInfo {
+export interface ChannelInfo extends Transformed<'channelInfo'> {
   /** The guild id */
   guildId: bigint;
   /** Ephemeral data for channels in the guild */
@@ -2256,7 +2528,7 @@ export interface ChannelInfo {
 }
 
 /** https://docs.discord.com/developers/events/gateway-events#channel-info-channel-info-channel-structure */
-export interface ChannelInfoData {
+export interface ChannelInfoData extends Transformed<'channelInfoData'> {
   /** The channel id */
   id: bigint;
   /** The voice channel status */
@@ -2266,7 +2538,7 @@ export interface ChannelInfoData {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-message-object */
-export interface LobbyMessage {
+export interface LobbyMessage extends Transformed<'lobbyMessage'> {
   /** id of the message */
   id: bigint;
   /** Message type */
@@ -2295,7 +2567,7 @@ export interface LobbyMessage {
   applicationId: bigint;
 }
 
-export interface LobbyMessageLobbyMember {
+export interface LobbyMessageLobbyMember extends Transformed<'lobbyMessageLobbyMember'> {
   /**
    * The author's lobby member additional display name, captured when the message was sent.
    *
@@ -2305,7 +2577,7 @@ export interface LobbyMessageLobbyMember {
 }
 
 /** https://docs.discord.com/developers/resources/lobby#lobby-invite-object */
-export interface LobbyInvite {
+export interface LobbyInvite extends Transformed<'lobbyInvite'> {
   /** The invite code for the lobby's linked channel */
   code: string;
 }

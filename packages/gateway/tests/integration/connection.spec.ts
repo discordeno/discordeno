@@ -10,7 +10,7 @@ describe('Gateway Integration', function () {
     const { promise: connected, resolve: resolveConnected } = promiseWithResolvers<void>();
 
     const { port, close } = creatWSServer({
-      onOpen: resolveConnected,
+      onOpen: () => resolveConnected(),
     });
 
     const gateway = createGatewayManagerWithPort(port);
@@ -27,7 +27,7 @@ describe('Gateway Integration', function () {
     const { promise: heartbeated, resolve: resolveHeartbeat, reject: rejectHeartbeat } = promiseWithResolvers<void>();
 
     const { port, close } = creatWSServer({
-      onOpen: resolveConnected,
+      onOpen: () => resolveConnected(),
       onMessage: (message) => {
         if (message.op === GatewayOpcodes.Heartbeat) {
           resolveHeartbeat();

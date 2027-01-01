@@ -258,7 +258,7 @@ export const restEndpoints = {
    *
    * @remarks
    * Requires the ability to send messages in the thread.
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -275,7 +275,7 @@ export const restEndpoints = {
    * @param options - The options for adding the user
    *
    * @remarks
-   * Requires an OAuth2 access token with the `gdm.join` scope
+   * Requires an OAuth2 access token with the `gdm.join` scope.
    *
    * @see {@link https://docs.discord.com/developers/resources/channel#group-dm-add-recipient}
    */
@@ -290,8 +290,8 @@ export const restEndpoints = {
    * @param options - The options for the add of a guild member
    *
    * @remarks
-   * Requires the bot to be in the specified server
-   * Requires an OAuth2 access token with the `guilds.join` scope
+   * Requires the bot to be in the specified server.
+   * Requires an OAuth2 access token with the `guilds.join` scope.
    *
    * Fires a _Guild Member Add_ gateway event.
    *
@@ -410,7 +410,7 @@ export const restEndpoints = {
    * ⚠️ You can only create up to 200 _new_ commands daily.
    *
    * When using the bearer token the token needs the `applications.commands.update` scope and must be a `Client grant` token.
-   *  You will be able to update only your own application commands
+   *  You will be able to update only your own application commands.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#create-global-application-command}
    */
@@ -443,7 +443,7 @@ export const restEndpoints = {
    * ⚠️ You can only create up to 200 _new_ commands daily.
    *
    * When using the bearer token the token needs the `applications.commands.update` scope and must be a `Client grant` token.
-   *  You will be able to update only your own application commands
+   *  You will be able to update only your own application commands.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#create-guild-application-command}
    */
@@ -1259,10 +1259,7 @@ export const restEndpoints = {
    *
    * @see {@link https://docs.discord.com/developers/resources/user#modify-current-user}
    */
-  async editBotProfile(
-    rest: RestManager,
-    options: { username?: string; botAvatarURL?: string | null; botBannerURL?: string | null },
-  ): Promise<DiscordUser> {
+  async editBotProfile(rest: RestManager, options: { username?: string; avatar?: string | null; banner?: string | null }): Promise<DiscordUser> {
     return await rest.patch<DiscordUser>(rest.routes.currentUser(), {
       body: options,
     });
@@ -1280,7 +1277,13 @@ export const restEndpoints = {
    * - Fires a _Channel Update_ gateway event.
    *
    * If editing a thread channel:
-   * - Requires the `MANAGE_THREADS` permission __unless__ if setting the `archived` property to `false` when the `locked` property is also `false`, in which case only the `SEND_MESSAGES` permission is required.
+   * - Setting `archived` to `false` requires the `SEND_MESSAGES_IN_THREADS` permission. If `locked` is `true`, also requires the `MANAGE_THREADS` permission.
+   *
+   * - Changing the `name`, `archived` or `autoArchiveDuration` fields requires the `SEND_MESSAGES_IN_THREADS` permission and either the `MANAGE_THREADS` permission or being the thread creator. If `locked` is `true`, the `MANAGE_THREADS` permission is required to make changes.
+   *
+   * - Changing `rateLimitPerUser` or `locked` requires the `MANAGE_THREADS` permission.
+   *
+   * - Requires the thread to have `archived` set to `false` or be set to `false` in the request.
    *
    * - Fires a _Thread Update_ gateway event.
    *
@@ -1292,10 +1295,10 @@ export const restEndpoints = {
    *
    *   - Only permissions the bot user has in the guild or parent channel can be allowed/denied __unless__ the bot user has a `MANAGE_ROLES` permission override in the channel.
    *
+   * - Fires a _Channel Update_ gateway event.
+   *
    * - If modifying a channel of type {@link ChannelTypes}.GuildCategory:
-   *     - Fires a _Channel Update_ gateway event for each child channel impacted in this change.
-   * - Otherwise:
-   *     - Fires a _Channel Update_ gateway event.
+   *   - Fires an individual _Channel Update_ gateway event for each child channel that also changes.
    */
   async editChannel(rest: RestManager, channelId: BigString, options: ModifyChannel, reason?: string): Promise<DiscordChannel> {
     return await rest.patch<DiscordChannel>(rest.routes.channels.channel(channelId), { body: options, reason });
@@ -1895,7 +1898,7 @@ export const restEndpoints = {
    * @param webhookId - The ID of the webhook to execute.
    * @param token - The webhook token, used to execute the webhook.
    * @param options - The parameters for the execution of the webhook.
-   * @returns An instance of the created {@link DiscordMessage}, or `undefined` if the {@link ExecuteWebhook.wait | wait} property of the options object parameter is set to `false`.
+   * @returns An instance of the created {@link DiscordMessage} when the {@link ExecuteWebhook.wait | wait} property is `true`, when the request includes file attachments, or when using an interaction token; `undefined` otherwise.
    *
    * @remarks
    * If the webhook channel is a forum channel, you must provide a value for either `threadId` or `threadName`.
@@ -1976,7 +1979,7 @@ export const restEndpoints = {
    *
    * @remarks
    * The user object is not defined if the scopes do not include `identify`.
-   * In the user object, if defined, the email is not included if the scopes do not include `email`
+   * In the user object, if defined, the email is not included if the scopes do not include `email`.
    */
   async getCurrentAuthenticationInfo(rest: RestManager, bearerToken: string): Promise<DiscordCurrentAuthorization> {
     return await rest.get<DiscordCurrentAuthorization>(rest.routes.oauth2.currentAuthorization(), {
@@ -2012,7 +2015,8 @@ export const restEndpoints = {
     };
 
     if (options.grantType === 'client_credentials') {
-      restOptions.body.scope = options.scope.join(' ');
+      // `restOptions.body` is the object the caller passed in, which they may use again for the next token
+      restOptions.body = { ...options, scope: options.scope.join(' ') };
     }
 
     return await rest.post<DiscordAccessTokenResponse>(rest.routes.oauth2.tokenExchange(), restOptions);
@@ -2045,7 +2049,7 @@ export const restEndpoints = {
    * @returns An instance of {@link DiscordGuildApplicationCommandPermissions}.
    *
    * @remarks
-   * Then specifying the options object the access token passed-in requires the OAuth2 scope `applications.commands.permissions.update`
+   * Then specifying the options object the access token passed-in requires the OAuth2 scope `applications.commands.permissions.update`.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#get-application-command-permissions}
    */
@@ -2077,7 +2081,7 @@ export const restEndpoints = {
    * @returns A collection of {@link DiscordGuildApplicationCommandPermissions} objects assorted by command ID.
    *
    * @remarks
-   * Then specifying the options object the access token passed-in requires the OAuth2 scope `applications.commands.permissions.update`
+   * Then specifying the options object the access token passed-in requires the OAuth2 scope `applications.commands.permissions.update`.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#get-guild-application-command-permissions}
    */
@@ -2262,7 +2266,7 @@ export const restEndpoints = {
    * @returns An instance of {@link DiscordChannel}.
    *
    * @remarks
-   * The access tokens require to have the `gdm.join` scope
+   * The access tokens require to have the `gdm.join` scope.
    *
    * This endpoint is limited to 10 active group DMs.
    *
@@ -2399,7 +2403,7 @@ export const restEndpoints = {
    * @returns An array of partial {@link DiscordGuild}.
    *
    * @remarks
-   * If used with an access token, the token needs to have the `guilds` scope
+   * If used with an access token, the token needs to have the `guilds` scope.
    *
    * @see {@link https://docs.discord.com/developers/resources/user#get-current-user-guilds}
    */
@@ -2466,7 +2470,8 @@ export const restEndpoints = {
    * @param stickerId - The ID of the sticker to get
    * @returns A {@link DiscordSticker}
    *
-   * @remarks Includes the user field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   * @remarks
+   * Includes the user field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#get-guild-sticker}
    */
@@ -2479,7 +2484,8 @@ export const restEndpoints = {
    * @param guildId - The ID of the guild to get
    * @returns A collection of {@link DiscordSticker} objects assorted by sticker ID.
    *
-   * @remarks Includes user fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   * @remarks
+   * Includes user fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    *
    * @see {@link https://docs.discord.com/developers/resources/sticker#list-guild-stickers}
    */
@@ -2965,7 +2971,7 @@ export const restEndpoints = {
    * @remarks
    * This requires the `identify` scope.
    *
-   * To get the mail this also requires the `email` scope
+   * To get the mail this also requires the `email` scope.
    */
   async getCurrentUser(rest: RestManager, bearerToken: string): Promise<DiscordUser> {
     return await rest.get<DiscordUser>(rest.routes.currentUser(), {
@@ -3142,9 +3148,9 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to add the bot user to.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
-   * Fires a _Thread Members Update_ gateway event.
+   * Fires a _Thread Members Update_ and a _Thread Create_ gateway event.
    *
    * @see {@link https://docs.discord.com/developers/resources/channel#join-thread}
    */
@@ -3170,7 +3176,7 @@ export const restEndpoints = {
    * @param channelId - The ID of the thread to remove the bot user from.
    *
    * @remarks
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -3224,10 +3230,9 @@ export const restEndpoints = {
    * @param userId - The user ID of the thread member to remove.
    *
    * @remarks
-   * If the thread is of type {@link ChannelTypes}.GuildPrivateThread, requires to be the creator of the thread.
-   * Otherwise, requires the `MANAGE_THREADS` permission.
+   * Requires the `MANAGE_THREADS` permission, or the creator of the thread if it is a {@link ChannelTypes}.GuildPrivateThread.
    *
-   * Requires the thread not be archived.
+   * Can still be used on archived threads, but it is recommended to unarchive the thread first. If the thread is not unarchived, it remains archived.
    *
    * Fires a _Thread Members Update_ gateway event.
    *
@@ -3292,7 +3297,7 @@ export const restEndpoints = {
    * - Needing to be able to see the contents of the channel that the message is in. (`READ_MESSAGES` permission.)
    * - Requiring the `MESSAGE_CONTENT` intent.
    *
-   * Apps are limited to 5 followup messages per interaction if it was initiated from a user-installed app and isn't installed in the server
+   * Apps are limited to 5 followup messages per interaction if it was initiated from a user-installed app and isn't installed in the server.
    * You can check if it was initiated from a user-installed app that isn't installed in the server by checking if {@link DiscordInteraction.authorizing_integration_owners | authorizingIntegrationOwners} only contains {@link DiscordApplicationIntegrationType.UserInstall | UserInstall}.
    *
    * Fires a _Message Create_ event.
@@ -3422,7 +3427,7 @@ export const restEndpoints = {
    * @remarks
    * You cannot end polls from other users.
    *
-   * Fires a _Message Update_ gateway event
+   * Fires a _Message Update_ gateway event.
    */
   async endPoll(rest: RestManager, channelId: BigString, messageId: BigString): Promise<DiscordMessage> {
     return await rest.post<DiscordMessage>(rest.routes.channels.polls.expire(channelId, messageId));
@@ -3473,7 +3478,7 @@ export const restEndpoints = {
    * ⚠️ Commands that do not already exist will count towards the daily limit of _200_ new commands.
    *
    * When using the bearer token the token needs the `applications.commands.update` scope and must be a `Client grant` token.
-   *  You will be able to update only your own application commands
+   *  You will be able to update only your own application commands.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#bulk-overwrite-global-application-commands}
    */
@@ -3507,7 +3512,7 @@ export const restEndpoints = {
    * ⚠️ Commands that do not already exist will count towards the daily limit of _200_ new commands.
    *
    * When using the bearer token the token needs the `applications.commands.update` scope and must be a `Client grant` token.
-   *  You will be able to update only your own application commands
+   *  You will be able to update only your own application commands.
    *
    * @see {@link https://docs.discord.com/developers/interactions/application-commands#bulk-overwrite-guild-application-commands}
    */
@@ -3556,7 +3561,7 @@ export const restEndpoints = {
    * @remarks
    * Requires the `BAN_MEMBERS` and `MANAGE_GUILD` permissions.
    *
-   * If all provided users fail to be banned, discord will respond with an error (code: `500000: Failed to ban users`)
+   * If all provided users fail to be banned, discord will respond with an error (code: `500000: Failed to ban users`).
    *
    * Fires as many _Guild Ban Add_ gateway events as many user where banned.
    *
@@ -3608,7 +3613,7 @@ export const restEndpoints = {
    * @returns An instance of {@link DiscordMemberWithUser}.
    *
    * @remarks
-   * The access tokens needs the `guilds.members.read` scope
+   * The access tokens needs the `guilds.members.read` scope.
    *
    * @see {@link https://docs.discord.com/developers/resources/user#get-current-user-guild-member}
    */
@@ -4141,7 +4146,7 @@ export const restEndpoints = {
    * @returns Nothing
    *
    * @remarks
-   * This requires a bearer token for authorization
+   * This requires a bearer token for authorization.
    */
   async leaveLobby(rest: RestManager, lobbyId: BigString, bearerToken: string): Promise<void> {
     return await rest.delete(rest.routes.lobby.leave(lobbyId), {
@@ -4199,7 +4204,7 @@ export const restEndpoints = {
    * @remarks
    * Uses `Bot` token for authorization.
    *
-   * For the options: Free-form key–value pairs describing the moderation decision. Up to 5 keys; key length <= 1024 characters; value length <= 2000 characters
+   * For the options: Free-form key–value pairs describing the moderation decision. Up to 5 keys; key length <= 1024 characters; value length <= 2000 characters.
    *
    * @see {@link https://docs.discord.com/developers/discord-social-sdk/how-to/integrate-moderation#server-side-chat-moderation} for the full moderation flow.
    */
@@ -4285,7 +4290,7 @@ export const restEndpoints = {
    * @returns The created invite object
    *
    * @remarks
-   * Uses `Bot` token for authorization
+   * Uses `Bot` token for authorization.
    *
    * The lobby must have a linked channel.
    * The invite expires after one hour.

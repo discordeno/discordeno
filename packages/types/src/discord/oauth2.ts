@@ -11,7 +11,7 @@ export enum OAuth2Scope {
    * Allows your app to fetch data from a user's "Now Playing/Recently Played" list
    *
    * @remarks
-   * This scope is not currently available for apps
+   * This scope is not currently available for apps.
    */
   ActivitiesRead = 'activities.read',
   /**
@@ -27,7 +27,7 @@ export enum OAuth2Scope {
    * Allows your app to upload/update builds for a user's applications
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   ApplicationsBuildsUpload = 'applications.builds.upload',
   /** Allows your app to add commands to a guild - included by default with the `bot` scope */
@@ -36,7 +36,7 @@ export enum OAuth2Scope {
    * Allows your app to update its Application Commands via this bearer token
    *
    * @remarks
-   * This scope can only be used when using a [Client Credential Grant](https://docs.discord.com/developers/topics/oauth2#client-credentials-grant)
+   * This scope can only be used when using a [Client Credential Grant](https://docs.discord.com/developers/topics/oauth2#client-credentials-grant).
    */
   ApplicationsCommandsUpdate = 'applications.commands.update',
   /** Allows your app to update permissions for its commands in a guild a user has permissions to */
@@ -53,7 +53,7 @@ export enum OAuth2Scope {
    * Allows your app to see information about the user's DMs and group DMs
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   DMChannelsRead = 'dm_channels.read',
   /** Adds the `email` filed to [/users/@me](https://docs.discord.com/developers/resources/user#get-current-user) */
@@ -71,14 +71,14 @@ export enum OAuth2Scope {
    *
    * @remarks
    * The return object from [/users/@me](https://docs.discord.com/developers/resources/user#get-current-user)
-   * does NOT contain the `email` field unless the scope `email` is also used
+   * does NOT contain the `email` field unless the scope `email` is also used.
    */
   Identify = 'identify',
   /**
    * Allows your app to read a user's Nitro subscription type as defined by `premium_type` on the User object
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   IdentifyPremium = 'identify.premium',
   /**
@@ -100,42 +100,42 @@ export enum OAuth2Scope {
    * For local rpc server access, this allows you to control a user's local Discord client
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   RPC = 'rpc',
   /**
    * For local rpc server access, this allows you to update a user's activity
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   RPCActivitiesWrite = 'rpc.activities.write',
   /**
    * For local rpc server api access, this allows you to receive notifications pushed out to the user
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   RPCNotificationsRead = 'rpc.notifications.read',
   /**
    * For local rpc server access, this allows you to read a user's voice settings and listen for voice events
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   RPCVoiceRead = 'rpc.voice.read',
   /**
    * For local rpc server access, this allows you to update a user's voice settings
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   RPCVoiceWrite = 'rpc.voice.write',
   /**
    * Allows your app to connect to voice on user's behalf and see all the voice members
    *
    * @remarks
-   * This scope only available to approved partners to be used
+   * This scope only available to approved partners to be used.
    */
   Voice = 'voice',
   /** Generate a webhook that is returned in the oauth token response for authorization code grants */
@@ -170,9 +170,19 @@ export interface DiscordAccessTokenResponse {
   refresh_token: string;
   /** The scopes for the access token */
   scope: string;
-  /** The webhook the user created for the application. Requires the `webhook.incoming` scope */
+  /**
+   * The webhook the user created for the application.
+   *
+   * @remarks
+   * Requires the `webhook.incoming` scope.
+   */
   webhook?: DiscordWebhook;
-  /** The guild the bot has been added. Requires the `bot` scope */
+  /**
+   * The guild the bot has been added.
+   *
+   * @remarks
+   * Requires the `bot` scope.
+   */
   guild?: DiscordGuild;
 }
 

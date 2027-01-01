@@ -53,7 +53,12 @@ export interface DiscordAuditLogEntry {
   action_type: AuditLogEvents;
   /** Additional info for certain event types */
   options?: DiscordOptionalAuditEntryInfo;
-  /** Reason for the change (1-512 characters) */
+  /**
+   * Reason for the change
+   *
+   * @remarks
+   * Between 1-512 characters.
+   */
   reason?: string;
 }
 
@@ -232,91 +237,91 @@ export interface DiscordOptionalAuditEntryInfo {
    * ID of the app whose permissions were targeted.
    *
    * @remarks
-   * Oly present on event of type: `APPLICATION_COMMAND_PERMISSION_UPDATE`
+   * Only present on event of type: `APPLICATION_COMMAND_PERMISSION_UPDATE`.
    */
   application_id?: string;
   /**
    * Name of the Auto Moderation rule that was triggered.
    *
    * @remarks
-   * Only present on event of types: `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`
+   * Only present on event of types: `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`.
    */
   auto_moderation_rule_name?: string;
   /**
    * Trigger type of the Auto Moderation rule that was triggered.
    *
    * @remarks
-   * Only present on event of types: `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`
+   * Only present on event of types: `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`.
    */
   auto_moderation_rule_trigger_type?: string;
   /**
    * Channel in which the entities were targeted.
    *
    * @remarks
-   * Only present on event of types: `MEMBER_MOVE`, `MESSAGE_PIN`, `MESSAGE_UNPIN`, `MESSAGE_DELETE`, `STAGE_INSTANCE_CREATE`, `STAGE_INSTANCE_UPDATE`, `STAGE_INSTANCE_DELETE`, `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`, `VOICE_CHANNEL_STATUS_CREATE`, `VOICE_CHANNEL_STATUS_DELETE`
+   * Only present on event of types: `MEMBER_MOVE`, `MESSAGE_PIN`, `MESSAGE_UNPIN`, `MESSAGE_DELETE`, `STAGE_INSTANCE_CREATE`, `STAGE_INSTANCE_UPDATE`, `STAGE_INSTANCE_DELETE`, `AUTO_MODERATION_BLOCK_MESSAGE`, `AUTO_MODERATION_FLAG_TO_CHANNEL`, `AUTO_MODERATION_USER_COMMUNICATION_DISABLED`, `AUTO_MODERATION_QUARANTINE_USER`, `VOICE_CHANNEL_STATUS_CREATE`, `VOICE_CHANNEL_STATUS_DELETE`.
    */
   channel_id?: string;
   /**
    * Number of entities that were targeted, or number of position updates.
    *
    * @remarks
-   * Only present on event of types: `MESSAGE_DELETE`, `MESSAGE_BULK_DELETE`, `MEMBER_DISCONNECT`, `MEMBER_MOVE`, `CHANNEL_POSITION_UPDATE`, `ROLE_POSITION_UPDATE`
+   * Only present on event of types: `MESSAGE_DELETE`, `MESSAGE_BULK_DELETE`, `MEMBER_DISCONNECT`, `MEMBER_MOVE`, `CHANNEL_POSITION_UPDATE`, `ROLE_POSITION_UPDATE`.
    */
   count?: string;
   /**
    * Number of days after which inactive members were kicked.
    *
    * @remarks
-   * Only present on event of type: `MEMBER_PRUNE`
+   * Only present on event of type: `MEMBER_PRUNE`.
    */
   delete_member_days?: string;
   /**
    * ID of the overwritten entity.
    *
    * @remarks
-   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`
+   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`.
    */
   id?: string;
   /**
    * Number of members removed by the prune.
    *
    * @remarks
-   * Only present on event of types: `MEMBER_PRUNE`
+   * Only present on event of types: `MEMBER_PRUNE`.
    */
   members_removed?: string;
   /**
    * ID of the message that was targeted.
    *
    * @remarks
-   * Only present on event of types: `MESSAGE_PIN`, `MESSAGE_UNPIN`, `STAGE_INSTANCE_CREATE`, `STAGE_INSTANCE_UPDATE`, `STAGE_INSTANCE_DELETE`
+   * Only present on event of types: `MESSAGE_PIN`, `MESSAGE_UNPIN`.
    */
   message_id?: string;
   /**
    * Name of the role if type is "0" (not present if type is "1").
    *
    * @remarks
-   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`
+   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`.
    */
   role_name?: string;
   /**
    * Type of overwritten entity - "0", for "role", or "1" for "member".
    *
    * @remarks
-   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`
+   * Only present on event of types: `CHANNEL_OVERWRITE_CREATE`, `CHANNEL_OVERWRITE_UPDATE`, `CHANNEL_OVERWRITE_DELETE`.
    */
   type?: string;
   /**
    * The type of integration which performed the action
    *
    * @remarks
-   * Only present on event of types: `MEMBER_KICK`, `MEMBER_ROLE_UPDATE`
+   * Only present on event of types: `MEMBER_KICK`, `MEMBER_ROLE_UPDATE`.
    */
   integration_type?: string;
   /**
    * The new voice channel status
    *
    * @remarks
-   * Only present on event of types: `VOICE_CHANNEL_STATUS_CREATE`
+   * Only present on event of types: `VOICE_CHANNEL_STATUS_CREATE`.
    */
   status?: string;
 }
@@ -340,7 +345,7 @@ export type DiscordAuditLogChangePartialRole = { new_value: { id: string; name: 
  * Invite audit log entry change exception
  *
  * @remarks
- * While the docs say that 'channel.id' will never exist, we keep it as it is very complex to remove, the user should not use it and use the provided 'channel_id' value instead
+ * While the docs say that 'channel.id' will never exist, we keep it as it is very complex to remove, the user should not use it and use the provided 'channel_id' value instead.
  */
 export type DiscordAuditLogChangeInvite = DiscordAuditLogChangeObject<DiscordInvite> | DiscordAuditLogChangeObject<{ channel_id: string }>;
 
@@ -348,16 +353,14 @@ export type DiscordAuditLogChangeInvite = DiscordAuditLogChangeObject<DiscordInv
  * Invite Metadata audit log entry change exception
  *
  * @remarks
- * While the docs say that 'channel.id' will never exist, we keep it as it is very complex to remove, the user should not use it and use the provided 'channel_id' value instead
+ * While the docs say that 'channel.id' will never exist, we keep it as it is very complex to remove, the user should not use it and use the provided 'channel_id' value instead.
  */
 export type DiscordAuditLogChangeInviteMetadata =
-  | DiscordAuditLogChangeObject<DiscordInviteMetadata>
-  | DiscordAuditLogChangeObject<{ channel_id: string }>;
+  DiscordAuditLogChangeObject<DiscordInviteMetadata> | DiscordAuditLogChangeObject<{ channel_id: string }>;
 
 /** Webhook audit log entry change exception */
 export type DiscordAuditLogChangeWebhook =
-  | DiscordAuditLogChangeObject<Omit<DiscordWebhook, 'avatar'>>
-  | DiscordAuditLogChangeObject<{ avatar_hash: DiscordWebhook['avatar'] }>;
+  DiscordAuditLogChangeObject<Omit<DiscordWebhook, 'avatar'>> | DiscordAuditLogChangeObject<{ avatar_hash: DiscordWebhook['avatar'] }>;
 
 // Done manually as it is clearer in this way
 /** Command Permission audit log entry change exception */
