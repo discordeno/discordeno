@@ -165,6 +165,14 @@ type TransformersDesiredPropertiesMetadata = CompleteByKeys<
   { dependencies: {}; alwaysPresents: [] }
 >;
 
+/**
+ * Create a complete desired properties object, filling in the properties that are not specified.
+ *
+ * @param desiredProperties - The desired properties to set.
+ * @param behavior - The behavior to use for undesired properties. This is only used for the types, it has no effect at runtime.
+ * @param defaultValue - The value to use for the properties that are not specified. Setting this to `true` is not recommended.
+ * @returns The complete desired properties object.
+ */
 export function createDesiredPropertiesObject<
   T extends RecursivePartial<BaseTransformersDesiredProperties>,
   TBehavior extends DesiredPropertiesBehavior | undefined = undefined,
