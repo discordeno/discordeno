@@ -1,12 +1,11 @@
 import { type DiscordPresenceUpdate, PresenceStatus } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { PresenceUpdate, User } from './types.js';
 
 export function transformPresence(bot: Bot, payload: Partial<DiscordPresenceUpdate>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.presence;
-  const presence = {} as SetupDesiredProps<PresenceUpdate, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const presence = {} as TransformerDraft<PresenceUpdate>;
 
   if (props.user && payload.user) presence.user = bot.transformers.user(bot, payload.user) as User;
   if (props.guildId && payload.guild_id) presence.guildId = bot.transformers.snowflake(payload.guild_id);

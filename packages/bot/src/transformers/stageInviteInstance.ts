@@ -1,7 +1,6 @@
 import type { BigString, DiscordInviteStageInstance } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { InviteStageInstance } from './types.js';
 
 export function transformInviteStageInstance(
@@ -10,7 +9,7 @@ export function transformInviteStageInstance(
   extra?: { guildId?: BigString; partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.inviteStageInstance;
-  const inviteStageInstance = {} as SetupDesiredProps<InviteStageInstance, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const inviteStageInstance = {} as TransformerDraft<InviteStageInstance>;
 
   if (props.members && payload.members) {
     inviteStageInstance.members = payload.members.map((member) =>

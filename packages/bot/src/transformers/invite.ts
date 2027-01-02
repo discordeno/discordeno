@@ -1,13 +1,12 @@
 import type { DiscordInviteMetadata } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { Invite } from './types.js';
 
 export function transformInvite(bot: Bot, payload: Partial<DiscordInviteMetadata>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.invite;
-  const invite = {} as SetupDesiredProps<Invite, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const invite = {} as TransformerDraft<Invite>;
 
   if (props.type && payload.type !== undefined) invite.type = payload.type;
   if (props.code && payload.code) invite.code = payload.code;

@@ -1,13 +1,12 @@
 import type { BigString, DiscordVoiceState } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { VoiceStateToggles } from './toggles/voice.js';
 import type { VoiceState } from './types.js';
 
 export function transformVoiceState(bot: Bot, payload: Partial<DiscordVoiceState>, extra?: { guildId?: BigString; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.voiceState;
-  const voiceState = {} as SetupDesiredProps<VoiceState, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const voiceState = {} as TransformerDraft<VoiceState>;
 
   if (props.requestToSpeakTimestamp && payload.request_to_speak_timestamp)
     voiceState.requestToSpeakTimestamp = Date.parse(payload.request_to_speak_timestamp);

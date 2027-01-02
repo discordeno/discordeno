@@ -1,12 +1,11 @@
 import type { DiscordApplicationCommandOption } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { ApplicationCommandOption } from './types.js';
 
 export function transformApplicationCommandOption(bot: Bot, payload: Partial<DiscordApplicationCommandOption>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.applicationCommandOption;
-  const applicationCommandOption = {} as SetupDesiredProps<ApplicationCommandOption, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const applicationCommandOption = {} as TransformerDraft<ApplicationCommandOption>;
 
   if (props.type && payload.type !== undefined) applicationCommandOption.type = payload.type;
   if (props.name && payload.name) applicationCommandOption.name = payload.name;

@@ -1,12 +1,11 @@
 import type { DiscordPoll, DiscordPollAnswer, DiscordPollAnswerCount, DiscordPollMedia, DiscordPollResult } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Poll, PollAnswer, PollAnswerCount, PollMedia, PollResult } from './types.js';
 
 export function transformPoll(bot: Bot, payload: Partial<DiscordPoll>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.poll;
-  const poll = {} as SetupDesiredProps<Poll, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const poll = {} as TransformerDraft<Poll>;
 
   if (props.question && payload.question) poll.question = bot.transformers.pollMedia(bot, payload.question);
   if (props.answers && payload.answers) poll.answers = payload.answers.map((x) => bot.transformers.pollAnswer(bot, x));
@@ -22,7 +21,7 @@ export function transformPoll(bot: Bot, payload: Partial<DiscordPoll>, extra?: {
 
 export function transformPollResult(bot: Bot, payload: Partial<DiscordPollResult>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.pollResult;
-  const pollResult = {} as SetupDesiredProps<PollResult, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const pollResult = {} as TransformerDraft<PollResult>;
 
   if (props.isFinalized && payload.is_finalized) pollResult.isFinalized = payload.is_finalized;
   if (props.answerCounts && payload.answer_counts)
@@ -35,7 +34,7 @@ export function transformPollResult(bot: Bot, payload: Partial<DiscordPollResult
 
 export function transformPollAnswer(bot: Bot, payload: Partial<DiscordPollAnswer>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.pollAnswer;
-  const pollAnswer = {} as SetupDesiredProps<PollAnswer, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const pollAnswer = {} as TransformerDraft<PollAnswer>;
 
   if (props.answerId && payload.answer_id) pollAnswer.answerId = payload.answer_id;
   if (props.pollMedia && payload.poll_media) pollAnswer.pollMedia = bot.transformers.pollMedia(bot, payload.poll_media);
@@ -47,7 +46,7 @@ export function transformPollAnswer(bot: Bot, payload: Partial<DiscordPollAnswer
 
 export function transformPollAnswerCount(bot: Bot, payload: Partial<DiscordPollAnswerCount>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.pollAnswerCount;
-  const pollAnswerCount = {} as SetupDesiredProps<PollAnswerCount, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const pollAnswerCount = {} as TransformerDraft<PollAnswerCount>;
 
   if (props.meVoted && payload.me_voted) pollAnswerCount.meVoted = payload.me_voted;
   if (props.count && payload.count !== undefined) pollAnswerCount.count = payload.count;
@@ -60,7 +59,7 @@ export function transformPollAnswerCount(bot: Bot, payload: Partial<DiscordPollA
 
 export function transformPollMedia(bot: Bot, payload: Partial<DiscordPollMedia>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.pollMedia;
-  const pollMedia = {} as SetupDesiredProps<PollMedia, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const pollMedia = {} as TransformerDraft<PollMedia>;
 
   if (props.text && payload.text) pollMedia.text = payload.text;
   if (props.emoji && payload.emoji) pollMedia.emoji = bot.transformers.emoji(bot, payload.emoji, { partial: true });

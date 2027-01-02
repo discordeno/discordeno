@@ -15,8 +15,8 @@ import {
 import { Collection } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
 import type { InteractionResolvedDataChannel } from '../commandOptionsParser.js';
-import type { CompleteDesiredProperties, DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import type { CompleteDesiredProperties, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type {
   Interaction,
   InteractionCallback,
@@ -29,9 +29,9 @@ import type {
 
 // Assume we have all desired properties for this or else typescript will get very confused for the return types of these functions.
 // This is used as a prototype, so the actual type with the user desired properties will be set later.
-export const baseInteraction: SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, true>, DesiredPropertiesBehavior.RemoveKey> = {
+export const baseInteraction: SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, undefined, true>> = {
   // This allows typescript to still check for type errors on functions below
-  ...(undefined as unknown as SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, true>, DesiredPropertiesBehavior.RemoveKey>),
+  ...(undefined as unknown as SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, undefined, true>>),
 
   async respond(response, options) {
     let type = InteractionResponseTypes.ChannelMessageWithSource;
@@ -143,7 +143,7 @@ export const baseInteraction: SetupDesiredProps<Interaction, CompleteDesiredProp
 
 export function transformInteraction(bot: Bot, payload: Partial<DiscordInteraction>, extra?: { shardId?: number; partial?: boolean }) {
   const props = bot.transformers.desiredProperties.interaction;
-  const interaction: SetupDesiredProps<Interaction, TransformersDesiredProperties, DesiredPropertiesBehavior> = Object.create(baseInteraction);
+  const interaction: TransformerDraft<Interaction> = Object.create(baseInteraction);
 
   const guildId = payload.guild_id ? bot.transformers.snowflake(payload.guild_id) : undefined;
   interaction.bot = bot;
@@ -200,7 +200,7 @@ export function transformInteractionData(
   extra?: { guildId?: BigString; shardId?: number; partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.interactionData;
-  const interactionData = {} as SetupDesiredProps<InteractionData, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const interactionData = {} as TransformerDraft<InteractionData>;
 
   if (props.type && payload.type) interactionData.type = payload.type;
   if (props.componentType && payload.component_type) interactionData.componentType = payload.component_type;
@@ -224,7 +224,7 @@ export function transformInteractionData(
 
 export function transformInteractionDataOption(bot: Bot, option: Partial<DiscordInteractionDataOption>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.interactionDataOption;
-  const interactionDataOption = {} as SetupDesiredProps<InteractionDataOption, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const interactionDataOption = {} as TransformerDraft<InteractionDataOption>;
 
   if (props.name && option.name) interactionDataOption.name = option.name;
   if (props.type && option.type) interactionDataOption.type = option.type;
@@ -243,7 +243,7 @@ export function transformInteractionDataResolved(
   extra?: { shardId?: number; guildId?: BigString; partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.interactionDataResolved;
-  const transformed = {} as SetupDesiredProps<InteractionDataResolved, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const transformed = {} as TransformerDraft<InteractionDataResolved>;
 
   if (props.messages && payload.messages) {
     transformed.messages = new Collection(
@@ -299,7 +299,7 @@ export function transformInteractionDataResolved(
         const channel = bot.transformers.channel(bot, value, { partial: true });
         const id = bot.transformers.snowflake(key);
 
-        return [id, channel as InteractionResolvedDataChannel<TransformersDesiredProperties, DesiredPropertiesBehavior.RemoveKey>];
+        return [id, channel as InteractionResolvedDataChannel<TransformersDesiredProperties>];
       }),
     );
   }
@@ -328,7 +328,7 @@ export function transformInteractionCallbackResponse(
   extra?: { shardId?: number; partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.interactionCallbackResponse;
-  const response = {} as SetupDesiredProps<InteractionCallbackResponse, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const response = {} as TransformerDraft<InteractionCallbackResponse>;
 
   if (props.interaction && payload.interaction) response.interaction = bot.transformers.interactionCallback(bot, payload.interaction);
   if (props.resource && payload.resource)
@@ -342,7 +342,7 @@ export function transformInteractionCallbackResponse(
 
 export function transformInteractionCallback(bot: Bot, payload: Partial<DiscordInteractionCallback>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.interactionCallback;
-  const callback = {} as SetupDesiredProps<InteractionCallback, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const callback = {} as TransformerDraft<InteractionCallback>;
 
   if (props.id && payload.id) callback.id = bot.transformers.snowflake(payload.id);
   if (props.type && payload.type) callback.type = payload.type;
@@ -362,7 +362,7 @@ export function transformInteractionResource(
   extra?: { shardId?: number; partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.interactionResource;
-  const resource = {} as SetupDesiredProps<InteractionResource, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const resource = {} as TransformerDraft<InteractionResource>;
 
   if (props.type && payload.type) resource.type = payload.type;
   if (props.activityInstance && payload.activity_instance) resource.activityInstance = payload.activity_instance;

@@ -1,12 +1,11 @@
 import type { DiscordApplicationCommand } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { ApplicationCommand } from './types.js';
 
 export function transformApplicationCommand(bot: Bot, payload: Partial<DiscordApplicationCommand>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.applicationCommand;
-  const applicationCommand = {} as SetupDesiredProps<ApplicationCommand, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const applicationCommand = {} as TransformerDraft<ApplicationCommand>;
 
   if (props.id && payload.id) applicationCommand.id = bot.transformers.snowflake(payload.id);
   if (props.applicationId && payload.application_id) applicationCommand.applicationId = bot.transformers.snowflake(payload.application_id);

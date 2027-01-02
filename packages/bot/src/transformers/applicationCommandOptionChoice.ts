@@ -1,7 +1,6 @@
 import type { DiscordApplicationCommandOptionChoice } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { ApplicationCommandOptionChoice } from './types.js';
 
 export function transformApplicationCommandOptionChoice(
@@ -10,11 +9,7 @@ export function transformApplicationCommandOptionChoice(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.applicationCommandOptionChoice;
-  const applicationCommandOptionChoice = {} as SetupDesiredProps<
-    ApplicationCommandOptionChoice,
-    TransformersDesiredProperties,
-    DesiredPropertiesBehavior
-  >;
+  const applicationCommandOptionChoice = {} as TransformerDraft<ApplicationCommandOptionChoice>;
 
   if (props.name && payload.name) applicationCommandOptionChoice.name = payload.name;
   if (props.nameLocalizations && payload.name_localizations) applicationCommandOptionChoice.nameLocalizations = payload.name_localizations;

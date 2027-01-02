@@ -46,8 +46,7 @@ import {
   MessageComponentTypes,
 } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { CollapsibleItem, Component, MediaGalleryItem, OverflowMenuGroup, UnfurledMediaItem } from './types.js';
 
@@ -56,7 +55,7 @@ export function transformComponent(
   payload: Partial<DiscordMessageComponent | DiscordMessageComponentFromModalInteractionResponse>,
   extra?: ComponentTransformerExtra & { partial?: boolean },
 ) {
-  let component: SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  let component: TransformerDraft<Component>;
 
   // There's nothing to do with a component without a type, as it means an issue on Discord, so we just throw an error
   if (!payload.type) {
@@ -154,7 +153,7 @@ export interface ComponentTransformerExtra {
 
 export function transformUnfurledMediaItem(bot: Bot, payload: Partial<DiscordUnfurledMediaItem>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.unfurledMediaItem;
-  const mediaItem = {} as SetupDesiredProps<UnfurledMediaItem, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const mediaItem = {} as TransformerDraft<UnfurledMediaItem>;
 
   if (props.url && payload.url) mediaItem.url = payload.url;
   if (props.proxyUrl && payload.proxy_url) mediaItem.proxyUrl = payload.proxy_url;
@@ -174,7 +173,7 @@ export function transformUnfurledMediaItem(bot: Bot, payload: Partial<DiscordUnf
 
 export function transformMediaGalleryItem(bot: Bot, payload: Partial<DiscordMediaGalleryItem>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.mediaGalleryItem;
-  const galleryItem = {} as SetupDesiredProps<MediaGalleryItem, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const galleryItem = {} as TransformerDraft<MediaGalleryItem>;
 
   if (props.media && payload.media) galleryItem.media = bot.transformers.unfurledMediaItem(bot, payload.media);
   if (props.description && payload.description) galleryItem.description = payload.description;
@@ -191,7 +190,7 @@ export function transformCollapsibleItem(
   extra?: ComponentTransformerExtra & { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.collapsibleItem;
-  const collapsibleItem = {} as SetupDesiredProps<CollapsibleItem, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const collapsibleItem = {} as TransformerDraft<CollapsibleItem>;
 
   if (props.label && payload.label) collapsibleItem.label = payload.label;
   if (props.description && payload.description) collapsibleItem.description = payload.description;
@@ -210,7 +209,7 @@ export function transformOverflowMenuGroup(
   extra?: ComponentTransformerExtra & { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.overflowMenuGroup;
-  const group = {} as SetupDesiredProps<OverflowMenuGroup, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const group = {} as TransformerDraft<OverflowMenuGroup>;
 
   if (props.label && payload.label) group.label = payload.label;
   if (props.components && payload.components)
@@ -223,7 +222,7 @@ export function transformOverflowMenuGroup(
 
 function transformActionRow(bot: Bot, payload: Partial<DiscordActionRow>, extra?: ComponentTransformerExtra) {
   const props = bot.transformers.desiredProperties.component;
-  const actionRow = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const actionRow = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) actionRow.type = payload.type;
   if (props.id && payload.id) actionRow.id = payload.id;
@@ -235,7 +234,7 @@ function transformActionRow(bot: Bot, payload: Partial<DiscordActionRow>, extra?
 
 function transformContainerComponent(bot: Bot, payload: Partial<DiscordContainerComponent>, extra?: ComponentTransformerExtra) {
   const props = bot.transformers.desiredProperties.component;
-  const container = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const container = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) container.type = payload.type;
   if (props.id && payload.id) container.id = payload.id;
@@ -249,7 +248,7 @@ function transformContainerComponent(bot: Bot, payload: Partial<DiscordContainer
 
 function transformButtonComponent(bot: Bot, payload: Partial<DiscordButtonComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const button = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const button = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) button.type = payload.type;
   if (props.id && payload.id) button.id = payload.id;
@@ -266,7 +265,7 @@ function transformButtonComponent(bot: Bot, payload: Partial<DiscordButtonCompon
 
 function transformInputTextComponent(bot: Bot, payload: Partial<DiscordTextInputComponent | DiscordTextInputInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const input = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const input = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) input.type = payload.type;
   if (props.id && payload.id) input.id = payload.id;
@@ -291,7 +290,7 @@ function transformStringSelectMenuComponent(
   payload: Partial<DiscordStringSelectComponent | DiscordStringSelectInteractionResponseFromModal>,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const select = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const select = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) select.type = payload.type;
   if (props.id && payload.id) select.id = payload.id;
@@ -326,7 +325,7 @@ function transformUserSelectMenuComponent(
   extra?: ComponentTransformerExtra,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const select = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const select = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) select.type = payload.type;
   if (props.id && payload.id) select.id = payload.id;
@@ -360,7 +359,7 @@ function transformRoleSelectMenuComponent(
   extra?: ComponentTransformerExtra,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const select = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const select = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) select.type = payload.type;
   if (props.id && payload.id) select.id = payload.id;
@@ -394,7 +393,7 @@ function transformMentionableSelectMenuComponent(
   extra?: ComponentTransformerExtra,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const select = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const select = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) select.type = payload.type;
   if (props.id && payload.id) select.id = payload.id;
@@ -428,7 +427,7 @@ function transformChannelSelectMenuComponent(
   extra?: ComponentTransformerExtra,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const select = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const select = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) select.type = payload.type;
   if (props.id && payload.id) select.id = payload.id;
@@ -459,7 +458,7 @@ function transformChannelSelectMenuComponent(
 
 function transformSectionComponent(bot: Bot, payload: Partial<DiscordSectionComponent>, extra?: ComponentTransformerExtra) {
   const props = bot.transformers.desiredProperties.component;
-  const section = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const section = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) section.type = payload.type;
   if (props.id && payload.id) section.id = payload.id;
@@ -472,7 +471,7 @@ function transformSectionComponent(bot: Bot, payload: Partial<DiscordSectionComp
 
 function transformThumbnailComponent(bot: Bot, payload: Partial<DiscordThumbnailComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const thumbnail = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const thumbnail = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) thumbnail.type = payload.type;
   if (props.id && payload.id) thumbnail.id = payload.id;
@@ -486,7 +485,7 @@ function transformThumbnailComponent(bot: Bot, payload: Partial<DiscordThumbnail
 
 function transformMediaGalleryComponent(bot: Bot, payload: Partial<DiscordMediaGalleryComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const mediaGallery = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const mediaGallery = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) mediaGallery.type = payload.type;
   if (props.id && payload.id) mediaGallery.id = payload.id;
@@ -497,7 +496,7 @@ function transformMediaGalleryComponent(bot: Bot, payload: Partial<DiscordMediaG
 
 function transformFileComponent(bot: Bot, payload: Partial<DiscordFileComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const file = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const file = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) file.type = payload.type;
   if (props.id && payload.id) file.id = payload.id;
@@ -511,7 +510,7 @@ function transformFileComponent(bot: Bot, payload: Partial<DiscordFileComponent>
 
 function transformTextDisplayComponent(bot: Bot, payload: Partial<DiscordTextDisplayComponent | DiscordTextDisplayInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const textDisplay = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const textDisplay = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) textDisplay.type = payload.type;
   if (props.id && payload.id) textDisplay.id = payload.id;
@@ -525,7 +524,7 @@ function transformTextDisplayComponent(bot: Bot, payload: Partial<DiscordTextDis
 
 function transformSeparatorComponent(bot: Bot, payload: Partial<DiscordSeparatorComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const separator = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const separator = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) separator.type = payload.type;
   if (props.id && payload.id) separator.id = payload.id;
@@ -541,7 +540,7 @@ function transformLabelComponent(
   extra?: ComponentTransformerExtra,
 ) {
   const props = bot.transformers.desiredProperties.component;
-  const label = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const label = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) label.type = payload.type;
   if (props.id && payload.id) label.id = payload.id;
@@ -557,7 +556,7 @@ function transformLabelComponent(
 
 function transformFileUploadComponent(bot: Bot, payload: Partial<DiscordFileUploadComponent | DiscordFileUploadInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const fileUpload = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const fileUpload = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) fileUpload.type = payload.type;
   if (props.id && payload.id) fileUpload.id = payload.id;
@@ -580,7 +579,7 @@ function transformFileUploadComponent(bot: Bot, payload: Partial<DiscordFileUplo
 
 function transformRadioGroupComponent(bot: Bot, payload: Partial<DiscordRadioGroupComponent | DiscordRadioGroupInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const radioGroup = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const radioGroup = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) radioGroup.type = payload.type;
   if (props.id && payload.id) radioGroup.id = payload.id;
@@ -601,7 +600,7 @@ function transformRadioGroupComponent(bot: Bot, payload: Partial<DiscordRadioGro
 
 function transformCheckboxGroupComponent(bot: Bot, payload: Partial<DiscordCheckboxGroupComponent | DiscordCheckboxGroupInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const checkboxGroup = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const checkboxGroup = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) checkboxGroup.type = payload.type;
   if (props.id && payload.id) checkboxGroup.id = payload.id;
@@ -624,7 +623,7 @@ function transformCheckboxGroupComponent(bot: Bot, payload: Partial<DiscordCheck
 
 function transformCheckboxComponent(bot: Bot, payload: Partial<DiscordCheckboxComponent | DiscordCheckboxInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const checkbox = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const checkbox = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) checkbox.type = payload.type;
   if (props.id && payload.id) checkbox.id = payload.id;
@@ -638,7 +637,7 @@ function transformCheckboxComponent(bot: Bot, payload: Partial<DiscordCheckboxCo
 
 function transformCollapsibleComponent(bot: Bot, payload: Partial<DiscordCollapsibleComponent>, extra?: ComponentTransformerExtra) {
   const props = bot.transformers.desiredProperties.component;
-  const collapsible = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const collapsible = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) collapsible.type = payload.type;
   if (props.id && payload.id) collapsible.id = payload.id;
@@ -650,7 +649,7 @@ function transformCollapsibleComponent(bot: Bot, payload: Partial<DiscordCollaps
 
 function transformOverflowMenuComponent(bot: Bot, payload: Partial<DiscordOverflowMenuComponent>, extra?: ComponentTransformerExtra) {
   const props = bot.transformers.desiredProperties.component;
-  const overflowMenu = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const overflowMenu = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) overflowMenu.type = payload.type;
   if (props.id && payload.id) overflowMenu.id = payload.id;
@@ -662,7 +661,7 @@ function transformOverflowMenuComponent(bot: Bot, payload: Partial<DiscordOverfl
 
 function transformMenuActionItemComponent(bot: Bot, payload: Partial<DiscordMenuActionItemComponent>) {
   const props = bot.transformers.desiredProperties.component;
-  const menuActionItem = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const menuActionItem = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) menuActionItem.type = payload.type;
   if (props.id && payload.id) menuActionItem.id = payload.id;
@@ -679,7 +678,7 @@ function transformMenuActionItemComponent(bot: Bot, payload: Partial<DiscordMenu
 
 function transformColorPickerComponent(bot: Bot, payload: Partial<DiscordColorPickerComponent | DiscordColorPickerInteractionResponse>) {
   const props = bot.transformers.desiredProperties.component;
-  const colorPicker = {} as SetupDesiredProps<Component, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const colorPicker = {} as TransformerDraft<Component>;
 
   if (props.type && payload.type) colorPicker.type = payload.type;
   if (props.id && payload.id) colorPicker.id = payload.id;

@@ -27,7 +27,7 @@ yarn add dd-cache-proxy
 
 ```js
 import { createProxyCache } from 'dd-cache-proxy';
-import { createBot, Bot, Intents, createDesiredPropertiesObject, DesiredPropertiesBehavior } from '@discordeno/bot';
+import { createBot, Bot, Intents, createDesiredPropertiesObject } from '@discordeno/bot';
 
 // Fill your discordeno desired properties here. This can have more properties than you'd like to store in your cache, as you can provide those properties later separately.
 // Check here - https://discordeno.js.org/desired-props to learn more about discordeno's desired properties.
@@ -37,7 +37,7 @@ const desiredProperties = createDesiredPropertiesObject({});
 interface BotDesiredProperties extends Required<typeof desiredProperties> {}
 
 // Create a function for easier use and cleaner code.
-const getProxyCacheBot = (bot: Bot<BotDesiredProperties, DesiredPropertiesBehavior.RemoveKey>) =>
+const getProxyCacheBot = (bot: Bot<BotDesiredProperties>) =>
   createProxyCache(bot, {
       // Define what properties of individual cache you wish to cache. This property must also be in your discordeno's desired properties.
       // Caches all props from discordeno's desired props by default. Or you can use the `undesiredProps` prop to reverse the behavior of `desiredProps`.

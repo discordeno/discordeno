@@ -1,12 +1,11 @@
 import type { DiscordSku } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Sku } from './types.js';
 
 export function transformSku(bot: Bot, payload: Partial<DiscordSku>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.sku;
-  const sku = {} as SetupDesiredProps<Sku, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const sku = {} as TransformerDraft<Sku>;
 
   if (props.id && payload.id) sku.id = bot.transformers.snowflake(payload.id);
   if (props.type && payload.type) sku.type = payload.type;

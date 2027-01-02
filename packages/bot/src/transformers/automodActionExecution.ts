@@ -1,7 +1,6 @@
 import type { DiscordAutoModerationAction, DiscordAutoModerationActionExecution, DiscordAutoModerationActionMetadata } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { AutoModerationAction, AutoModerationActionExecution, AutoModerationActionMetadata } from './types.js';
 
 export function transformAutoModerationActionExecution(
@@ -10,11 +9,7 @@ export function transformAutoModerationActionExecution(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.autoModerationActionExecution;
-  const autoModerationActionExecution = {} as SetupDesiredProps<
-    AutoModerationActionExecution,
-    TransformersDesiredProperties,
-    DesiredPropertiesBehavior
-  >;
+  const autoModerationActionExecution = {} as TransformerDraft<AutoModerationActionExecution>;
 
   if (props.content && payload.content) autoModerationActionExecution.content = payload.content;
   if (props.ruleTriggerType && payload.rule_trigger_type !== undefined) autoModerationActionExecution.ruleTriggerType = payload.rule_trigger_type;
@@ -40,11 +35,7 @@ export function transformAutoModerationActionMetadata(
   extra?: { partial?: boolean },
 ) {
   const props = bot.transformers.desiredProperties.autoModerationActionMetadata;
-  const autoModerationActionMetadata = {} as SetupDesiredProps<
-    AutoModerationActionMetadata,
-    TransformersDesiredProperties,
-    DesiredPropertiesBehavior
-  >;
+  const autoModerationActionMetadata = {} as TransformerDraft<AutoModerationActionMetadata>;
 
   if (props.durationSeconds && payload.duration_seconds !== undefined) autoModerationActionMetadata.durationSeconds = payload.duration_seconds;
   if (props.customMessage && payload.custom_message) autoModerationActionMetadata.customMessage = payload.custom_message;
@@ -57,7 +48,7 @@ export function transformAutoModerationActionMetadata(
 
 export function transformAutoModerationAction(bot: Bot, payload: Partial<DiscordAutoModerationAction>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.autoModerationAction;
-  const autoModerationAction = {} as SetupDesiredProps<AutoModerationAction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const autoModerationAction = {} as TransformerDraft<AutoModerationAction>;
 
   if (props.type && payload.type !== undefined) autoModerationAction.type = payload.type;
   if (props.metadata && payload.metadata) autoModerationAction.metadata = bot.transformers.autoModerationActionMetadata(bot, payload.metadata);

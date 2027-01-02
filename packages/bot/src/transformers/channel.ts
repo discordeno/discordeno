@@ -8,8 +8,7 @@ import type {
 } from '@discordeno/types';
 import { iconHashToBigInt } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ChannelToggles } from './toggles/channel.js';
 import { Permissions } from './toggles/Permissions.js';
 import type { Channel, ChannelInfo, ChannelInfoData, ChannelMention, ForumTag } from './types.js';
@@ -79,7 +78,7 @@ export const baseChannel: Channel = {
 };
 
 export function transformChannel(bot: Bot, payload: Partial<DiscordChannel>, extra?: { guildId?: BigString; partial?: boolean }) {
-  const channel = Object.create(baseChannel) as SetupDesiredProps<Channel, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const channel = Object.create(baseChannel) as TransformerDraft<Channel>;
   const props = bot.transformers.desiredProperties.channel;
   channel.toggles = new ChannelToggles(payload);
 
@@ -139,7 +138,7 @@ export function transformChannel(bot: Bot, payload: Partial<DiscordChannel>, ext
 
 export function transformForumTag(bot: Bot, payload: Partial<DiscordForumTag>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.forumTag;
-  const forumTag = {} as SetupDesiredProps<ForumTag, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const forumTag = {} as TransformerDraft<ForumTag>;
 
   if (props.id && payload.id) forumTag.id = bot.transformers.snowflake(payload.id);
   if (props.name && payload.name) forumTag.name = payload.name;
@@ -154,7 +153,7 @@ export function transformForumTag(bot: Bot, payload: Partial<DiscordForumTag>, e
 
 export function transformChannelInfo(bot: Bot, payload: Partial<DiscordChannelInfo>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.channelInfo;
-  const channelInfo = {} as SetupDesiredProps<ChannelInfo, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const channelInfo = {} as TransformerDraft<ChannelInfo>;
 
   if (props.guildId && payload.guild_id) channelInfo.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.channels && payload.channels) channelInfo.channels = payload.channels.map((x) => bot.transformers.channelInfoData(bot, x));
@@ -166,7 +165,7 @@ export function transformChannelInfo(bot: Bot, payload: Partial<DiscordChannelIn
 
 export function transformChannelInfoData(bot: Bot, payload: Partial<DiscordChannelInfoData>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.channelInfoData;
-  const channelInfoData = {} as SetupDesiredProps<ChannelInfoData, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const channelInfoData = {} as TransformerDraft<ChannelInfoData>;
 
   if (props.id && payload.id) channelInfoData.id = bot.transformers.snowflake(payload.id);
   if (props.status && payload.status) channelInfoData.status = payload.status;
@@ -179,7 +178,7 @@ export function transformChannelInfoData(bot: Bot, payload: Partial<DiscordChann
 
 export function transformChannelMention(bot: Bot, payload: Partial<DiscordChannelMention>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.channelMention;
-  const channelMention = {} as SetupDesiredProps<ChannelMention, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const channelMention = {} as TransformerDraft<ChannelMention>;
 
   if (props.id && payload.id) channelMention.id = bot.transformers.snowflake(payload.id);
   if (props.guildId && payload.guild_id) channelMention.guildId = bot.transformers.snowflake(payload.guild_id);

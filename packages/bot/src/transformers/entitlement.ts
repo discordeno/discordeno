@@ -1,12 +1,11 @@
 import type { DiscordEntitlement } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Entitlement } from './types.js';
 
 export function transformEntitlement(bot: Bot, payload: Partial<DiscordEntitlement>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.entitlement;
-  const entitlement = {} as SetupDesiredProps<Entitlement, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const entitlement = {} as TransformerDraft<Entitlement>;
 
   if (props.id && payload.id) entitlement.id = bot.transformers.snowflake(payload.id);
   if (props.skuId && payload.sku_id) entitlement.skuId = bot.transformers.snowflake(payload.sku_id);

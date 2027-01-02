@@ -1,11 +1,10 @@
 import type { DiscordTemplate } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Template } from './types.js';
 export function transformTemplate(bot: Bot, payload: Partial<DiscordTemplate>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.template;
-  const template = {} as SetupDesiredProps<Template, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const template = {} as TransformerDraft<Template>;
 
   if (props.code && payload.code) template.code = payload.code;
   if (props.name && payload.name) template.name = payload.name;

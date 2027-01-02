@@ -7,14 +7,13 @@ import type {
   DiscordEmbedVideo,
 } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import { ToggleBitfield } from './toggles/ToggleBitfield.js';
 import type { Embed, EmbedAudio, EmbedAuthor, EmbedFooter, EmbedImage, EmbedVideo } from './types.js';
 
 export function transformEmbed(bot: Bot, payload: Partial<DiscordEmbed>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embed;
-  const embed = {} as SetupDesiredProps<Embed, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embed = {} as TransformerDraft<Embed>;
 
   if (props.title && payload.title) embed.title = payload.title;
   if (props.type && payload.type) embed.type = payload.type;
@@ -40,7 +39,7 @@ export function transformEmbed(bot: Bot, payload: Partial<DiscordEmbed>, extra?:
 
 export function transformEmbedFooter(bot: Bot, payload: Partial<DiscordEmbedFooter>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embedFooter;
-  const embedFooter = {} as SetupDesiredProps<EmbedFooter, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embedFooter = {} as TransformerDraft<EmbedFooter>;
 
   if (props.text && payload.text) embedFooter.text = payload.text;
   if (props.iconUrl && payload.icon_url) embedFooter.iconUrl = payload.icon_url;
@@ -53,7 +52,7 @@ export function transformEmbedFooter(bot: Bot, payload: Partial<DiscordEmbedFoot
 
 export function transformEmbedImage(bot: Bot, payload: Partial<DiscordEmbedImage>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embedImage;
-  const embedImage = {} as SetupDesiredProps<EmbedImage, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embedImage = {} as TransformerDraft<EmbedImage>;
 
   if (props.url && payload.url) embedImage.url = payload.url;
   if (props.proxyUrl && payload.proxy_url) embedImage.proxyUrl = payload.proxy_url;
@@ -71,7 +70,7 @@ export function transformEmbedImage(bot: Bot, payload: Partial<DiscordEmbedImage
 }
 export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embedVideo;
-  const embedVideo = {} as SetupDesiredProps<EmbedVideo, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embedVideo = {} as TransformerDraft<EmbedVideo>;
 
   if (props.url && payload.url) embedVideo.url = payload.url;
   if (props.proxyUrl && payload.proxy_url) embedVideo.proxyUrl = payload.proxy_url;
@@ -90,7 +89,7 @@ export function transformEmbedVideo(bot: Bot, payload: Partial<DiscordEmbedVideo
 
 export function transformEmbedAudio(bot: Bot, payload: Partial<DiscordEmbedAudio>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embedAudio;
-  const embedAudio = {} as SetupDesiredProps<EmbedAudio, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embedAudio = {} as TransformerDraft<EmbedAudio>;
 
   if (props.url && payload.url) embedAudio.url = payload.url;
   if (props.proxyUrl && payload.proxy_url) embedAudio.proxyUrl = payload.proxy_url;
@@ -104,7 +103,7 @@ export function transformEmbedAudio(bot: Bot, payload: Partial<DiscordEmbedAudio
 
 export function transformEmbedAuthor(bot: Bot, payload: Partial<DiscordEmbedAuthor>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.embedAuthor;
-  const embedAuthor = {} as SetupDesiredProps<EmbedAuthor, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const embedAuthor = {} as TransformerDraft<EmbedAuthor>;
 
   if (props.name && payload.name) embedAuthor.name = payload.name;
   if (props.url && payload.url) embedAuthor.url = payload.url;

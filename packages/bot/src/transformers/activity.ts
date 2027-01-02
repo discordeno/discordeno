@@ -6,13 +6,12 @@ import type {
   DiscordActivityLocation,
 } from '@discordeno/types';
 import type { Bot } from '../bot.js';
-import type { DesiredPropertiesBehavior, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
-import { callCustomizer } from '../transformers.js';
+import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type { Activity, ActivityAssets, ActivityEmoji, ActivityInstance, ActivityLocation } from './types.js';
 
 export function transformActivity(bot: Bot, payload: Partial<DiscordActivity>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.activity;
-  const activity = {} as SetupDesiredProps<Activity, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activity = {} as TransformerDraft<Activity>;
 
   if (props.name && payload.name) activity.name = payload.name;
   if (props.type && payload.type !== undefined) activity.type = payload.type;
@@ -40,7 +39,7 @@ export function transformActivity(bot: Bot, payload: Partial<DiscordActivity>, e
 
 export function transformActivityInstance(bot: Bot, payload: Partial<DiscordActivityInstance>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.activityInstance;
-  const activityInstance = {} as SetupDesiredProps<ActivityInstance, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activityInstance = {} as TransformerDraft<ActivityInstance>;
 
   if (props.applicationId && payload.application_id) activityInstance.applicationId = bot.transformers.snowflake(payload.application_id);
   if (props.instanceId && payload.instance_id) activityInstance.instanceId = payload.instance_id;
@@ -55,7 +54,7 @@ export function transformActivityInstance(bot: Bot, payload: Partial<DiscordActi
 
 export function transformActivityLocation(bot: Bot, payload: Partial<DiscordActivityLocation>, extra?: { partial?: boolean }) {
   const props = bot.transformers.desiredProperties.activityLocation;
-  const activityLocation = {} as SetupDesiredProps<ActivityLocation, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activityLocation = {} as TransformerDraft<ActivityLocation>;
 
   if (props.id && payload.id) activityLocation.id = payload.id;
   if (props.kind && payload.kind) activityLocation.kind = payload.kind;
@@ -69,7 +68,7 @@ export function transformActivityLocation(bot: Bot, payload: Partial<DiscordActi
 
 export function transformActivityAssets(bot: Bot, payload: Partial<DiscordActivityAssets>, extra?: { partial?: boolean }): ActivityAssets {
   const props = bot.transformers.desiredProperties.activityAssets;
-  const activityAssets = {} as SetupDesiredProps<ActivityAssets, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activityAssets = {} as TransformerDraft<ActivityAssets>;
 
   if (props.inviteCoverImage && payload.invite_cover_image) activityAssets.inviteCoverImage = payload.invite_cover_image;
   if (props.largeImage && payload.large_image) activityAssets.largeImage = payload.large_image;
@@ -86,7 +85,7 @@ export function transformActivityAssets(bot: Bot, payload: Partial<DiscordActivi
 
 export function transformActivityEmoji(bot: Bot, payload: Partial<DiscordActivityEmoji>, extra?: { partial?: boolean }): ActivityEmoji {
   const props = bot.transformers.desiredProperties.activityEmoji;
-  const activityEmoji = {} as SetupDesiredProps<ActivityEmoji, TransformersDesiredProperties, DesiredPropertiesBehavior>;
+  const activityEmoji = {} as TransformerDraft<ActivityEmoji>;
 
   if (props.id && payload.id) activityEmoji.id = bot.transformers.snowflake(payload.id);
   if (props.animated && payload.animated) activityEmoji.animated = payload.animated;
