@@ -41,7 +41,7 @@ export function transformApplicationCommandPermissions(
   >;
 
   if (props.id && payload.id) applicationCommandPermissions.id = bot.transformers.snowflake(payload.id);
-  if (props.type && payload.type !== undefined) applicationCommandPermissions.type = payload.type;
+  if (props.type && payload.type) applicationCommandPermissions.type = payload.type;
   if (props.permission && payload.permission !== undefined) applicationCommandPermissions.permission = payload.permission;
 
   return callCustomizer('applicationCommandPermissions', bot, payload, applicationCommandPermissions, {

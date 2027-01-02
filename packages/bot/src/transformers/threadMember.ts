@@ -11,7 +11,7 @@ export function transformThreadMember(bot: Bot, payload: Partial<DiscordThreadMe
   if (props.id && payload.id) threadMember.id = bot.transformers.snowflake(payload.id);
   if (props.userId && payload.user_id) threadMember.userId = bot.transformers.snowflake(payload.user_id);
   if (props.joinTimestamp && payload.join_timestamp) threadMember.joinTimestamp = Date.parse(payload.join_timestamp);
-  if (props.flags && payload.flags !== undefined) threadMember.flags = payload.flags;
+  if (props.flags && payload.flags) threadMember.flags = payload.flags;
   if (props.member && payload.member) {
     threadMember.member = bot.transformers.member(bot, payload.member, {
       guildId: extra?.guildId,

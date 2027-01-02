@@ -14,7 +14,7 @@ export function transformAuditLogEntry(bot: Bot, payload: Partial<DiscordAuditLo
   if (props.reason && payload.reason) auditLogEntry.reason = payload.reason;
   if (props.changes && payload.changes) auditLogEntry.changes = camelize(payload.changes);
   if (props.targetId && payload.target_id) auditLogEntry.targetId = bot.transformers.snowflake(payload.target_id);
-  if (props.actionType && payload.action_type !== undefined) auditLogEntry.actionType = payload.action_type;
+  if (props.actionType && payload.action_type) auditLogEntry.actionType = payload.action_type;
   if (props.options && payload.options) auditLogEntry.options = bot.transformers.optionalAuditEntryInfo(bot, payload.options);
 
   return callCustomizer('auditLogEntry', bot, payload, auditLogEntry, {

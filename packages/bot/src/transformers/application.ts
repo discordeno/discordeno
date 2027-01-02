@@ -14,14 +14,14 @@ export function transformApplication(bot: Bot, payload: Partial<DiscordApplicati
   if (props.description && payload.description) application.description = payload.description;
   if (props.rpcOrigins && payload.rpc_origins) application.rpcOrigins = payload.rpc_origins;
   if (props.botPublic && payload.bot_public !== undefined) application.botPublic = payload.bot_public;
-  if (props.botRequireCodeGrant && payload.bot_require_code_grant !== undefined) application.botRequireCodeGrant = payload.bot_require_code_grant;
+  if (props.botRequireCodeGrant && payload.bot_require_code_grant) application.botRequireCodeGrant = payload.bot_require_code_grant;
   if (props.termsOfServiceUrl && payload.terms_of_service_url) application.termsOfServiceUrl = payload.terms_of_service_url;
   if (props.privacyPolicyUrl && payload.privacy_policy_url) application.privacyPolicyUrl = payload.privacy_policy_url;
   if (props.verifyKey && payload.verify_key) application.verifyKey = payload.verify_key;
   if (props.primarySkuId && payload.primary_sku_id) application.primarySkuId = payload.primary_sku_id;
   if (props.slug && payload.slug) application.slug = payload.slug;
   if (props.coverImage && payload.cover_image) application.coverImage = iconHashToBigInt(payload.cover_image);
-  if (props.flags && payload.flags !== undefined) application.flags = payload.flags;
+  if (props.flags && payload.flags) application.flags = payload.flags;
   // flags_new is a string with the bitfield inside
   if (props.flagsNew && payload.flags_new) application.flagsNew = new ToggleBitfield(Number(payload.flags_new));
   if (props.id && payload.id) application.id = bot.transformers.snowflake(payload.id);

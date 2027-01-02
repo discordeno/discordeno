@@ -12,7 +12,7 @@ export function transformPoll(bot: Bot, payload: Partial<DiscordPoll>, extra?: {
   if (props.answers && payload.answers) poll.answers = payload.answers.map((x) => bot.transformers.pollAnswer(bot, x));
   if (props.expiry && payload.expiry) poll.expiry = Date.parse(payload.expiry);
   if (props.allowMultiselect && payload.allow_multiselect) poll.allowMultiselect = payload.allow_multiselect;
-  if (props.layoutType && payload.layout_type !== undefined) poll.layoutType = payload.layout_type;
+  if (props.layoutType && payload.layout_type) poll.layoutType = payload.layout_type;
   if (props.results && payload.results) poll.results = bot.transformers.pollResult(bot, payload.results);
 
   return callCustomizer('poll', bot, payload, poll, {

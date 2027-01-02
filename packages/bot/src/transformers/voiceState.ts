@@ -14,7 +14,7 @@ export function transformVoiceState(bot: Bot, payload: Partial<DiscordVoiceState
   if (props.channelId && payload.channel_id) voiceState.channelId = bot.transformers.snowflake(payload.channel_id);
   if (props.guildId && extra?.guildId) voiceState.guildId = bot.transformers.snowflake(extra.guildId);
   if (props.toggles) voiceState.toggles = new VoiceStateToggles(payload);
-  if (props.sessionId && payload.session_id !== undefined) voiceState.sessionId = payload.session_id;
+  if (props.sessionId && payload.session_id) voiceState.sessionId = payload.session_id;
   if (props.userId && payload.user_id) voiceState.userId = bot.transformers.snowflake(payload.user_id);
 
   return callCustomizer('voiceState', bot, payload, voiceState, {

@@ -17,7 +17,7 @@ export function transformAutoModerationActionExecution(
   >;
 
   if (props.content && payload.content) autoModerationActionExecution.content = payload.content;
-  if (props.ruleTriggerType && payload.rule_trigger_type !== undefined) autoModerationActionExecution.ruleTriggerType = payload.rule_trigger_type;
+  if (props.ruleTriggerType && payload.rule_trigger_type) autoModerationActionExecution.ruleTriggerType = payload.rule_trigger_type;
   if (props.guildId && payload.guild_id) autoModerationActionExecution.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.ruleId && payload.rule_id) autoModerationActionExecution.ruleId = bot.transformers.snowflake(payload.rule_id);
   if (props.userId && payload.user_id) autoModerationActionExecution.userId = bot.transformers.snowflake(payload.user_id);
@@ -46,7 +46,7 @@ export function transformAutoModerationActionMetadata(
     DesiredPropertiesBehavior
   >;
 
-  if (props.durationSeconds && payload.duration_seconds !== undefined) autoModerationActionMetadata.durationSeconds = payload.duration_seconds;
+  if (props.durationSeconds && payload.duration_seconds) autoModerationActionMetadata.durationSeconds = payload.duration_seconds;
   if (props.customMessage && payload.custom_message) autoModerationActionMetadata.customMessage = payload.custom_message;
   if (props.channelId && payload.channel_id) autoModerationActionMetadata.channelId = bot.transformers.snowflake(payload.channel_id);
 
@@ -59,7 +59,7 @@ export function transformAutoModerationAction(bot: Bot, payload: Partial<Discord
   const props = bot.transformers.desiredProperties.autoModerationAction;
   const autoModerationAction = {} as SetupDesiredProps<AutoModerationAction, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.type && payload.type !== undefined) autoModerationAction.type = payload.type;
+  if (props.type && payload.type) autoModerationAction.type = payload.type;
   if (props.metadata && payload.metadata) autoModerationAction.metadata = bot.transformers.autoModerationActionMetadata(bot, payload.metadata);
 
   return callCustomizer('autoModerationAction', bot, payload, autoModerationAction, {

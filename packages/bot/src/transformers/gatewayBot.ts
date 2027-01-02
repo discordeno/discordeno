@@ -9,7 +9,7 @@ export function transformGatewayBot(bot: Bot, payload: Partial<DiscordGetGateway
   const gatewayBot = {} as SetupDesiredProps<GetGatewayBot, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.url && payload.url) gatewayBot.url = payload.url;
-  if (props.shards && payload.shards !== undefined) gatewayBot.shards = payload.shards;
+  if (props.shards && payload.shards) gatewayBot.shards = payload.shards;
   if (props.sessionStartLimit && payload.session_start_limit)
     gatewayBot.sessionStartLimit = bot.transformers.sessionStartLimit(bot, payload.session_start_limit);
 
@@ -22,10 +22,10 @@ export function transformSessionStartLimit(bot: Bot, payload: Partial<DiscordSes
   const props = bot.transformers.desiredProperties.sessionStartLimit;
   const sessionStartLimit = {} as SetupDesiredProps<SessionStartLimit, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.total && payload.total !== undefined) sessionStartLimit.total = payload.total;
+  if (props.total && payload.total) sessionStartLimit.total = payload.total;
   if (props.remaining && payload.remaining !== undefined) sessionStartLimit.remaining = payload.remaining;
   if (props.resetAfter && payload.reset_after !== undefined) sessionStartLimit.resetAfter = payload.reset_after;
-  if (props.maxConcurrency && payload.max_concurrency !== undefined) sessionStartLimit.maxConcurrency = payload.max_concurrency;
+  if (props.maxConcurrency && payload.max_concurrency) sessionStartLimit.maxConcurrency = payload.max_concurrency;
 
   return callCustomizer('sessionStartLimit', bot, payload, sessionStartLimit, {
     partial: extra?.partial ?? false,

@@ -22,7 +22,7 @@ export function transformIntegration(bot: Bot, payload: Partial<DiscordIntegrati
   if (props.user && payload.user) integration.user = bot.transformers.user(bot, payload.user);
   if (props.account && payload.account) integration.account = bot.transformers.integrationAccount(bot, payload.account);
   if (props.syncedAt && payload.synced_at) integration.syncedAt = Date.parse(payload.synced_at);
-  if (props.subscriberCount && payload.subscriber_count) integration.subscriberCount = payload.subscriber_count;
+  if (props.subscriberCount && payload.subscriber_count !== undefined) integration.subscriberCount = payload.subscriber_count;
   if (props.revoked && payload.revoked) integration.revoked = payload.revoked;
   if (props.application && payload.application) integration.application = bot.transformers.integrationApplication(bot, payload.application);
   if (props.scopes && payload.scopes) integration.scopes = payload.scopes;
@@ -36,8 +36,8 @@ export function transformIntegrationAccount(bot: Bot, payload: Partial<DiscordIn
   const props = bot.transformers.desiredProperties.integrationAccount;
   const integrationAccount = {} as SetupDesiredProps<IntegrationAccount, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.id && payload.id !== undefined) integrationAccount.id = payload.id;
-  if (props.name && payload.name !== undefined) integrationAccount.name = payload.name;
+  if (props.id && payload.id) integrationAccount.id = payload.id;
+  if (props.name && payload.name) integrationAccount.name = payload.name;
 
   return callCustomizer('integrationAccount', bot, payload, integrationAccount, {
     partial: extra?.partial ?? false,
@@ -48,11 +48,11 @@ export function transformIntegrationApplication(bot: Bot, payload: Partial<Disco
   const props = bot.transformers.desiredProperties.integrationApplication;
   const integrationApplication = {} as SetupDesiredProps<IntegrationApplication, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
-  if (props.id && payload.id !== undefined) integrationApplication.id = bot.transformers.snowflake(payload.id);
-  if (props.name && payload.name !== undefined) integrationApplication.name = payload.name;
-  if (props.description && payload.description !== undefined) integrationApplication.description = payload.description;
-  if (props.icon && payload.icon !== undefined) integrationApplication.icon = payload.icon ? iconHashToBigInt(payload.icon) : undefined;
-  if (props.bot && payload.bot !== undefined) integrationApplication.bot = bot.transformers.user(bot, payload.bot);
+  if (props.id && payload.id) integrationApplication.id = bot.transformers.snowflake(payload.id);
+  if (props.name && payload.name) integrationApplication.name = payload.name;
+  if (props.description && payload.description) integrationApplication.description = payload.description;
+  if (props.icon && payload.icon) integrationApplication.icon = iconHashToBigInt(payload.icon);
+  if (props.bot && payload.bot) integrationApplication.bot = bot.transformers.user(bot, payload.bot);
 
   return callCustomizer('integrationApplication', bot, payload, integrationApplication, {
     partial: extra?.partial ?? false,

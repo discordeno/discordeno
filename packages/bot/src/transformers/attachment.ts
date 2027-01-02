@@ -23,7 +23,7 @@ export function transformAttachment(bot: Bot, payload: Partial<DiscordAttachment
   if (props.description && payload.description) attachment.description = payload.description;
   if (props.duration_secs && payload.duration_secs) attachment.duration_secs = payload.duration_secs;
   if (props.waveform && payload.waveform) attachment.waveform = payload.waveform;
-  if (props.flags) attachment.flags = payload.flags;
+  if (props.flags && payload.flags) attachment.flags = payload.flags;
   if (props.clipParticipants && payload.clip_participants)
     attachment.clipParticipants = payload.clip_participants.map((user) => bot.transformers.user(bot, user));
   if (props.clipCreatedAt && payload.clip_created_at) attachment.clipCreatedAt = payload.clip_created_at;

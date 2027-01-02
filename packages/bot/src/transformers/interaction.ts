@@ -184,7 +184,7 @@ export function transformInteraction(bot: Bot, payload: Partial<DiscordInteracti
         payload.authorizing_integration_owners['1'],
       );
   }
-  if (props.context && payload.context) interaction.context = payload.context;
+  if (props.context && payload.context !== undefined) interaction.context = payload.context;
   if (props.attachmentSizeLimit && payload.attachment_size_limit) interaction.attachmentSizeLimit = payload.attachment_size_limit;
   if (props.data && payload.data) interaction.data = bot.transformers.interactionData(bot, payload.data, { shardId: extra?.shardId, guildId });
 
@@ -230,7 +230,7 @@ export function transformInteractionDataOption(bot: Bot, option: Partial<Discord
   if (props.type && option.type) interactionDataOption.type = option.type;
   if (props.value && option.value !== undefined) interactionDataOption.value = option.value;
   if (props.options && option.options) interactionDataOption.options = option.options.map((opt) => bot.transformers.interactionDataOption(bot, opt));
-  if (props.focused && option.focused !== undefined) interactionDataOption.focused = option.focused;
+  if (props.focused && option.focused) interactionDataOption.focused = option.focused;
 
   return callCustomizer('interactionDataOption', bot, option, interactionDataOption, {
     partial: extra?.partial ?? false,

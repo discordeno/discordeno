@@ -19,7 +19,7 @@ export function transformApplicationCommand(bot: Bot, payload: Partial<DiscordAp
   if (props.defaultMemberPermissions && payload.default_member_permissions)
     applicationCommand.defaultMemberPermissions = bot.transformers.snowflake(payload.default_member_permissions);
   if (props.dmPermission && payload.dm_permission !== undefined) applicationCommand.dmPermission = payload.dm_permission;
-  if (props.type && payload.type !== undefined) applicationCommand.type = payload.type;
+  if (props.type && payload.type) applicationCommand.type = payload.type;
   if (props.version && payload.version) applicationCommand.version = payload.version;
   if (props.options && payload.options)
     applicationCommand.options = payload.options.map((option) => bot.transformers.applicationCommandOption(bot, option));

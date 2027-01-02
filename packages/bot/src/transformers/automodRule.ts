@@ -9,9 +9,9 @@ export function transformAutoModerationRule(bot: Bot, payload: Partial<DiscordAu
   const autoModerationRule = {} as SetupDesiredProps<AutoModerationRule, TransformersDesiredProperties, DesiredPropertiesBehavior>;
 
   if (props.name && payload.name) autoModerationRule.name = payload.name;
-  if (props.eventType && payload.event_type !== undefined) autoModerationRule.eventType = payload.event_type;
-  if (props.triggerType && payload.trigger_type !== undefined) autoModerationRule.triggerType = payload.trigger_type;
-  if (props.enabled && payload.enabled !== undefined) autoModerationRule.enabled = payload.enabled;
+  if (props.eventType && payload.event_type) autoModerationRule.eventType = payload.event_type;
+  if (props.triggerType && payload.trigger_type) autoModerationRule.triggerType = payload.trigger_type;
+  if (props.enabled && payload.enabled) autoModerationRule.enabled = payload.enabled;
   if (props.id && payload.id) autoModerationRule.id = bot.transformers.snowflake(payload.id);
   if (props.guildId && payload.guild_id) autoModerationRule.guildId = bot.transformers.snowflake(payload.guild_id);
   if (props.creatorId && payload.creator_id) autoModerationRule.creatorId = bot.transformers.snowflake(payload.creator_id);
@@ -41,7 +41,7 @@ export function transformAutoModerationRuleTriggerMetadata(
   if (props.presets && payload.presets) triggerMetadata.presets = payload.presets;
   if (props.allowList && payload.allow_list) triggerMetadata.allowList = payload.allow_list;
   if (props.mentionTotalLimit && payload.mention_total_limit !== undefined) triggerMetadata.mentionTotalLimit = payload.mention_total_limit;
-  if (props.mentionRaidProtectionEnabled && payload.mention_raid_protection_enabled !== undefined)
+  if (props.mentionRaidProtectionEnabled && payload.mention_raid_protection_enabled)
     triggerMetadata.mentionRaidProtectionEnabled = payload.mention_raid_protection_enabled;
 
   return callCustomizer('autoModerationRuleTriggerMetadata', bot, payload, triggerMetadata, {

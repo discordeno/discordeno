@@ -17,7 +17,7 @@ export function transformTemplate(bot: Bot, payload: Partial<DiscordTemplate>, e
   if (props.updatedAt && payload.updated_at) template.updatedAt = Date.parse(payload.updated_at);
   if (props.sourceGuildId && payload.source_guild_id) template.sourceGuildId = bot.transformers.snowflake(payload.source_guild_id);
   if (props.serializedSourceGuild && payload.serialized_source_guild) template.serializedSourceGuild = payload.serialized_source_guild;
-  if (props.isDirty && typeof payload.is_dirty === 'boolean') template.isDirty = payload.is_dirty;
+  if (props.isDirty && payload.is_dirty) template.isDirty = payload.is_dirty;
 
   return callCustomizer('template', bot, payload, template, {
     partial: extra?.partial ?? false,
