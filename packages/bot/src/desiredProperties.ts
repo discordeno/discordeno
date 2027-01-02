@@ -1513,8 +1513,6 @@ export type TransformersDesiredProperties = BaseTransformersDesiredProperties & 
    * It begins with `~` to sort it last in autocomplete.
    *
    * @private This is subject to breaking changes without notice.
-   *
-   * @default DesiredPropertiesBehavior.RemoveKey
    */
   '~behavior': DesiredPropertiesBehavior;
 };

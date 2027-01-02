@@ -15,7 +15,7 @@ import {
 import { Collection } from '@discordeno/utils';
 import type { Bot } from '../bot.js';
 import type { InteractionResolvedDataChannel } from '../commandOptionsParser.js';
-import type { TransformersDesiredProperties } from '../desiredProperties.js';
+import type { CompleteDesiredProperties, SetupDesiredProps, TransformersDesiredProperties } from '../desiredProperties.js';
 import { callCustomizer, type TransformerDraft } from '../transformers.js';
 import type {
   Interaction,
@@ -27,9 +27,11 @@ import type {
   InteractionResource,
 } from './types.js';
 
-export const baseInteraction: TransformerDraft<Interaction> = {
+// Assume we have all desired properties for this or else typescript will get very confused for the return types of these functions.
+// This is used as a prototype, so the actual type with the user desired properties will be set later.
+export const baseInteraction: SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, undefined, true>> = {
   // This allows typescript to still check for type errors on functions below
-  ...(undefined as unknown as TransformerDraft<Interaction>),
+  ...(undefined as unknown as SetupDesiredProps<Interaction, CompleteDesiredProperties<{}, undefined, true>>),
 
   async respond(response, options) {
     let type = InteractionResponseTypes.ChannelMessageWithSource;

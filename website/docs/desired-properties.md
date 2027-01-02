@@ -53,7 +53,7 @@ Again, this is **NOT** RECOMMENDED, especially if you plan to ship your bot to p
 
 Some properties in these objects may depend on some other property, notable examples are `user.bot` and `interaction.respond`. If you do not include all the properties they depend on, TypeScript will hide them or show an error type, depending on the behavior, and at runtime you might see unexpected behavior when using them.
 
-### Example
+### Examples
 
 In this example, we will configure desired properties to have `user.id`, `user.bot` and `user.username`.
 

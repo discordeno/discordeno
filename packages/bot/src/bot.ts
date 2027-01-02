@@ -7,6 +7,7 @@ import { createLogger, getBotIdFromToken, type logger } from '@discordeno/utils'
 import type {
   BaseTransformersDesiredProperties,
   CompleteDesiredProperties,
+  createDesiredPropertiesObject,
   DesiredPropertiesBehavior,
   SetupDesiredProps,
   TransformersDesiredProperties,
